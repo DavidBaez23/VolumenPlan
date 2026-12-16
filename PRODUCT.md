@@ -1,0 +1,38 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+React 19 + TypeScript + Vite, desplegado como sitio estático en GitHub Pages. Más adelante, backend en Heroku para cuentas de usuario.
+
+## Users
+Un atleta (el autor, jugador de vóley) que planifica su semana de gym frente al PC y la revisa en el teléfono. Más adelante, otros atletas con sus propias reglas.
+
+## Product Purpose
+Ver el volumen semanal por grupo muscular mientras se arma la semana: se crean las sesiones, se meten ejercicios con su número de series y cada músculo muestra al instante cuánto suma frente a su meta. El éxito es armar o reacomodar una semana sin hacer cuentas a mano.
+
+## Positioning
+Cuenta con un sistema propio de créditos por ejercicio (100/50/30 %), metas mínimas y rangos por músculo, no con un conteo genérico de "series por músculo".
+
+## Operating Context
+- Se usa al planificar, no durante la sesión: el registro de entrenos va en otra app (Lyfta).
+- Las reglas vienen del documento "Nomenclatura y porcentajes de series" del autor.
+
+## Capabilities and Constraints
+- Selector de cuántas sesiones tiene la semana (1 a 7).
+- Ejercicios con número de series dentro de cada sesión; se mueven entre sesiones.
+- Barra por grupo muscular, con la meta marcada, que se actualiza al agregar, quitar o mover ejercicios.
+- El aporte se ve en los dos sentidos: ejercicio → músculos, y músculo → ejercicios y sesiones.
+- Solo volumen: sin RIR, cargas ni repeticiones.
+- PC: las 4 sesiones caben desde 1280 px; con 5 o más hay desplazamiento horizontal.
+- Teléfono: una pestaña por sesión, "Mover a" en lugar de arrastrar y volumen en una hoja inferior.
+- Abierto: edición de créditos y metas por usuario.
+
+## Product Principles
+- El volumen se lee de un vistazo; el detalle (qué aporta qué) aparece al señalar.
+- Las reglas del sistema mandan: la herramienta no inventa créditos.
+- Mover un ejercicio debe ser tan rápido como pensarlo.

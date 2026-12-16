@@ -1,0 +1,41 @@
+# Design
+
+Herramienta de trabajo (modo *Operate*): la interfaz se aparta y deja ver el volumen. Controles estándar, densidad media, un solo gesto propio.
+
+## Gesto propio
+
+La barra de cada músculo está partida en segmentos, uno por ejercicio, con el color de la sesión de donde sale. El color une las dos mitades de la pantalla: la ficha de la sesión a la izquierda y su parte en cada barra a la derecha. Al señalar un ejercicio o una barra, todo lo que no tiene relación se atenúa.
+
+## Color
+
+| Rol | Valor |
+|---|---|
+| Fondo | `#F2F3F5` |
+| Superficie | `#FFFFFF` |
+| Carril de sesión | `#E8EBEF` |
+| Tinta principal / secundaria | `#131A24` / `#3B4656`, `#4F5A6B`, `#556070` |
+| Barra superior | `#0E1B2E` |
+| Pista de barra / rango de meta | `#EDF0F4` / `#D3DAE4` |
+| Foco | `#1F5FD1` |
+
+Sesiones, en orden fijo (paleta categórica validada para daltonismo en pares adyacentes): `#257de0`, `#f47230`, `#00b894`, `#f2a600`, `#ee7fac`, `#008a17`, `#6a4ce2`. El texto sobre ellas es casi negro, salvo en verde y violeta (blanco).
+
+Estados, siempre con icono y texto, nunca solo color: falta `#B86E00`, en zona `#0E7C3A`, se pasa `#C2410C`.
+
+## Tipografía
+
+Barlow para toda la interfaz y Barlow Semi Condensed para las cifras, con números tabulares. Escala fija en px: 12–13.5 para etiquetas, 15 para títulos de sesión, 18 para títulos de sección.
+
+## Marcas
+
+- Meta mínima: línea vertical discontinua de 1.5 px.
+- Rango (mínimo a máximo): banda gris dentro de la pista.
+- Separación entre segmentos: 2 px del color de la superficie.
+
+## Movimiento
+
+150–250 ms, solo para comunicar estado: crecer una barra, atenuar lo que no aplica, subir la hoja del teléfono. Desactivado con `prefers-reduced-motion`.
+
+## Lo que se evita
+
+Anillos de progreso, cifras gigantes con etiqueta pequeña, tarjetas dentro de tarjetas, barras de color en un solo borde, emojis como iconos, etiquetas encima de los títulos.
