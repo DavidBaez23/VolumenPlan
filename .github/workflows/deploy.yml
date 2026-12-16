@@ -18,7 +18,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # El repositorio usa SHA-256 y actions/checkout todavía no lo soporta: se clona directo.
+      - name: Clonar el repositorio
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" .
       - uses: actions/setup-node@v4
         with:
           node-version: 22
