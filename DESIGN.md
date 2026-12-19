@@ -38,6 +38,12 @@ Barlow para toda la interfaz y Barlow Semi Condensed para las cifras, con númer
 
 150–250 ms, solo para comunicar estado: crecer una barra, atenuar lo que no aplica, subir la hoja del teléfono. Desactivado con `prefers-reduced-motion`.
 
+Hoja inferior del teléfono: tres alturas (oculta, solo la barra de título; corta, el resumen; completa, los 20 músculos).
+- Mientras se arrastra sigue al dedo sin transición; al soltar se acomoda en la altura más cercana con `transform` (380 ms, curva de salida), o en la siguiente si el gesto fue rápido.
+- Al tocar un ejercicio sube sola a la altura corta y vuelve a bajar al soltar la selección; la tarjeta tocada se desplaza para quedar por encima de la hoja.
+- Al abrir el buscador la hoja se aparta del todo y el formulario sube al principio de la lista, para que el teclado no tape los resultados.
+- Siempre hay un botón para ocultar o mostrar: el gesto es un atajo, no la única forma.
+
 ## Lo que se evita
 
 Anillos de progreso, cifras gigantes con etiqueta pequeña, tarjetas dentro de tarjetas, barras de color en un solo borde, emojis como iconos, etiquetas encima de los títulos.

@@ -166,7 +166,14 @@ h1, h2, h3, p { margin: 0; }
 .tab[aria-pressed='true'] { border: 2px solid var(--ink); color: var(--ink); }
 .tab .chip { font-size: 13px; padding: 4px 6px; }
 .tab--add { width: 44px; padding: 0; justify-content: center; border-style: dashed; border-color: #aeb8c5; background: transparent; color: var(--ink-2); }
-.phone__list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 12px 290px; display: flex; flex-direction: column; gap: 8px; }
+.phone__list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: 0 12px calc(var(--sheet-space, 290px) + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 8px; }
+/* En una columna con scroll, cualquier hijo sin flex: none se encoge (el buscador quedaba en 2 px). */
+.phone__list > * { flex: none; }
+.phone__addwrap { scroll-margin-top: 8px; }
+.phone button { -webkit-tap-highlight-color: transparent; }
+/* iOS amplía la página al enfocar un campo de menos de 16 px. */
+.phone .add__field input, .phone .add__filter select { font-size: 16px; }
+.phone .add__filter select { height: 40px; }
 .phone__title { padding: 12px 4px 0; }
 .phone__name { font-size: 19px; }
 .phone__title p { font-size: 13.5px; color: var(--ink-3); }
@@ -185,26 +192,46 @@ h1, h2, h3, p { margin: 0; }
 .phone__add { flex: none; height: 46px; border: 1px dashed #aeb8c5; border-radius: 10px; font-size: 14.5px; }
 .phone__reset { align-self: center; margin-top: 8px; }
 
-.sheet { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: 18px 18px 0 0; box-shadow: 0 -8px 28px rgba(14, 27, 46, 0.16); display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); transition: height 0.24s var(--ease); z-index: 10; }
-.sheet--peek { height: 272px; }
-.sheet--full { height: calc(100dvh - 64px); }
-.sheet__handle { flex: none; border: 0; background: transparent; padding: 8px 0 6px; display: grid; place-items: center; }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  height: calc(100dvh - 64px);
+  display: flex; flex-direction: column;
+  background: var(--surface); border-radius: 18px 18px 0 0;
+  box-shadow: 0 -8px 28px rgba(14, 27, 46, 0.16);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  touch-action: none;
+  transform: translateY(calc(100% - var(--peek-v, 264px) - env(safe-area-inset-bottom, 0px)));
+  transition: transform 0.38s var(--ease), box-shadow 0.25s ease-out;
+}
+.sheet--hidden { transform: translateY(calc(100% - var(--bar-v, 72px) - env(safe-area-inset-bottom, 0px))); box-shadow: 0 -4px 18px rgba(14, 27, 46, 0.14); }
+.sheet--full { transform: translateY(0); touch-action: auto; }
+.sheet--full .sheet__grab { touch-action: none; }
+.sheet--away { transform: translateY(calc(100% + 40px)); box-shadow: none; }
+.sheet.is-dragging { transition: none; will-change: transform; }
+.sheet__view { flex: none; display: flex; flex-direction: column; animation: sheet-in 0.2s ease-out; }
+.sheet__view--full { flex: 1; min-height: 0; }
+@keyframes sheet-in { from { opacity: 0; } }
+.sheet__grab { flex: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.sheet.is-dragging .sheet__grab { cursor: grabbing; }
+.sheet__handle { display: grid; place-items: center; padding: 8px 0 6px; }
 .sheet__handle span { width: 40px; height: 5px; border-radius: 3px; background: #c5ccd6; }
-.sheet__peek { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 12px 12px; }
-.sheet__title { padding: 0 4px 4px; }
+.sheet__bar { display: flex; align-items: center; gap: 8px; padding: 0 12px 10px 16px; }
+.sheet__title { flex: 1; min-width: 0; text-align: left; border: 0; background: transparent; padding: 2px 0; border-radius: 6px; }
 .sheet__title strong { display: block; font-size: 16px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sheet__title span { font-size: 13px; color: var(--ink-3); }
-.sheet__rows { flex: 1; min-height: 0; overflow: hidden; padding: 0 6px; }
+.sheet__title span { display: block; font-size: 13px; line-height: 1.35; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sheet__peek { padding: 0 12px 12px; transition: opacity 0.2s ease-out; }
+/* Oculta, solo queda la barra: las filas no deben asomar en la franja del indicador de inicio del iPhone. */
+.sheet--hidden:not(.is-dragging) .sheet__peek, .sheet--away .sheet__peek { opacity: 0; }
+.sheet__rows { padding: 0 6px; }
 .sheet .mrow__name { width: 100px; font-size: 14px; }
 .sheet .mrow__bar { height: 10px; }
 .sheet .mrow__num { font-size: 14.5px; }
 .sheet .mrow__status { font-size: 12.5px; }
-.sheet__more { flex: none; height: 44px; border: 0; border-radius: 10px; background: var(--soft); font-size: 14.5px; font-weight: 600; }
-.sheet__full { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sheet__more { display: block; width: 100%; height: 44px; margin-top: 6px; border: 0; border-radius: 10px; background: var(--soft); font-size: 14.5px; font-weight: 600; }
 .sheet__fullhead { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 16px 8px; }
 .sheet__fullhead h2 { font-size: 18px; font-weight: 700; }
 .sheet__tools { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 0 16px 6px; font-size: 12.5px; color: var(--ink-3); }
-.sheet__scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 18px 20px; }
+.sheet__scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: 0 18px 20px; }
 .sheet .mgroup { margin-top: 8px; }
 .sources { margin: 2px 0 8px; padding: 4px 10px; background: #f7f8fa; border-radius: 8px; }
 .sources p { padding: 6px 0; font-size: 13.5px; color: var(--ink-3); }
@@ -214,7 +241,7 @@ h1, h2, h3, p { margin: 0; }
 .sources__val { width: 34px; text-align: right; font: 700 15px var(--font-num); }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
 /* ---------- Catálogo, metas y duplicar ---------- */

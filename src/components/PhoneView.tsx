@@ -1,4 +1,4 @@
-import { useEffect, useState, type Dispatch } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type Dispatch } from 'react';
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { MUSCLES, MUSCLE_BY_ID, type MuscleId } from '../data/muscles';
 import { sessionColor } from '../lib/colors';
@@ -6,7 +6,8 @@ import { MAX_SESSIONS, sessionCode, type PlanAction } from '../lib/plan';
 import type { Plan } from '../lib/types';
 import { barScale, creditText, fmt, sessionSets, statusOf, urgency, type MuscleVolume } from '../lib/volume';
 import { AddExercise } from './AddExercise';
-import { ChevronDown, Minus, Plus, Reset } from './Icons';
+import { useBottomSheet, type SheetState } from '../lib/useBottomSheet';
+import { ChevronDown, ChevronUp, Minus, Plus, Reset } from './Icons';
 import { MuscleRow } from './MuscleRow';
 import { TargetEditor } from './TargetEditor';
 import { SortToggle, TargetsToolbar, useSortedGroups, type SortMode } from './VolumePanel';
@@ -21,7 +22,7 @@ interface Props {
 export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
   const [tab, setTab] = useState(plan.sessions[0].id);
   const [selUid, setSelUid] = useState<string | null>(null);
-  const [sheet, setSheet] = useState<'peek' | 'full'>('peek');
+  const [sheet, setSheetRaw] = useState<SheetState>('peek');
   const [selM, setSelM] = useState<MuscleId | null>(null);
   const [sort, setSort] = useState<SortMode>('grupo');
   const [adding, setAdding] = useState(false);
@@ -36,10 +37,68 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
   const groups = useSortedGroups(volume, sort);
   const total = plan.sessions.reduce((a, s) => a + sessionSets(s), 0);
 
+  const listRef = useRef<HTMLDivElement>(null);
+  const addRef = useRef<HTMLDivElement>(null);
+  // La hoja subió sola al tocar un ejercicio: al soltar la selección vuelve a bajar.
+  const autoRaised = useRef(false);
+  const setSheet = (s: SheetState) => {
+    autoRaised.current = false;
+    setSheetRaw(s);
+  };
+  const bs = useBottomSheet(sheet, setSheet, !adding);
+
+  const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const selectItem = (uid: string | null) => {
+    setSelUid(uid);
+    if (uid && sheet === 'hidden') {
+      setSheetRaw('peek');
+      autoRaised.current = true;
+    }
+  };
+
+  useEffect(() => {
+    if (selUid || !autoRaised.current) return;
+    autoRaised.current = false;
+    setSheetRaw('hidden');
+  }, [selUid]);
+
+  // Que la tarjeta tocada quede a la vista por encima de la hoja, con sus acciones.
+  useEffect(() => {
+    if (!selUid) return;
+    const raf = requestAnimationFrame(() => {
+      const list = listRef.current;
+      const sheetEl = bs.sheetRef.current;
+      const card = list?.querySelector<HTMLElement>(`[data-uid="${selUid}"]`);
+      if (!list || !sheetEl || !card) return;
+      const safe = parseFloat(getComputedStyle(sheetEl).paddingBottom) || 0;
+      const sheetTop = list.getBoundingClientRect().bottom - bs.dims.peek - safe;
+      const r = card.getBoundingClientRect();
+      const listTop = list.getBoundingClientRect().top;
+      const delta = r.bottom > sheetTop - 12 ? Math.min(r.bottom - (sheetTop - 12), r.top - listTop - 8) : 0;
+      if (delta > 0) list.scrollBy({ top: delta, behavior: reduceMotion() ? 'auto' : 'smooth' });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [selUid, bs.dims.peek, bs.sheetRef]);
+
+  // Al abrir el buscador la hoja se aparta y el formulario sube al principio de la lista.
+  useEffect(() => {
+    if (!adding) return;
+    const raf = requestAnimationFrame(() =>
+      addRef.current?.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' }),
+    );
+    return () => cancelAnimationFrame(raf);
+  }, [adding]);
+
   const pickTab = (id: string) => {
     setTab(id);
     setSelUid(null);
     setAdding(false);
+  };
+
+  const startAdding = () => {
+    setSelUid(null);
+    setAdding(true);
   };
 
   const [followNew, setFollowNew] = useState(false);
@@ -66,6 +125,7 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
     peekSub = `${selItem.sets} series en ${sessionCode(curIndex)} ${cur.name} · así suma`;
     peekRows = (Object.entries(ex.credits) as [MuscleId, number][])
       .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
       .map(([id]) => volume[id]);
   } else {
     const withMin = MUSCLES.map((m) => volume[m.id]).filter((r) => r.muscle.min != null);
@@ -78,7 +138,10 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
   }
 
   return (
-    <div className="phone">
+    <div
+      className="phone"
+      style={{ '--sheet-space': adding ? '60dvh' : `${(sheet === 'hidden' ? bs.dims.bar : bs.dims.peek) + 12}px` } as CSSProperties}
+    >
       <header className="phone__head">
         <h1>{plan.title}</h1>
         <div className="phone__total">
@@ -109,7 +172,7 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
         </button>
       </nav>
 
-      <div className="phone__list">
+      <div className="phone__list" ref={listRef}>
         <div className="phone__title">
           <input
             className="col__name phone__name"
@@ -126,9 +189,9 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
           const ex = EXERCISE_BY_ID[item.exerciseId];
           const selected = selItem?.uid === item.uid;
           return (
-            <div key={item.uid} className={`pcard${selected ? ' is-selected' : ''}`} style={selected ? { borderColor: color.fill, boxShadow: `0 0 0 1px ${color.fill}` } : undefined}>
+            <div key={item.uid} data-uid={item.uid} className={`pcard${selected ? ' is-selected' : ''}`} style={selected ? { borderColor: color.fill, boxShadow: `0 0 0 1px ${color.fill}` } : undefined}>
               <div className="pcard__main">
-                <button type="button" className="pcard__info" aria-expanded={selected} onClick={() => setSelUid(selected ? null : item.uid)}>
+                <button type="button" className="pcard__info" aria-expanded={selected} onClick={() => selectItem(selected ? null : item.uid)}>
                   <span className="pcard__name">{ex.name}</span>
                   <span className="pcard__credits">
                     {creditText(ex.id)}
@@ -199,15 +262,17 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
         )}
 
         {adding ? (
-          <AddExercise
-            onAdd={(exerciseId) => {
-              dispatch({ type: 'add', sessionId: cur.id, exerciseId, sets: 3 });
-              setAdding(false);
-            }}
-            onClose={() => setAdding(false)}
-          />
+          <div className="phone__addwrap" ref={addRef}>
+            <AddExercise
+              onAdd={(exerciseId) => {
+                dispatch({ type: 'add', sessionId: cur.id, exerciseId, sets: 3 });
+                setAdding(false);
+              }}
+              onClose={() => setAdding(false)}
+            />
+          </div>
         ) : (
-          <button type="button" className="col__add phone__add" onClick={() => setAdding(true)}>
+          <button type="button" className="col__add phone__add" onClick={startAdding}>
             <Plus /> Añadir ejercicio
           </button>
         )}
@@ -217,51 +282,73 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
         </button>
       </div>
 
-      <section className={`sheet sheet--${sheet}`} aria-label="Volumen por músculo">
-        <button
-          type="button"
-          className="sheet__handle"
-          onClick={() => setSheet(sheet === 'full' ? 'peek' : 'full')}
-          aria-label={sheet === 'full' ? 'Bajar la hoja de volumen' : 'Subir la hoja de volumen'}
-        >
-          <span />
-        </button>
-
-        {sheet === 'peek' ? (
-          <div className="sheet__peek">
-            <div className="sheet__title">
-              <strong>{peekTitle}</strong>
-              <span>{peekSub}</span>
+      <section
+        ref={bs.sheetRef}
+        className={`sheet sheet--${adding ? 'away' : sheet}${bs.dragging ? ' is-dragging' : ''}`}
+        style={{ '--peek-v': `${bs.dims.peek}px`, '--bar-v': `${bs.dims.bar}px` } as CSSProperties}
+        aria-label="Volumen por músculo"
+        inert={adding || undefined}
+        onPointerDown={bs.onPointerDown}
+        onClickCapture={bs.onClickCapture}
+      >
+        {bs.view === 'peek' ? (
+          <div key="peek" className="sheet__view">
+            <div className="sheet__grab" ref={bs.grabRef}>
+              <div className="sheet__handle" aria-hidden="true" onClick={() => setSheet(sheet === 'hidden' ? 'peek' : 'full')}>
+                <span />
+              </div>
+              <div className="sheet__bar" ref={bs.barRef}>
+                <button type="button" className="sheet__title" onClick={() => setSheet(sheet === 'hidden' ? 'peek' : 'full')}>
+                  <strong>{peekTitle}</strong>
+                  <span>{peekSub}</span>
+                </button>
+                <button
+                  type="button"
+                  className="icon-btn icon-btn--soft"
+                  aria-expanded={sheet !== 'hidden'}
+                  aria-label={sheet === 'hidden' ? 'Mostrar el volumen' : 'Ocultar el volumen'}
+                  onClick={() => setSheet(sheet === 'hidden' ? 'peek' : 'hidden')}
+                >
+                  {sheet === 'hidden' ? <ChevronUp size={16} strokeWidth={2.4} /> : <ChevronDown size={16} strokeWidth={2.4} />}
+                </button>
+              </div>
             </div>
-            <div className="sheet__rows">
-              {peekRows.map((mv) => {
-                const credit = selItem ? EXERCISE_BY_ID[selItem.exerciseId].credits[mv.muscle.id] : undefined;
-                return (
-                  <MuscleRow
-                    key={mv.muscle.id}
-                    as="button"
-                    mv={mv}
-                    scale={scale}
-                    highlight={selItem && credit != null ? { focusUid: selItem.uid, note: `+${fmt(selItem.sets * credit)} de este` } : {}}
-                    onClick={() => {
-                      setSheet('full');
-                      setSelM(mv.muscle.id);
-                    }}
-                  />
-                );
-              })}
+            <div className="sheet__peek" ref={bs.peekRef}>
+              <div className="sheet__rows">
+                {peekRows.map((mv) => {
+                  const credit = selItem ? EXERCISE_BY_ID[selItem.exerciseId].credits[mv.muscle.id] : undefined;
+                  return (
+                    <MuscleRow
+                      key={mv.muscle.id}
+                      as="button"
+                      mv={mv}
+                      scale={scale}
+                      highlight={selItem && credit != null ? { focusUid: selItem.uid, note: `+${fmt(selItem.sets * credit)} de este` } : {}}
+                      onClick={() => {
+                        setSheet('full');
+                        setSelM(mv.muscle.id);
+                      }}
+                    />
+                  );
+                })}
+              </div>
+              <button type="button" className="sheet__more" onClick={() => setSheet('full')}>
+                Ver los {MUSCLES.length} músculos
+              </button>
             </div>
-            <button type="button" className="sheet__more" onClick={() => setSheet('full')}>
-              Ver los {MUSCLES.length} músculos
-            </button>
           </div>
         ) : (
-          <div className="sheet__full">
-            <div className="sheet__fullhead">
-              <h2>Volumen por músculo</h2>
-              <button type="button" className="icon-btn icon-btn--soft" onClick={() => setSheet('peek')} aria-label="Cerrar el volumen">
-                <ChevronDown size={16} strokeWidth={2.4} />
-              </button>
+          <div key="full" className="sheet__view sheet__view--full">
+            <div className="sheet__grab" ref={bs.grabRef}>
+              <div className="sheet__handle" aria-hidden="true" onClick={() => setSheet('peek')}>
+                <span />
+              </div>
+              <div className="sheet__fullhead">
+                <h2>Volumen por músculo</h2>
+                <button type="button" className="icon-btn icon-btn--soft" onClick={() => setSheet('peek')} aria-label="Bajar el volumen">
+                  <ChevronDown size={16} strokeWidth={2.4} />
+                </button>
+              </div>
             </div>
             <div className="sheet__tools">
               <SortToggle sort={sort} onChange={setSort} />
