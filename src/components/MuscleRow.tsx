@@ -1,7 +1,7 @@
-import type { MouseEventHandler } from 'react';
+import type { MouseEventHandler, ReactNode } from 'react';
 import { sessionColor } from '../lib/colors';
 import { sessionCode } from '../lib/plan';
-import { fmt, statusOf, targetLabel, type MuscleVolume } from '../lib/volume';
+import { fmt, isCustomTarget, statusOf, targetLabel, type MuscleVolume } from '../lib/volume';
 import { Alert, ArrowUp, Check } from './Icons';
 
 export interface RowHighlight {
@@ -26,11 +26,13 @@ interface Props {
   onLeave?: () => void;
   onPartEnter?: (uid: string) => void;
   onPartLeave?: () => void;
+  /** Reemplaza el valor y el estado (p. ej. el editor de metas). */
+  editor?: ReactNode;
 }
 
 const pct = (v: number, scale: number) => `${(v / scale) * 100}%`;
 
-export function MuscleRow({ mv, scale, highlight = {}, as = 'div', expanded, onClick, onEnter, onLeave, onPartEnter, onPartLeave }: Props) {
+export function MuscleRow({ mv, scale, highlight = {}, as = 'div', expanded, onClick, onEnter, onLeave, onPartEnter, onPartLeave, editor }: Props) {
   const { muscle: m, total, parts } = mv;
   const status = statusOf(m, total);
   const Tag = as;
@@ -72,10 +74,15 @@ export function MuscleRow({ mv, scale, highlight = {}, as = 'div', expanded, onC
         </span>
         {m.min != null && <span className="mrow__min" style={{ left: pct(m.min, scale) }} />}
       </span>
+      {editor ?? (
       <span className="mrow__val">
         <span className="mrow__num">
           {fmt(total)}
-          {m.min != null && <span className="mrow__target"> {targetLabel(m)}</span>}
+          {m.min != null && (
+            <span className={isCustomTarget(m) ? 'mrow__target is-custom' : 'mrow__target'} title={isCustomTarget(m) ? 'Meta cambiada por ti' : undefined}>
+              {' '}{targetLabel(m)}
+            </span>
+          )}
         </span>
         <span className="mrow__status">
           {!highlight.note && status.kind === 'falta' && <Alert size={12} className="ico-falta" />}
@@ -84,6 +91,7 @@ export function MuscleRow({ mv, scale, highlight = {}, as = 'div', expanded, onC
           <span className={statusClass}>{highlight.note ?? status.label}</span>
         </span>
       </span>
+      )}
     </Tag>
   );
 }

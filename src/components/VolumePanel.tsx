@@ -1,11 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type Dispatch } from 'react';
 import { GROUPS, MUSCLES, type MuscleId } from '../data/muscles';
 import { sessionColor } from '../lib/colors';
 import { contribution, plusLabel, type Hover } from '../lib/hover';
-import { sessionCode } from '../lib/plan';
+import { sessionCode, type PlanAction } from '../lib/plan';
 import type { Plan } from '../lib/types';
-import { barScale, fmt, statusOf, urgency, type MuscleVolume } from '../lib/volume';
+import { barScale, fmt, isCustomTarget, statusOf, urgency, type MuscleVolume } from '../lib/volume';
+import { Reset } from './Icons';
 import { MuscleRow, type RowHighlight } from './MuscleRow';
+import { TargetEditor } from './TargetEditor';
 
 export type SortMode = 'grupo' | 'falta';
 
@@ -39,10 +41,48 @@ interface Props {
   hover: Hover;
   setHover: (h: Hover) => void;
   dragging: boolean;
+  dispatch: Dispatch<PlanAction>;
 }
 
-export function VolumePanel({ plan, volume, hover, setHover, dragging }: Props) {
+/** Botones del modo de edición de metas, compartidos por escritorio y teléfono. */
+export function TargetsToolbar({ editing, setEditing, volume, dispatch, onReset }: {
+  editing: boolean;
+  onReset: () => void;
+  setEditing: (v: boolean) => void;
+  volume: Record<MuscleId, MuscleVolume>;
+  dispatch: Dispatch<PlanAction>;
+}) {
+  const custom = Object.values(volume).filter((r) => isCustomTarget(r.muscle)).length;
+  return (
+    <div className="targets-bar">
+      {editing ? (
+        <>
+          <span className="targets-bar__hint">Mínimo vacío = sin meta. Máximo vacío = sin techo.</span>
+          {custom > 0 && (
+            <button type="button" className="link-btn" onClick={() => {
+                dispatch({ type: 'resetTargets' });
+                onReset();
+              }}>
+              <Reset size={12} /> Volver a las metas del sistema
+            </button>
+          )}
+          <button type="button" className="primary-btn" onClick={() => setEditing(false)}>Listo</button>
+        </>
+      ) : (
+        <>
+          {custom > 0 && <span className="targets-bar__hint">{custom === 1 ? '1 meta cambiada' : `${custom} metas cambiadas`}</span>}
+          <button type="button" className="ghost-btn ghost-btn--sm" onClick={() => setEditing(true)}>Editar metas</button>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function VolumePanel({ plan, volume, hover, setHover, dragging, dispatch }: Props) {
   const [sort, setSort] = useState<SortMode>('grupo');
+  const [editing, setEditing] = useState(false);
+  // Cambia al restablecer: obliga a los editores a releer las metas del sistema.
+  const [rev, setRev] = useState(0);
   const groups = useSortedGroups(volume, sort);
   const scale = barScale(volume);
 
@@ -61,6 +101,7 @@ export function VolumePanel({ plan, volume, hover, setHover, dragging }: Props) 
         <h2>Volumen por músculo</h2>
         <SortToggle sort={sort} onChange={setSort} />
       </div>
+      <TargetsToolbar editing={editing} setEditing={setEditing} volume={volume} dispatch={dispatch} onReset={() => setRev((r) => r + 1)} />
       <div className="legend">
         {plan.sessions.map((s, i) => (
           <span key={s.id} className="legend__item">
@@ -81,7 +122,16 @@ export function VolumePanel({ plan, volume, hover, setHover, dragging }: Props) 
               key={mv.muscle.id}
               mv={mv}
               scale={scale}
-              highlight={highlightFor(mv.muscle.id)}
+              highlight={editing ? {} : highlightFor(mv.muscle.id)}
+              editor={
+                editing ? (
+                  <TargetEditor
+                    key={`${mv.muscle.id}-${rev}`}
+                    muscle={mv.muscle}
+                    onChange={(target) => dispatch({ type: 'setTarget', muscle: mv.muscle.id, target })}
+                  />
+                ) : undefined
+              }
               onEnter={() => !dragging && setHover({ kind: 'muscle', id: mv.muscle.id })}
               onLeave={() => setHover(null)}
               onPartEnter={(uid) => !dragging && setHover({ kind: 'muscle', id: mv.muscle.id, uid })}

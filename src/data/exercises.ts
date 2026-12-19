@@ -1,114 +1,228 @@
 import type { MuscleId } from './muscles';
 
-// Créditos por ejercicio: fracción de serie que recibe cada grupo.
-// 1 = motor principal (100%), 0.5-0.6 = secundario fuerte, 0.3 = asistencia.
-// Fuente: "Sistema/Nomenclatura y porcentajes de series" y los créditos del Bloque Leicester.
-// El antebrazo indirecto de jalones y remos (20%) no se incluye: la meta de antebrazo
+// Catálogo de ejercicios con el nombre exacto de la biblioteca de Lyfta.
+// Créditos: fracción de serie que recibe cada grupo (1 = motor principal, 0.5-0.6 = secundario fuerte,
+// 0.3 = asistencia). El antebrazo indirecto de jalones y remos (20%) no se cuenta: la meta de antebrazo
 // se mide solo con trabajo directo.
+//
+// status:
+//  - 'confirmado': crédito tomado de "Sistema/Nomenclatura y porcentajes de series" o de la rutina vigente.
+//  - 'estimado': crédito asignado con el mismo método (100/50/30) pero aún sin revisar.
+// aka: nombres del proyecto y en español, para encontrarlos en el buscador.
+// lyfta: id del ejercicio en Lyfta, cuando existe en su catálogo.
 
 export type Credits = Partial<Record<MuscleId, number>>;
+export type CreditStatus = 'confirmado' | 'estimado';
 
 export interface Exercise {
   id: string;
   name: string;
   credits: Credits;
-  /** Otros nombres con los que se busca (Lyfta, variantes). */
+  status: CreditStatus;
   aka?: string[];
+  lyfta?: number;
 }
 
+const C: CreditStatus = 'confirmado';
+const E: CreditStatus = 'estimado';
+
+const x = (id: string, name: string, credits: Credits, status: CreditStatus, extra: { aka?: string[]; lyfta?: number } = {}): Exercise => ({
+  id,
+  name,
+  credits,
+  status,
+  ...extra,
+});
+
 const pulldown: Credits = { dor: 1, bic: 0.5, esp: 0.3 };
-const flatPress: Credits = { pec: 1, hant: 0.5, tri: 0.5 };
+const press: Credits = { pec: 1, hant: 0.5, tri: 0.5 };
 const quadCompound: Credits = { cuad: 1, glu: 0.3 };
+const hinge: Credits = { isq: 1, glu: 0.6, lum: 0.5 };
+const wideRow: Credits = { esp: 1, hpos: 0.5, bic: 0.5 };
+const rearDelt: Credits = { hpos: 1, esp: 0.5 };
 
 export const EXERCISES: Exercise[] = [
-  // Jalón y remo
-  { id: 'jalon', name: 'Jalón al pecho', credits: pulldown, aka: ['Cable Lat Pulldown', 'Cable Wide-Grip Lat Pulldown'] },
-  { id: 'frontPulldown', name: 'Front Pulldown', credits: pulldown, aka: ['Lever Front Pulldown'] },
-  { id: 'lateralWidePulldown', name: 'Lateral Wide Pulldown', credits: pulldown, aka: ['Lever Lateral Wide Pulldown'] },
-  { id: 'jalonVbar', name: 'Jalón con V-bar', credits: pulldown, aka: ['Cable Lateral Pulldown with V-bar'] },
-  { id: 'dominadaProna', name: 'Dominada prona', credits: { dor: 1, bic: 0.5, esp: 0.3 }, aka: ['Pull-up'] },
-  { id: 'dominadaSupina', name: 'Dominada supina', credits: { dor: 1, bic: 0.6, esp: 0.3 }, aka: ['Chin-up'] },
-  { id: 'gironda', name: 'Remo Gironda', credits: { dor: 1, esp: 0.5, bic: 0.5 }, aka: ['Cable Seated Row'] },
-  { id: 'remoAbierto', name: 'Remo sentado, agarre abierto', credits: { esp: 1, hpos: 0.5, bic: 0.5 }, aka: ['Remo codos abiertos', 'Seated Wide Grip Row', 'Cable Seated Wide grip Row'] },
-  { id: 'pronatedRow', name: 'Pronated Grip Row', credits: { esp: 1, hpos: 0.5, bic: 0.5 }, aka: ['Lever Pronated Grip Seated Row'] },
-  { id: 'remoMancuernas', name: 'Remo inclinado con mancuernas', credits: { esp: 1, hpos: 0.3, bic: 0.5 } },
-  { id: 'remoDoubleD', name: 'Remo Wide Double D Handle', credits: { esp: 1, hpos: 0.3, bic: 0.5 } },
-  { id: 'kelso', name: 'Kelso Shrugs', credits: { esp: 1 } },
-  { id: 'pullover', name: 'Pull over unilateral', credits: { dor: 1, tri: 0.2 } },
+  // Jalones
+  x('jalon', 'Cable Wide-Grip Lat Pulldown', pulldown, C, { aka: ['Jalón al pecho', 'Cable Lat Pulldown'], lyfta: 3530 }),
+  x('frontPulldown', 'Lever Front Pulldown', pulldown, C, { aka: ['Front Pulldown'], lyfta: 207 }),
+  x('lateralWidePulldown', 'Lever Lateral Wide Pulldown', pulldown, C, { aka: ['Lateral Wide Pulldown', 'barra curva'], lyfta: 3903 }),
+  x('jalonVbar', 'Cable Lateral Pulldown with V-bar', pulldown, C, { aka: ['Jalón con V-bar'], lyfta: 3854 }),
+  x('pulldownDobleC', 'Pulldown', pulldown, C, { aka: ['Pulldown doble C', 'una polea'], lyfta: 87 }),
+  x('closeGripPulldown', 'Close-Grip Front Lat Pulldown', pulldown, E, { aka: ['Jalón agarre cerrado'], lyfta: 291 }),
+  x('neutralWidePulldown', 'Cable Wide Neutral Grip PullDown', pulldown, E, { aka: ['Jalón neutro abierto'], lyfta: 5425 }),
+  x('oneArmPulldown', 'Cable one arm lat pulldown', pulldown, E, { aka: ['Jalón a una mano'], lyfta: 2622 }),
+  x('leverLateralPulldown', 'Lever Lateral Pulldown', pulldown, E, { aka: ['Jalón en máquina de discos'], lyfta: 443 }),
+  x('straightArmPulldown', 'Cable Straight Arm Pulldown', { dor: 1 }, E, { aka: ['Pullover en polea', 'brazos rectos'], lyfta: 1688 }),
+  x('dominadaProna', 'Pull-up', { dor: 1, bic: 0.5, esp: 0.3 }, C, { aka: ['Dominada prona'], lyfta: 229 }),
+  x('dominadaSupina', 'Chin-Up', { dor: 1, bic: 0.6, esp: 0.3 }, C, { aka: ['Dominada supina'], lyfta: 339 }),
+  x('pullover', 'Pull over unilateral', { dor: 1, tri: 0.2 }, C, { aka: ['Pullover con muñequera'] }),
 
-  // Empuje y hombro
-  { id: 'pressInclinado', name: 'Press inclinado con mancuernas', credits: flatPress },
-  { id: 'pressPlano', name: 'Dumbbell Flat Press', credits: flatPress, aka: ['Press plano con mancuernas'] },
-  { id: 'smithIncline', name: 'Smith Incline Bench Press', credits: flatPress },
-  { id: 'inclineChestPress', name: 'Incline Chest Press (máquina)', credits: flatPress, aka: ['Lever Incline Chest Press'] },
-  { id: 'declinePress', name: 'Lever Decline Chest Press', credits: { pec: 1, tri: 0.5 } },
-  { id: 'landmine', name: 'Landmine Press', credits: { hant: 1, pec: 0.5, tri: 0.5 }, aka: ['Landmine Single Arm Press'] },
-  { id: 'seatedFly', name: 'Seated Fly', credits: { pec: 1 }, aka: ['Machine Seated Fly', 'Lever Seated Fly'] },
-  { id: 'pecDeck', name: 'Pec Deck de codos', credits: { pec: 1 }, aka: ['Lever Pec Deck Fly'] },
-  { id: 'inclineFly', name: 'Incline Fly', credits: { pec: 1 } },
-  { id: 'fondos', name: 'Fondos en paralelas', credits: { tri: 1, pec: 0.5 } },
-  { id: 'reverseFly', name: 'Reverse fly', credits: { hpos: 1, esp: 0.5 }, aka: ['Machine Seated Reverse Fly', 'Lever Seated Reverse Fly', 'Reverse fly en polea'] },
-  { id: 'facePull', name: 'Face Pull', credits: { hpos: 1, esp: 0.5 } },
-  { id: 'shoulderPress', name: 'DB Shoulder Press', credits: { hant: 1 }, aka: ['Press de hombro con mancuernas'] },
-  { id: 'lateralPolea', name: 'Lateral en polea', credits: { hlat: 1 }, aka: ['Cable Leaning Lateral Raise'] },
-  { id: 'lateralMancuerna', name: 'Lateral con mancuernas', credits: { hlat: 1 }, aka: ['DB Lateral Raise'] },
-  { id: 'lateralMaquina', name: 'Lateral en máquina', credits: { hlat: 1 }, aka: ['Lever Lateral Raise'] },
-  { id: 'pushdownBarra', name: 'Pushdown con barra', credits: { tri: 1 }, aka: ['Triceps Pushdown'] },
-  { id: 'pushdownCuerda', name: 'Pushdown con cuerda', credits: { tri: 1 } },
-  { id: 'trasnuca', name: 'Trasnuca', credits: { tri: 1 }, aka: ['Overhead Tricep Extension', 'Cable Overhead Triceps Extension'] },
-  { id: 'katana', name: 'Extensión Katana', credits: { tri: 1 } },
+  // Remos
+  x('gironda', 'Cable Low Seated Row', { dor: 1, esp: 0.5, bic: 0.5 }, C, { aka: ['Remo Gironda', 'agarre en V', 'Seated Row', 'Cable Seated Row'], lyfta: 1631 }),
+  x('remoAbierto', 'Seated Wide-grip Row', wideRow, C, { aka: ['Remo sentado agarre abierto', 'Remo codos abiertos', 'Cable Seated Wide grip Row'], lyfta: 96 }),
+  x('pronatedRow', 'Lever Pronated Grip Seated Row (plate loaded)', wideRow, C, { aka: ['Pronated Grip Row', 'Remo con pecho apoyado'], lyfta: 27641 }),
+  x('oneArmLowRow', 'Lever One Arm Low Row', wideRow, C, { aka: ['Remo bajo a una mano'], lyfta: 5423 }),
+  x('remoMancuernas', 'Incline Row', { esp: 1, hpos: 0.3, bic: 0.5 }, C, { aka: ['Remo inclinado con mancuernas', 'Dumbbell Incline Row'], lyfta: 141 }),
+  x('remoDoubleD', 'Remo Wide Double D Handle', { esp: 1, hpos: 0.3, bic: 0.5 }, C),
+  x('kelso', 'Kelso Shrugs', { esp: 1 }, C, { aka: ['Retracción escapular con pecho apoyado'] }),
+  x('lowRow', 'Lever Low Row', { dor: 1, esp: 0.5, bic: 0.5 }, E, { aka: ['Remo bajo en máquina'], lyfta: 5422 }),
+  x('seatedRowMachine', 'Lever Seated Row', { esp: 1, dor: 0.5, bic: 0.5 }, E, { aka: ['Remo sentado en máquina'], lyfta: 347 }),
+  x('tbarRow', 'Lever Lying T-bar Row', { esp: 1, dor: 0.5, bic: 0.5, hpos: 0.3 }, E, { aka: ['Remo T', 'T-bar'], lyfta: 300 }),
+  x('bentOverRow', 'Barbell Bent Over Row', { esp: 1, dor: 0.5, bic: 0.5, hpos: 0.3 }, E, { aka: ['Remo con barra'], lyfta: 1478 }),
+  x('oneArmDbRow', 'Dumbbell One Arm Bent-over Row', { dor: 1, esp: 0.5, bic: 0.5 }, E, { aka: ['Remo con mancuerna a una mano'], lyfta: 1743 }),
 
-  // Brazo, antebrazo y trapecio
-  { id: 'bayesian', name: 'Curl bayesiano', credits: { bic: 1 } },
-  { id: 'scott', name: 'Curl en Scott', credits: { bic: 1 } },
-  { id: 'curlSupinado', name: 'Curl de bíceps supinado', credits: { bic: 1 } },
-  { id: 'hammer', name: 'DB Hammer Curl', credits: { bic: 1, ante: 0.5 }, aka: ['Curl martillo'] },
-  { id: 'curlInverso', name: 'Curl inverso en polea', credits: { ante: 1, bic: 0.3 }, aka: ['Curl prono', 'Cable Reverse Curl', 'Biceps Curl Reverse'] },
-  { id: 'wristCurl', name: 'Curl de muñeca', credits: { ante: 1 }, aka: ['Wrist Curl', 'Cable Standing Wrist Curl'] },
-  { id: 'wristExt', name: 'Extensión de muñeca', credits: { ante: 1 }, aka: ['Wrist Extension'] },
-  { id: 'kbSupinacion', name: 'Supinación con KB', credits: { ante: 1 } },
-  { id: 'kbPronacion', name: 'Pronación con KB', credits: { ante: 1 } },
-  { id: 'farmer', name: 'Farmer carry', credits: { ante: 1, trap: 0.3 }, aka: ['Kettlebell Farmers Carry'] },
-  { id: 'shrugs', name: 'DB Shrugs', credits: { trap: 1, esp: 0.3 }, aka: ['Encogimientos', 'Shrug'] },
+  // Pecho
+  x('pressInclinado', 'Dumbbell Incline Bench Press', press, C, { aka: ['Press inclinado con mancuernas'], lyfta: 1765 }),
+  x('pressPlano', 'Dumbbell Bench Press', press, C, { aka: ['Dumbbell Flat Press', 'Press plano con mancuernas'], lyfta: 117 }),
+  x('smithIncline', 'Smith Incline Bench Press', press, C, { aka: ['Press inclinado en Smith'], lyfta: 247 }),
+  x('chestPress', 'Lever Chest Press', press, C, { aka: ['Press de pecho en máquina', 'pecho medio'], lyfta: 205 }),
+  x('inclineChestPress', 'Lever Incline Chest Press', press, C, { aka: ['Incline Chest Press', 'Press inclinado en máquina'], lyfta: 326 }),
+  x('declinePress', 'Lever Decline Chest Press', { pec: 1, tri: 0.5 }, C, { aka: ['Press declinado en máquina'], lyfta: 327 }),
+  x('seatedDip', 'Lever Seated Dip', { pec: 1, tri: 0.5 }, C, { aka: ['Fondos sentado agarre abierto', 'pecho inferior'], lyfta: 370 }),
+  x('landmine', 'Landmine Single Arm Press', { hant: 1, pec: 0.5, tri: 0.5 }, C, { aka: ['Landmine Press'], lyfta: 27433 }),
+  x('seatedFly', 'Lever Seated Fly', { pec: 1 }, C, { aka: ['Seated Fly', 'Machine Seated Fly', 'Aperturas en máquina'], lyfta: 219 }),
+  x('pecDeck', 'Lever Pec Deck Fly', { pec: 1 }, C, { aka: ['Pec Deck de codos'], lyfta: 275 }),
+  x('inclineFly', 'Incline Fly', { pec: 1 }, C, { aka: ['Aperturas inclinadas'], lyfta: 137 }),
+  x('benchPress', 'Barbell Bench Press', press, E, { aka: ['Press de banca', 'Bench Press'], lyfta: 1476 }),
+  x('inclineBenchBarbell', 'Barbell Incline Bench Press', press, E, { aka: ['Press inclinado con barra'], lyfta: 1498 }),
+  x('smithBench', 'Smith Bench Press', press, E, { aka: ['Press plano en Smith'], lyfta: 241 }),
+  x('chestDip', 'Chest Dip', { pec: 1, tri: 0.5, hant: 0.3 }, E, { aka: ['Fondos inclinado hacia delante'], lyfta: 111 }),
+  x('pushUp', 'Push-up', press, E, { aka: ['Flexiones'], lyfta: 230 }),
+  x('cableFly', 'Cable Standing Fly', { pec: 1 }, E, { aka: ['Cruce de poleas', 'Crossover'], lyfta: 1678 }),
+  x('cableLowFly', 'Cable Low Fly', { pec: 1 }, E, { aka: ['Cruce de poleas desde abajo'], lyfta: 1630 }),
+  x('dbFly', 'Dumbbell Fly', { pec: 1 }, E, { aka: ['Aperturas con mancuernas'], lyfta: 1759 }),
 
-  // Pierna
-  { id: 'hack', name: 'Sled Hack Squat', credits: quadCompound, aka: ['Hack Squat'] },
-  { id: 'powerSquat', name: 'Power Squat', credits: quadCompound, aka: ['V-Squat'] },
-  { id: 'prensa45', name: 'Prensa 45°', credits: quadCompound, aka: ['Sled 45° Leg Press'] },
-  { id: 'prensaHSR', name: 'Prensa HSR', credits: quadCompound },
-  { id: 'prensaHorizontal', name: 'Prensa horizontal', credits: { cuad: 1, glu: 0.2 }, aka: ['Lever Seated Horizontal Leg Press'] },
-  { id: 'legExt', name: 'Extensión de pierna', credits: { cuad: 1 }, aka: ['Leg Extension', 'Lever Seated Leg Extension'] },
-  { id: 'bulgara', name: 'Sentadilla búlgara', credits: { cuad: 1, glu: 0.5 } },
-  { id: 'rdlMancuernas', name: 'RDL con mancuernas', credits: { isq: 1, glu: 0.6, lum: 0.5 } },
-  { id: 'rdlBarra', name: 'RDL con barra', credits: { isq: 1, glu: 0.6, lum: 0.5 }, aka: ['Romanian Deadlift'] },
-  { id: 'curlFemAcostado', name: 'Curl femoral acostado', credits: { isq: 1 }, aka: ['Lever Lying Leg Curl'] },
-  { id: 'curlFemSentado', name: 'Curl femoral sentado', credits: { isq: 1 }, aka: ['Lever Seated Leg Curl'] },
-  { id: 'hipThrust', name: 'Hip Thrust', credits: { glu: 1, isq: 0.3 }, aka: ['Lever Hip Thrust'] },
-  { id: 'puenteUnilateral', name: 'Puente de glúteo a una pierna', credits: { glu: 1, isq: 0.3 } },
-  { id: 'abduccion', name: 'Abducción en máquina', credits: { glu: 1 }, aka: ['Lever Seated Hip Abduction'] },
-  { id: 'aduccion', name: 'Aducción en máquina', credits: { glu: 0.5 }, aka: ['Lever Seated Hip Adduction'] },
-  { id: 'donkey', name: 'Donkey kickback en polea', credits: { glu: 1 } },
-  { id: 'pantorrillaPie', name: 'Pantorrilla de pie', credits: { pant: 1 } },
-  { id: 'pantorrillaSentado', name: 'Pantorrilla sentado', credits: { pant: 1 } },
-  { id: 'pantorrillaUna', name: 'Pantorrilla a una pierna', credits: { pant: 1 } },
-  { id: 'tibiales', name: 'Tibiales', credits: { tib: 1 }, aka: ['Dorsiflexión de tobillo con KB', 'Tibial en pared'] },
-  { id: 'extLumbar', name: 'Extensión lumbar', credits: { lum: 1 }, aka: ['GHD', 'Back Extension', 'Lever Back Extension'] },
+  // Hombro
+  x('shoulderPress', 'Dumbbell Seated Shoulder Press', { hant: 1 }, C, { aka: ['DB Shoulder Press', 'Press de hombro con mancuernas'], lyfta: 1856 }),
+  x('leverShoulderPress', 'Lever Seated Shoulder Press', { hant: 1 }, C, { aka: ['Press de hombro en máquina'], lyfta: 371 }),
+  x('lateralPolea', 'Cable Leaning Lateral Raise', { hlat: 1 }, C, { aka: ['Lateral unilateral en polea', 'Lateral en polea'], lyfta: 5100 }),
+  x('lateralPoleaUna', 'Cable One Arm Lateral Raise', { hlat: 1 }, C, { aka: ['Lateral en polea a una mano'], lyfta: 1643 }),
+  x('lateralCable', 'Cable Lateral Raise', { hlat: 1 }, C, { aka: ['Lateral en polea a dos manos'], lyfta: 1629 }),
+  x('lateralMancuerna', 'Dumbbell Lateral Raise', { hlat: 1 }, C, { aka: ['DB Lateral Raise', 'Lateral con mancuernas'], lyfta: 1785 }),
+  x('lateralMaquina', 'Lever Lateral Raise', { hlat: 1 }, C, { aka: ['Lateral en máquina', 'Vuelos'], lyfta: 211 }),
+  x('reverseFly', 'Lever Seated Reverse Fly', rearDelt, C, { aka: ['Reverse fly', 'Machine Seated Reverse Fly'], lyfta: 223 }),
+  x('reverseFlyPolea', 'Cable Standing Cross-over High Reverse Fly', rearDelt, C, { aka: ['Reverse fly cruzado en polea'], lyfta: 1676 }),
+  x('facePull', 'Cable Standing Face Pull (with rope)', rearDelt, C, { aka: ['Face Pull'], lyfta: 27701 }),
+  x('barbellOhp', 'Barbell Standing Shoulders Press', { hant: 1 }, E, { aka: ['Press militar'], lyfta: 27557 }),
+  x('uprightRow', 'Upright Row', { hlat: 1, trap: 0.5 }, E, { aka: ['Remo al mentón'], lyfta: 52 }),
+  x('rearDeltFly', 'Dumbbell Rear Delt Fly', rearDelt, E, { aka: ['Pájaros con mancuernas'], lyfta: 3726 }),
+
+  // Tríceps
+  x('pushdownBarra', 'Triceps Pushdown', { tri: 1 }, C, { aka: ['Pushdown con barra', 'Cable Tricep Pushdown'], lyfta: 394 }),
+  x('pushdownVbar', 'Cable Triceps Pushdown', { tri: 1 }, C, { aka: ['Pushdown con V'], lyfta: 1692 }),
+  x('pushdownCuerda', 'Cable Pushdown', { tri: 1 }, C, { aka: ['Pushdown con cuerda'], lyfta: 1651 }),
+  x('trasnuca', 'Cable Overhead Triceps Extension', { tri: 1 }, C, { aka: ['Trasnuca', 'Overhead Tricep Extension'], lyfta: 1645 }),
+  x('katana', 'Extensión Katana', { tri: 1 }, C, { aka: ['Katana'] }),
+  x('fondos', 'Triceps Dip', { tri: 1, pec: 0.5 }, C, { aka: ['Fondos en paralelas'], lyfta: 262 }),
+  x('overhandDip', 'Lever Overhand Triceps Dip', { tri: 1 }, E, { aka: ['Fondos en máquina agarre cerrado'], lyfta: 216 }),
+  x('skullCrusher', 'Barbell Lying Triceps Extension Skull Crusher', { tri: 1 }, E, { aka: ['Rompecráneos', 'Press francés'], lyfta: 1511 }),
+  x('dbTricepsExt', 'Dumbbell Seated Triceps Extension', { tri: 1 }, E, { aka: ['Extensión de tríceps con mancuerna'], lyfta: 3432 }),
+  x('cableKickback', 'Cable kickback', { tri: 1 }, E, { aka: ['Patada de tríceps en polea'], lyfta: 2311 }),
+  x('closeGripBench', 'Close-Grip Bench Press', { tri: 1, pec: 0.5, hant: 0.3 }, E, { aka: ['Press cerrado'], lyfta: 5 }),
+
+  // Bíceps
+  x('bayesian', 'Curl bayesiano', { bic: 1 }, C, { aka: ['Bayesian Curl'] }),
+  x('scott', 'EZ Barbell Preacher Curl', { bic: 1 }, C, { aka: ['Curl en Scott', 'barra Z'], lyfta: 28019 }),
+  x('curlSupinado', 'Dumbbell Biceps Curl', { bic: 1 }, C, { aka: ['Curl de bíceps supinado'], lyfta: 1745 }),
+  x('hammer', 'Dumbbell Hammer Curl', { bic: 1, ante: 0.5 }, C, { aka: ['DB Hammer Curl', 'Curl martillo'], lyfta: 1763 }),
+  x('crossHammer', 'Cross Body Hammer Curl', { bic: 1, ante: 0.5 }, C, { aka: ['Curl martillo cruzado'], lyfta: 415 }),
+  x('leverPreacher', 'Lever Preacher Curl', { bic: 1 }, E, { aka: ['Curl en Scott en máquina'], lyfta: 217 }),
+  x('inclineCurl', 'Dumbbell Incline Biceps Curl', { bic: 1 }, E, { aka: ['Curl inclinado'], lyfta: 1766 }),
+  x('cableCurl', 'Cable Curl', { bic: 1 }, E, { aka: ['Curl en polea'], lyfta: 2319 }),
+  x('cableHammer', 'Cable Hammer Curl', { bic: 1, ante: 0.5 }, E, { aka: ['Curl martillo con cuerda'], lyfta: 1616 }),
+
+  // Antebrazo y trapecio
+  x('curlInverso', 'Cable Standing Reverse Grip Curl', { ante: 1, bic: 0.3 }, C, { aka: ['Curl inverso en polea', 'Curl prono', 'Cable Reverse Curl'], lyfta: 4192 }),
+  x('curlInversoMancuerna', 'Biceps Curl Reverse', { ante: 1, bic: 0.2 }, C, { aka: ['Curl inverso con mancuerna'], lyfta: 414 }),
+  x('curlInversoZ', 'EZ Barbell Reverse Grip Curl', { ante: 1, bic: 0.3 }, C, { aka: ['Curl inverso con barra Z'], lyfta: 1902 }),
+  x('wristCurl', 'Cable Standing Wrist Curl', { ante: 1 }, C, { aka: ['Curl de muñeca', 'Wrist Curl'], lyfta: 28011 }),
+  x('wristCurlBarra', 'Barbell Wrist Curl', { ante: 1 }, C, { aka: ['Curl de muñeca con barra'], lyfta: 1576 }),
+  x('wristExt', 'Dumbbell Reverse Wrist Curl', { ante: 1 }, C, { aka: ['Extensión de muñeca', 'Wrist Extension'], lyfta: 1836 }),
+  x('cableReverseWrist', 'Cable Reverse Wrist Curl', { ante: 1 }, C, { aka: ['Extensión de muñeca en polea'], lyfta: 1661 }),
+  x('kbSupinacion', 'Supinación con KB', { ante: 1 }, C, { aka: ['KB Supinación de antebrazo'] }),
+  x('kbPronacion', 'Pronación con KB', { ante: 1 }, C, { aka: ['KB Pronación de antebrazo'] }),
+  x('farmer', 'Kettlebell Farmers Carry', { ante: 1, trap: 0.3 }, C, { aka: ['Farmer carry', 'Paseo del granjero'], lyfta: 4806 }),
+  x('wristRoller', 'Wrist Roller', { ante: 1 }, E, { aka: ['Rodillo de muñeca'], lyfta: 2310 }),
+  x('shrugs', 'Dumbbell Shrug', { trap: 1, esp: 0.3 }, C, { aka: ['DB Shrugs', 'Encogimientos', 'Shrug'], lyfta: 1857 }),
+  x('barbellShrug', 'Barbell Shrug', { trap: 1 }, E, { aka: ['Encogimientos con barra'], lyfta: 1546 }),
+
+  // Cuádriceps
+  x('hack', 'Sled Hack Squat', quadCompound, C, { aka: ['Hack Squat'], lyfta: 3622 }),
+  x('powerSquat', 'Power Squat', quadCompound, C, { aka: ['V-Squat'] }),
+  x('prensa45', 'Sled 45° Leg Press', quadCompound, C, { aka: ['Prensa 45°'], lyfta: 235 }),
+  x('prensaHSR', 'Sled 45° Leg Press (HSR)', quadCompound, C, { aka: ['Prensa HSR', '3 s bajando, 3 s subiendo'], lyfta: 235 }),
+  x('prensaHorizontal', 'Lever Seated Leg Press', { cuad: 1, glu: 0.2 }, C, { aka: ['Prensa horizontal', 'Lever Seated Horizontal Leg Press'], lyfta: 3507 }),
+  x('legExt', 'Lever Seated Leg Extension', { cuad: 1 }, C, { aka: ['Extensión de pierna', 'Leg Extension'], lyfta: 4616 }),
+  x('bulgara', 'Dumbbell Bulgarian Split Squat', { cuad: 1, glu: 0.5 }, C, { aka: ['Sentadilla búlgara'], lyfta: 3529 }),
+  x('prensaAbierta', 'Sled 45° Leg Wide Press', { cuad: 1, glu: 0.5 }, E, { aka: ['Prensa con pies abiertos'], lyfta: 236 }),
+  x('backSquat', 'Barbell Full Squat', { cuad: 1, glu: 0.5 }, E, { aka: ['Sentadilla con barra'], lyfta: 1494 }),
+  x('smithSquat', 'Smith Squat', quadCompound, E, { aka: ['Sentadilla en Smith'], lyfta: 258 }),
+  x('goblet', 'Dumbbell Goblet Squat', quadCompound, E, { aka: ['Sentadilla goblet'], lyfta: 3520 }),
+  x('walkingLunge', 'Dumbbell Walking Lunges', { cuad: 1, glu: 0.5 }, E, { aka: ['Zancadas'], lyfta: 2894 }),
+  x('stepUp', 'Dumbbell Step-up', { cuad: 1, glu: 0.5 }, E, { aka: ['Subida al cajón'], lyfta: 1882 }),
+
+  // Isquios y glúteo
+  x('rdlMancuernas', 'Dumbbell Romanian Deadlift', hinge, C, { aka: ['RDL con mancuernas', 'Romanian Deadlift'], lyfta: 3462 }),
+  x('rdlBarra', 'Barbell Romanian Deadlift', hinge, C, { aka: ['RDL con barra', 'Romanian Deadlift'], lyfta: 1536 }),
+  x('curlFemAcostado', 'Lever Lying Leg Curl', { isq: 1 }, C, { aka: ['Curl femoral acostado'], lyfta: 213 }),
+  x('curlFemSentado', 'Lever Seated Leg Curl', { isq: 1 }, C, { aka: ['Curl femoral sentado'], lyfta: 222 }),
+  x('hipThrust', 'Lever Hip Thrust', { glu: 1, isq: 0.3 }, C, { aka: ['Hip Thrust en máquina'], lyfta: 4779 }),
+  x('hipThrustBarra', 'Barbell Hip Thrust', { glu: 1, isq: 0.3 }, C, { aka: ['Hip Thrust con barra'], lyfta: 3456 }),
+  x('smithHipThrust', 'Smith Hip Thrust', { glu: 1, isq: 0.3 }, C, { aka: ['Hip Thrust en Smith'], lyfta: 4348 }),
+  x('puenteUnilateral', 'Dumbbell Single Leg Glute Bridge', { glu: 1, isq: 0.3 }, C, { aka: ['Puente de glúteo a una pierna'], lyfta: 5489 }),
+  x('abduccion', 'Lever Seated Hip Abduction', { glu: 1 }, C, { aka: ['Abducción en máquina'], lyfta: 220 }),
+  x('aduccion', 'Lever Seated Hip Adduction', { glu: 0.5 }, C, { aka: ['Aducción en máquina'], lyfta: 221 }),
+  x('donkey', 'Cable Donkey Kickback', { glu: 1 }, C, { aka: ['Donkey kickback en polea', 'Patada de glúteo'], lyfta: 5616 }),
+  x('stiffLeg', 'Barbell Stiff Legged Deadlift', hinge, E, { aka: ['Peso muerto con piernas rígidas'], lyfta: 2883 }),
+  x('deadlift', 'Barbell Deadlift', { glu: 1, isq: 0.6, lum: 0.5, cuad: 0.3 }, E, { aka: ['Peso muerto convencional'], lyfta: 1483 }),
+  x('trapBarDl', 'Trap Bar Deadlift', { glu: 1, cuad: 0.5, isq: 0.3, lum: 0.3 }, E, { aka: ['Peso muerto con barra hexagonal'], lyfta: 2262 }),
+  x('nordic', 'Nordic Hamstring Curl (male)', { isq: 1 }, E, { aka: ['Curl nórdico'], lyfta: 28288 }),
+  x('ghr', 'Glute-Ham Raise', { isq: 1, glu: 0.3 }, E, { aka: ['GHR'], lyfta: 4430 }),
+  x('gluteBridge', 'Barbell Glute Bridge', { glu: 1, isq: 0.3 }, E, { aka: ['Puente de glúteo con barra'], lyfta: 2772 }),
+  x('hipExt45', '45 Degree Hip Extension Glute Focused', { glu: 1, isq: 0.3, lum: 0.3 }, E, { aka: ['Hiperextensión enfocada en glúteo'], lyfta: 27306 }),
+
+  // Pantorrilla y tibial
+  x('pantorrillaPie', 'Lever Standing Calf Raise', { pant: 1 }, C, { aka: ['Pantorrilla de pie'], lyfta: 225 }),
+  x('pantorrillaSentado', 'Lever Seated Calf Raise', { pant: 1 }, C, { aka: ['Pantorrilla sentado'], lyfta: 218 }),
+  x('pantorrillaUna', 'Dumbbell Single Leg Calf Raise', { pant: 1 }, C, { aka: ['Pantorrilla a una pierna'], lyfta: 1860 }),
+  x('calfPress', 'Lever Seated Calf Press', { pant: 1 }, C, { aka: ['Pantorrilla inclinada'], lyfta: 3573 }),
+  x('calfHack', 'Hack Calf Raise', { pant: 1 }, C, { aka: ['Calf raise en el Hack', 'Sled Forward Angled Calf Raise'], lyfta: 355 }),
+  x('calf45', 'Sled 45° Calf Press', { pant: 1 }, C, { aka: ['Pantorrilla en prensa'], lyfta: 234 }),
+  x('smithCalf', 'Smith Calf Raise', { pant: 1 }, C, { aka: ['Pantorrilla en Smith'], lyfta: 295 }),
+  x('fhlCalf', 'FHL Calf Raise', { pant: 1 }, C, { aka: ['Pantorrilla en rampa', 'dedo gordo'] }),
+  x('tibiales', 'Kettlebell Tibialis Raises', { tib: 1 }, C, { aka: ['Tibiales', 'Dorsiflexión de tobillo con KB', 'Tibial en pared'] }),
+  x('tibialPlaca', 'Weighted Plate Tibialis Anterior Curl (male)', { tib: 1 }, E, { aka: ['Tibial con disco', 'Curl de tibial'] }),
+  x('tibialSentado', 'Seated Tibialis Anterior Press (female)', { tib: 1 }, E, { aka: ['Tibial sentado', 'Tibial en máquina'] }),
+
+  // Espalda baja
+  x('extLumbar', 'Hyperextension', { lum: 1 }, C, { aka: ['Extensión lumbar', 'GHD', 'Banco romano'], lyfta: 1940 }),
+  x('backExt', 'Lever Back Extension', { lum: 1 }, C, { aka: ['Back Extension en máquina'], lyfta: 3506 }),
+  x('hyper45', '45 degree hyperextension', { lum: 1 }, C, { aka: ['Hiperextensión a 45°'], lyfta: 2328 }),
 
   // Core
-  { id: 'pallof', name: 'Pallof press', credits: { cant: 1 }, aka: ['Cable Pallof Press'] },
-  { id: 'plankPass', name: 'KB Plank Pass Through', credits: { cant: 1 } },
-  { id: 'shoulderTaps', name: 'Plank shoulder taps', credits: { cant: 1 } },
-  { id: 'bosuKB', name: 'Bosu con KB', credits: { cant: 1 } },
-  { id: 'lenador', name: 'Leñador', credits: { crot: 1 }, aka: ['Cable Twist', 'Woodchopper'] },
-  { id: 'russianTwist', name: 'Russian Twist', credits: { crot: 1 } },
-  { id: 'lanzRotacional', name: 'Lanzamiento rotacional', credits: { crot: 1 }, aka: ['Medicine Ball Rotational Throw'] },
-  { id: 'crunchMaquina', name: 'Crunch en máquina', credits: { abd: 1 }, aka: ['Lever Seated Crunch'] },
-  { id: 'crunchInverso', name: 'Crunch inverso', credits: { abd: 1 } },
-  { id: 'crunchPolea', name: 'Crunch arrodillado en polea', credits: { abd: 1 } },
-  { id: 'rueda', name: 'Rueda abdominal', credits: { abd: 1 } },
-  { id: 'grahammer', name: 'Elevaciones Grahammer', credits: { abd: 1 } },
-  { id: 'sitUpThrow', name: 'Lanzamiento de balón en abdominal', credits: { abd: 1 }, aka: ['Medicine Ball Sit-up'] },
-  { id: 'destornilladores', name: 'Destornilladores', credits: { obl: 1 } },
+  x('pallof', 'Cable horizontal Pallof Press', { cant: 1 }, C, { aka: ['Pallof press'], lyfta: 2621 }),
+  x('pallofKneeling', 'Cable Half Kneeling Pallof Press', { cant: 1 }, C, { aka: ['Pallof arrodillado'], lyfta: 5402 }),
+  x('plankPass', 'Kettlebell Plank Pass Through', { cant: 1 }, C, { aka: ['KB Plank Pass Through'] }),
+  x('shoulderTaps', 'Plank Shoulder Tap', { cant: 1 }, C, { aka: ['Plank shoulder taps'], lyfta: 46882 }),
+  x('bosuKB', 'Bosu con KB', { cant: 1 }, E, { aka: ['Bosu'] }),
+  x('lenador', 'Cable Twist', { crot: 1 }, C, { aka: ['Leñador', 'Woodchopper', 'polea alta'], lyfta: 1694 }),
+  x('russianTwist', 'Weighted Russian Twist', { crot: 1 }, C, { aka: ['Russian Twist con disco', 'banco declinado'], lyfta: 3609 }),
+  x('kbRussianTwist', 'Kettlebell Russian Twist', { crot: 1 }, C, { aka: ['Russian Twist con KB'], lyfta: 5591 }),
+  x('lanzRotacional', 'Medicine Ball Rotational Throw', { crot: 1 }, C, { aka: ['Lanzamiento rotacional'], lyfta: 3000 }),
+  x('rotaryThrow', 'Medicine Ball Rotary Throw', { crot: 1 }, C, { aka: ['Lanzamiento rotacional de pie'], lyfta: 47984 }),
+  x('sideSlam', 'Medicine Ball Side to Side Slam', { crot: 1 }, C, { aka: ['Lanzamiento lateral contra la pared'] }),
+  x('landmine180', 'Landmine 180', { crot: 1 }, E, { aka: ['Rotación con landmine'], lyfta: 2013 }),
+  x('crunchMaquina', 'Lever Seated Crunch', { abd: 1 }, C, { aka: ['Crunch en máquina'], lyfta: 2803 }),
+  x('crunchInverso', 'Reverse Crunch', { abd: 1 }, C, { aka: ['Crunch inverso'], lyfta: 2323 }),
+  x('crunchPolea', 'Cable Kneeling Crunch', { abd: 1 }, C, { aka: ['Crunch arrodillado en polea'], lyfta: 1626 }),
+  x('rueda', 'Wheel Rollout', { abd: 1 }, C, { aka: ['Rueda abdominal'], lyfta: 2308 }),
+  x('grahammer', 'Elevaciones Grahammer', { abd: 1 }, C, { aka: ['Grahammer'] }),
+  x('sitUpThrow', 'Medicine Ball Sit up', { abd: 1 }, C, { aka: ['Lanzamiento de balón en abdominal'], lyfta: 2076 }),
+  x('declineCrunch', 'Decline Crunch', { abd: 1 }, E, { aka: ['Crunch declinado'], lyfta: 1728 }),
+  x('hangingLegRaise', 'Hanging Leg Hip Raise', { abd: 1 }, E, { aka: ['Elevación de piernas colgado'], lyfta: 3052 }),
+  x('captainsChair', 'Captains Chair Straight Leg Raise', { abd: 1 }, E, { aka: ['Elevación de piernas en silla romana'], lyfta: 4201 }),
+  x('destornilladores', 'Destornilladores', { obl: 1 }, C, { aka: ['Jeff Cavaliere'] }),
+  x('sideBend', 'Kettlebell Side Bend', { obl: 1 }, E, { aka: ['Inclinación lateral'], lyfta: 5594 }),
 ];
 
 export const EXERCISE_BY_ID: Record<string, Exercise> = Object.fromEntries(

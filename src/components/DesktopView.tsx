@@ -6,6 +6,7 @@ import { contribution, type Hover } from '../lib/hover';
 import { MAX_SESSIONS, sessionCode, type PlanAction } from '../lib/plan';
 import type { Plan, PlanItem, Session } from '../lib/types';
 import { creditText, fmt, sessionSets, type MuscleVolume } from '../lib/volume';
+import { Copy } from './Icons';
 import { AddExercise } from './AddExercise';
 import { ChevronDown, ChevronUp, Close, Minus, Plus, Reset } from './Icons';
 import { VolumePanel } from './VolumePanel';
@@ -39,9 +40,19 @@ export function DesktopView({ plan, volume, dispatch, onReset }: Props) {
   const drop = (e: DragEvent) => {
     e.preventDefault();
     const uid = dragUid ?? e.dataTransfer.getData('text/plain');
-    if (uid && over) dispatch({ type: 'move', uid, toSessionId: over.sessionId, beforeUid: over.beforeUid });
+    // Ctrl (Windows/Linux) u Option/Alt (Mac) al soltar: duplica en lugar de mover.
+    const copy = e.ctrlKey || e.altKey;
+    if (uid && over) {
+      dispatch(
+        copy
+          ? { type: 'duplicate', uid, toSessionId: over.sessionId, beforeUid: over.beforeUid }
+          : { type: 'move', uid, toSessionId: over.sessionId, beforeUid: over.beforeUid },
+      );
+    }
     endDrag();
   };
+
+  const targets = plan.sessions.map((s, i) => ({ id: s.id, code: sessionCode(i), name: s.name, ...sessionColor(i) }));
 
   return (
     <div className="app">
@@ -83,7 +94,7 @@ export function DesktopView({ plan, volume, dispatch, onReset }: Props) {
         <section className="sessions" aria-label="Sesiones">
           <div className="sessions__head">
             <h2>Sesiones</h2>
-            <p>Arrastra un ejercicio a otra sesión. Pasa el cursor por un ejercicio o por una barra para ver qué aporta.</p>
+            <p>Arrastra un ejercicio a otra sesión; con Ctrl o Alt lo duplicas. Pasa el cursor por un ejercicio o por una barra para ver qué aporta.</p>
           </div>
           <div className="sessions__row">
             {plan.sessions.map((s, i) => (
@@ -92,6 +103,7 @@ export function DesktopView({ plan, volume, dispatch, onReset }: Props) {
                 session={s}
                 index={i}
                 plan={plan}
+                targets={targets}
                 hover={hover}
                 setHover={setHover}
                 dragUid={dragUid}
@@ -110,16 +122,19 @@ export function DesktopView({ plan, volume, dispatch, onReset }: Props) {
             ))}
           </div>
         </section>
-        <VolumePanel plan={plan} volume={volume} hover={hover} setHover={setHover} dragging={!!dragUid} />
+        <VolumePanel plan={plan} volume={volume} hover={hover} setHover={setHover} dragging={!!dragUid} dispatch={dispatch} />
       </main>
     </div>
   );
 }
 
+type DupTarget = { id: string; code: string; name: string; fill: string; ink: string };
+
 interface ColumnProps {
   session: Session;
   index: number;
   plan: Plan;
+  targets: DupTarget[];
   hover: Hover;
   setHover: (h: Hover) => void;
   dragUid: string | null;
@@ -134,7 +149,7 @@ interface ColumnProps {
 }
 
 function SessionColumn(props: ColumnProps) {
-  const { session: s, index, plan, hover, setHover, dragUid, over, adding, onAddToggle, dispatch, setOver, onDrop } = props;
+  const { session: s, index, plan, targets, hover, setHover, dragUid, over, adding, onAddToggle, dispatch, setOver, onDrop } = props;
   const color = sessionColor(index);
   const isOver = over?.sessionId === s.id;
   const muscle = hover?.kind === 'muscle' ? MUSCLE_BY_ID[hover.id] : null;
@@ -153,6 +168,7 @@ function SessionColumn(props: ColumnProps) {
       style={isOver ? { background: color.lane, outlineColor: color.fill } : undefined}
       onDragOver={(e) => {
         e.preventDefault();
+        e.dataTransfer.dropEffect = e.ctrlKey || e.altKey ? 'copy' : 'move';
         if (!isOver || over?.beforeUid !== null) setOver({ sessionId: s.id, beforeUid: null });
       }}
       onDragLeave={(e) => {
@@ -194,6 +210,7 @@ function SessionColumn(props: ColumnProps) {
           item={item}
           color={color.fill}
           plan={plan}
+          targets={targets}
           hover={hover}
           dragging={dragUid === item.uid}
           dropBefore={isOver && over?.beforeUid === item.uid && dragUid !== item.uid}
@@ -204,6 +221,7 @@ function SessionColumn(props: ColumnProps) {
             if (!isOver || over?.beforeUid !== item.uid) setOver({ sessionId: s.id, beforeUid: item.uid });
           }}
           onSets={(d) => dispatch({ type: 'setSets', uid: item.uid, delta: d })}
+          onDuplicate={(toSessionId) => dispatch({ type: 'duplicate', uid: item.uid, toSessionId })}
           onRemove={() => {
             dispatch({ type: 'remove', uid: item.uid });
             setHover(null);
@@ -236,6 +254,7 @@ interface CardProps {
   item: PlanItem;
   color: string;
   plan: Plan;
+  targets: DupTarget[];
   hover: Hover;
   dragging: boolean;
   dropBefore: boolean;
@@ -244,11 +263,13 @@ interface CardProps {
   onDragEnd: () => void;
   onDragOverCard: () => void;
   onSets: (delta: number) => void;
+  onDuplicate: (toSessionId: string) => void;
   onRemove: () => void;
   onMoveBy: (step: number) => void;
 }
 
 function ExerciseCard(p: CardProps) {
+  const [dupOpen, setDupOpen] = useState(false);
   const ex = EXERCISE_BY_ID[p.item.exerciseId];
   const muscle = p.hover?.kind === 'muscle' ? MUSCLE_BY_ID[p.hover.id] : null;
   const value = muscle ? contribution(p.plan.sessions, p.item.uid, muscle.id) : null;
@@ -282,13 +303,14 @@ function ExerciseCard(p: CardProps) {
         onKeyDown={onKeyDown}
         onDragStart={(e) => {
           e.dataTransfer.setData('text/plain', p.item.uid);
-          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.effectAllowed = 'copyMove';
           p.onDragStart();
         }}
         onDragEnd={p.onDragEnd}
         onDragOver={(e) => {
           e.preventDefault();
           e.stopPropagation();
+          e.dataTransfer.dropEffect = e.ctrlKey || e.altKey ? 'copy' : 'move';
           p.onDragOverCard();
         }}
         onMouseEnter={() => p.onHover(true)}
@@ -302,9 +324,22 @@ function ExerciseCard(p: CardProps) {
               {credit < 1 && ` (${p.item.sets} × ${Math.round(credit * 100)}%)`}
             </div>
           ) : (
-            <div className="card__credits">{creditText(ex.id)}</div>
+            <div className="card__credits">
+              {creditText(ex.id)}
+              {ex.status === 'estimado' && <span className="est"> · estimado</span>}
+            </div>
           )}
         </div>
+        <button
+          type="button"
+          className="card__dup"
+          onClick={() => setDupOpen((v) => !v)}
+          aria-expanded={dupOpen}
+          aria-label={`Duplicar ${ex.name}`}
+          title="Duplicar en otra sesión"
+        >
+          <Copy size={11} />
+        </button>
         <button type="button" className="card__remove" onClick={p.onRemove} aria-label={`Quitar ${ex.name}`}>
           <Close size={12} />
         </button>
@@ -313,6 +348,26 @@ function ExerciseCard(p: CardProps) {
           <span className="vstep__n">{p.item.sets}</span>
           <button type="button" onClick={() => p.onSets(-1)} aria-label="Quitar una serie"><ChevronDown size={12} strokeWidth={2.4} /></button>
         </div>
+        {dupOpen && (
+          <div className="card__duprow" onMouseDown={(e) => e.stopPropagation()}>
+            <span>Duplicar en</span>
+            {p.targets.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className="dup-chip"
+                style={{ background: t.fill, color: t.ink }}
+                aria-label={`Duplicar en ${t.code} ${t.name}`}
+                onClick={() => {
+                  p.onDuplicate(t.id);
+                  setDupOpen(false);
+                }}
+              >
+                {t.code}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </>
   );

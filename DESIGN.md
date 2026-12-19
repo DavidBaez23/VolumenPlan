@@ -31,6 +31,8 @@ Barlow para toda la interfaz y Barlow Semi Condensed para las cifras, con númer
 - Meta mínima: línea vertical discontinua de 1.5 px.
 - Rango (mínimo a máximo): banda gris dentro de la pista.
 - Separación entre segmentos: 2 px del color de la superficie.
+- Meta cambiada por el usuario: el número de la meta en azul de foco, y el conteo ("1 meta cambiada") junto a "Editar metas", así el estado no depende solo del color.
+- Crédito estimado: la palabra *estimado* en cursiva tras los créditos, nunca un color solo.
 
 ## Movimiento
 

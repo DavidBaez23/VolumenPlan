@@ -1,4 +1,5 @@
-import type { Plan, Session } from './types';
+import type { MuscleId } from '../data/muscles';
+import type { Plan, Session, Target } from './types';
 
 export const MAX_SESSIONS = 7;
 export const MIN_SETS = 1;
@@ -11,7 +12,10 @@ export type PlanAction =
   | { type: 'remove'; uid: string }
   | { type: 'addSession' }
   | { type: 'removeLastSession' }
+  | { type: 'duplicate'; uid: string; toSessionId: string; beforeUid?: string | null }
   | { type: 'renameSession'; sessionId: string; name?: string; day?: string }
+  | { type: 'setTarget'; muscle: MuscleId; target: Target | null }
+  | { type: 'resetTargets' }
   | { type: 'reset'; plan: Plan };
 
 let counter = 0;
@@ -64,6 +68,29 @@ export function planReducer(plan: Plan, action: PlanAction): Plan {
           ? { ...s, name: action.name ?? s.name, day: action.day ?? s.day }
           : s,
       );
+    case 'duplicate': {
+      const item = plan.sessions.flatMap((s) => s.items).find((i) => i.uid === action.uid);
+      if (!item) return plan;
+      const copy = { ...item, uid: newUid(action.toSessionId) };
+      return mapSessions(plan, (s) => {
+        if (s.id !== action.toSessionId) return s;
+        const items = s.items.slice();
+        // Soltada sobre otro ejercicio: antes de él. Si no, en la misma sesión justo debajo del original y en otra al final.
+        const before = action.beforeUid ? items.findIndex((i) => i.uid === action.beforeUid) : -1;
+        const original = items.findIndex((i) => i.uid === action.uid);
+        const at = before >= 0 ? before : original >= 0 ? original + 1 : items.length;
+        items.splice(at, 0, copy);
+        return { ...s, items };
+      });
+    }
+    case 'setTarget': {
+      const targets = { ...(plan.targets ?? {}) };
+      if (action.target) targets[action.muscle] = action.target;
+      else delete targets[action.muscle];
+      return { ...plan, targets };
+    }
+    case 'resetTargets':
+      return { ...plan, targets: {} };
     case 'reset':
       return action.plan;
   }

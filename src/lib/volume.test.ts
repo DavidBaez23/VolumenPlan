@@ -3,7 +3,7 @@ import { DEFAULT_PLAN } from '../data/defaultPlan';
 import { EXERCISES } from '../data/exercises';
 import { MUSCLES, MUSCLE_BY_ID } from '../data/muscles';
 import { planReducer } from './plan';
-import { computeVolume, creditText, round1, sessionSets, statusOf } from './volume';
+import { computeVolume, creditText, isCustomTarget, round1, sessionSets, statusOf } from './volume';
 
 describe('volumen de la semana de ejemplo (Bloque Leicester)', () => {
   const volume = computeVolume(DEFAULT_PLAN.sessions);
@@ -27,7 +27,7 @@ describe('volumen de la semana de ejemplo (Bloque Leicester)', () => {
 
   it('guarda de qué ejercicio y sesión sale cada parte', () => {
     const dor = volume.dor.parts.map((p) => [p.sessionId, p.exerciseName, p.value]);
-    expect(dor).toEqual([['s3', 'Jalón al pecho', 4], ['s3', 'Remo Gironda', 4]]);
+    expect(dor).toEqual([['s3', 'Cable Wide-Grip Lat Pulldown', 4], ['s3', 'Cable Low Seated Row', 4]]);
   });
 });
 
@@ -87,5 +87,70 @@ describe('catálogo', () => {
   it('escribe los créditos con el motor principal sin número', () => {
     expect(creditText('pressInclinado')).toBe('Pecho · H. ant. 50 · Tríceps 50');
     expect(creditText('rdlMancuernas')).toBe('Isquios · Glúteo 60 · Esp. baja 50');
+  });
+});
+
+describe('duplicar', () => {
+  it('copia la tarjeta a otra sesión sin quitar la original', () => {
+    const [orig] = DEFAULT_PLAN.sessions[0].items;
+    const p = planReducer(DEFAULT_PLAN, { type: 'duplicate', uid: orig.uid, toSessionId: 's4' });
+    expect(p.sessions[0].items).toHaveLength(DEFAULT_PLAN.sessions[0].items.length);
+    const copy = p.sessions[3].items.at(-1)!;
+    expect(copy.exerciseId).toBe(orig.exerciseId);
+    expect(copy.sets).toBe(orig.sets);
+    expect(copy.uid).not.toBe(orig.uid);
+    expect(p.sessions.map(sessionSets)).toEqual([29, 26, 29, 20 + orig.sets]);
+  });
+
+  it('en la misma sesión deja la copia justo debajo', () => {
+    const [a, b] = DEFAULT_PLAN.sessions[0].items;
+    const p = planReducer(DEFAULT_PLAN, { type: 'duplicate', uid: a.uid, toSessionId: 's1' });
+    expect(p.sessions[0].items[1].exerciseId).toBe(a.exerciseId);
+    expect(p.sessions[0].items[2].uid).toBe(b.uid);
+  });
+
+  it('respeta dónde se soltó al arrastrar con Ctrl o Alt', () => {
+    const [a] = DEFAULT_PLAN.sessions[0].items;
+    const target = DEFAULT_PLAN.sessions[2].items[1];
+    const p = planReducer(DEFAULT_PLAN, { type: 'duplicate', uid: a.uid, toSessionId: 's3', beforeUid: target.uid });
+    expect(p.sessions[2].items[1].exerciseId).toBe(a.exerciseId);
+    expect(p.sessions[2].items[2].uid).toBe(target.uid);
+  });
+});
+
+describe('metas propias', () => {
+  it('cambian el estado de la barra sin tocar el volumen', () => {
+    const p = planReducer(DEFAULT_PLAN, { type: 'setTarget', muscle: 'dor', target: { min: 8, max: 12 } });
+    const v = computeVolume(p.sessions, p.targets);
+    expect(round1(v.dor.total)).toBe(8);
+    expect(statusOf(v.dor.muscle, v.dor.total).kind).toBe('zona');
+    expect(isCustomTarget(v.dor.muscle)).toBe(true);
+    expect(statusOf(computeVolume(DEFAULT_PLAN.sessions).dor.muscle, 8).kind).toBe('falta');
+  });
+
+  it('sin mínimo el grupo deja de tener meta, y restablecer vuelve a las del sistema', () => {
+    let p = planReducer(DEFAULT_PLAN, { type: 'setTarget', muscle: 'tib', target: { min: null, max: 6 } });
+    expect(computeVolume(p.sessions, p.targets).tib.muscle.max).toBeNull();
+    p = planReducer(p, { type: 'setTarget', muscle: 'bic', target: { min: 8, max: null } });
+    expect(computeVolume(p.sessions, p.targets).bic.muscle.min).toBe(8);
+    p = planReducer(p, { type: 'resetTargets' });
+    const v = computeVolume(p.sessions, p.targets);
+    expect(v.tib.muscle).toEqual(MUSCLE_BY_ID.tib);
+    expect(v.bic.muscle.min).toBeNull();
+  });
+});
+
+describe('catálogo de Lyfta', () => {
+  it('trae más de 150 ejercicios y marca los créditos sin revisar', () => {
+    expect(EXERCISES.length).toBeGreaterThan(150);
+    expect(EXERCISES.every((e) => e.status === 'confirmado' || e.status === 'estimado')).toBe(true);
+    expect(EXERCISES.some((e) => e.status === 'estimado')).toBe(true);
+  });
+
+  it('cada grupo muscular con meta tiene ejercicios que lo trabajan', () => {
+    for (const m of MUSCLES) {
+      const n = EXERCISES.filter((e) => e.credits[m.id] != null).length;
+      expect(n, m.name).toBeGreaterThan(1);
+    }
   });
 });

@@ -10,7 +10,7 @@ import { computeVolume } from './lib/volume';
 export default function App() {
   const [plan, dispatch] = useReducer(planReducer, undefined, loadPlan);
   const isPhone = useMediaQuery('(max-width: 760px)');
-  const volume = useMemo(() => computeVolume(plan.sessions), [plan.sessions]);
+  const volume = useMemo(() => computeVolume(plan.sessions, plan.targets), [plan.sessions, plan.targets]);
 
   useEffect(() => savePlan(plan), [plan]);
 

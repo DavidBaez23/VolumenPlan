@@ -1,6 +1,6 @@
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { MUSCLES, MUSCLE_BY_ID, type Muscle, type MuscleId } from '../data/muscles';
-import type { Session } from './types';
+import type { Plan, Session } from './types';
 
 /** Lo que un ejercicio concreto de una sesión aporta a un músculo. */
 export interface Contribution {
@@ -34,9 +34,17 @@ const EPS = 0.05;
 export const round1 = (v: number) => Math.round(v * 10) / 10;
 export const fmt = (v: number) => String(round1(v));
 
-export function computeVolume(sessions: Session[]): Record<MuscleId, MuscleVolume> {
+/** Grupos con la meta vigente: la del usuario si la cambió, si no la del sistema. */
+export function effectiveMuscles(targets?: Plan['targets']): Muscle[] {
+  return MUSCLES.map((m) => {
+    const t = targets?.[m.id];
+    return t ? { ...m, min: t.min, max: t.min == null ? null : t.max } : m;
+  });
+}
+
+export function computeVolume(sessions: Session[], targets?: Plan['targets']): Record<MuscleId, MuscleVolume> {
   const out = Object.fromEntries(
-    MUSCLES.map((m) => [m.id, { muscle: m, total: 0, parts: [] as Contribution[] }]),
+    effectiveMuscles(targets).map((m) => [m.id, { muscle: m, total: 0, parts: [] as Contribution[] }]),
   ) as Record<MuscleId, MuscleVolume>;
 
   sessions.forEach((s, sessionIndex) => {
@@ -105,9 +113,12 @@ export function sessionSets(s: Session): number {
 
 /** Escala común de las barras: al menos 16 series, y siempre por encima del mayor total y de cada meta. */
 export function barScale(volume: Record<MuscleId, MuscleVolume>): number {
-  return Math.max(
-    16,
-    ...MUSCLES.map((m) => volume[m.id].total + 1),
-    ...MUSCLES.map((m) => (m.max ?? m.min ?? 0) + 1),
-  );
+  const rows = Object.values(volume);
+  return Math.max(16, ...rows.map((r) => r.total + 1), ...rows.map((r) => (r.muscle.max ?? r.muscle.min ?? 0) + 1));
+}
+
+/** ¿La meta de este grupo es distinta de la del sistema? */
+export function isCustomTarget(m: Muscle): boolean {
+  const base = MUSCLE_BY_ID[m.id];
+  return base.min !== m.min || base.max !== m.max;
 }

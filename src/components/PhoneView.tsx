@@ -8,7 +8,8 @@ import { barScale, creditText, fmt, sessionSets, statusOf, urgency, type MuscleV
 import { AddExercise } from './AddExercise';
 import { ChevronDown, Minus, Plus, Reset } from './Icons';
 import { MuscleRow } from './MuscleRow';
-import { SortToggle, useSortedGroups, type SortMode } from './VolumePanel';
+import { TargetEditor } from './TargetEditor';
+import { SortToggle, TargetsToolbar, useSortedGroups, type SortMode } from './VolumePanel';
 
 interface Props {
   plan: Plan;
@@ -24,6 +25,8 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
   const [selM, setSelM] = useState<MuscleId | null>(null);
   const [sort, setSort] = useState<SortMode>('grupo');
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [rev, setRev] = useState(0);
 
   const curIndex = Math.max(0, plan.sessions.findIndex((s) => s.id === tab));
   const cur = plan.sessions[curIndex];
@@ -65,8 +68,8 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
       .sort((a, b) => b[1] - a[1])
       .map(([id]) => volume[id]);
   } else {
-    const withMin = MUSCLES.filter((m) => m.min != null);
-    const falta = withMin.filter((m) => statusOf(m, volume[m.id].total).kind === 'falta');
+    const withMin = MUSCLES.map((m) => volume[m.id]).filter((r) => r.muscle.min != null);
+    const falta = withMin.filter((r) => statusOf(r.muscle, r.total).kind === 'falta');
     peekTitle = 'Lo que más falta';
     peekSub = `${falta.length} de ${withMin.length} metas por debajo`;
     peekRows = MUSCLES.map((m) => volume[m.id])
@@ -127,7 +130,10 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
               <div className="pcard__main">
                 <button type="button" className="pcard__info" aria-expanded={selected} onClick={() => setSelUid(selected ? null : item.uid)}>
                   <span className="pcard__name">{ex.name}</span>
-                  <span className="pcard__credits">{creditText(ex.id)}</span>
+                  <span className="pcard__credits">
+                    {creditText(ex.id)}
+                    {ex.status === 'estimado' && <span className="est"> · estimado</span>}
+                  </span>
                 </button>
                 <div className="hstep">
                   <button type="button" onClick={() => dispatch({ type: 'setSets', uid: item.uid, delta: -1 })} aria-label="Quitar una serie"><Minus /></button>
@@ -165,6 +171,23 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
                   >
                     Quitar
                   </button>
+                </div>
+              )}
+              {selected && (
+                <div className="pcard__actions pcard__actions--dup">
+                  <span>Duplicar en</span>
+                  {plan.sessions.map((s, i) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      className="move-btn"
+                      style={{ background: sessionColor(i).fill, color: sessionColor(i).ink }}
+                      aria-label={`Duplicar en ${sessionCode(i)} ${s.name}`}
+                      onClick={() => dispatch({ type: 'duplicate', uid: item.uid, toSessionId: s.id })}
+                    >
+                      {sessionCode(i)}
+                    </button>
+                  ))}
                 </div>
               )}
             </div>
@@ -242,7 +265,19 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
             </div>
             <div className="sheet__tools">
               <SortToggle sort={sort} onChange={setSort} />
-              <span>Toca un músculo para ver de dónde sale</span>
+              {!editing && <span>Toca un músculo para ver de dónde sale</span>}
+            </div>
+            <div className="sheet__targets">
+              <TargetsToolbar
+                editing={editing}
+                setEditing={(v) => {
+                  setEditing(v);
+                  setSelM(null);
+                }}
+                volume={volume}
+                dispatch={dispatch}
+                onReset={() => setRev((r) => r + 1)}
+              />
             </div>
             <div className="sheet__scroll">
               {groups.map((g) => (
@@ -252,7 +287,23 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
                     {g.total != null && <span className="mgroup__total">{fmt(g.total)} series</span>}
                   </h3>
                   {g.rows.map((mv) => {
-                    const open = selM === mv.muscle.id;
+                    const open = !editing && selM === mv.muscle.id;
+                    if (editing) {
+                      return (
+                        <MuscleRow
+                          key={mv.muscle.id}
+                          mv={mv}
+                          scale={scale}
+                          editor={
+                            <TargetEditor
+                              key={`${mv.muscle.id}-${rev}`}
+                              muscle={mv.muscle}
+                              onChange={(target) => dispatch({ type: 'setTarget', muscle: mv.muscle.id, target })}
+                            />
+                          }
+                        />
+                      );
+                    }
                     return (
                       <div key={mv.muscle.id}>
                         <MuscleRow

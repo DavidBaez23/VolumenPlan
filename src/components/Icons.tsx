@@ -31,3 +31,4 @@ export const Reset = (p: IconProps) => <Icon {...p}><path d="M4 12a8 8 0 1 0 2.4
 export const Alert = (p: IconProps) => <Icon strokeWidth={2.6} {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></Icon>;
 export const Check = (p: IconProps) => <Icon strokeWidth={2.6} {...p}><circle cx="12" cy="12" r="9" /><path d="M8 12.5l2.7 2.7L16 9.8" /></Icon>;
 export const ArrowUp = (p: IconProps) => <Icon strokeWidth={2.6} {...p}><path d="M12 19V5M6 11l6-6 6 6" /></Icon>;
+export const Copy = (p: IconProps) => <Icon {...p}><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></Icon>;
