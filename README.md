@@ -23,7 +23,7 @@ Así, 4 series de press inclinado con mancuernas suman 4 a Pecho, 2 a Hombro ant
 - Al pasar el cursor por un ejercicio, cada músculo muestra cuánto le aporta ("+2 de este").
 - Al pasar el cursor por la barra de un músculo, se resaltan los ejercicios que la llenan y cuánto pone cada sesión.
 - Orden por grupo muscular o por lo que más falta.
-- Catálogo de más de 160 ejercicios con los nombres exactos de [Lyfta](https://lyfta.app), filtrable por grupo muscular y ordenado por cuánto le acredita cada uno.
+- Catálogo de 158 ejercicios con los nombres exactos de [Lyfta](https://lyfta.app), filtrable por grupo muscular y ordenado por cuánto le acredita cada uno.
 - Metas semanales editables por músculo (mínimo y techo opcional); "Volver a las metas del sistema" las restablece.
 - En el teléfono: pestañas por sesión, "Mover a" y "Duplicar en" en lugar de arrastrar, y una hoja inferior con el volumen y las metas.
 - El plan se guarda en el navegador; "Restablecer ejemplo" vuelve a la semana de muestra.
