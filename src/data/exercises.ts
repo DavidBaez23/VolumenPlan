@@ -1,4 +1,5 @@
 import type { MuscleId } from './muscles';
+import { NAMES_ES } from './exerciseNames.es';
 
 // Catálogo de ejercicios con el nombre exacto de la biblioteca de Lyfta.
 // Créditos: fracción de serie que recibe cada grupo (1 = motor principal, 0.5-0.6 = secundario fuerte,
@@ -8,6 +9,8 @@ import type { MuscleId } from './muscles';
 // status:
 //  - 'confirmado': crédito tomado de "Sistema/Nomenclatura y porcentajes de series" o de la rutina vigente.
 //  - 'estimado': crédito asignado con el mismo método (100/50/30) pero aún sin revisar.
+// name: nombre exacto en Lyfta; si el ejercicio no está en Lyfta, su nombre en inglés (el del proyecto queda en aka).
+// El nombre en español está en exerciseNames.es.ts.
 // aka: nombres del proyecto y en español, para encontrarlos en el buscador.
 // lyfta: id del ejercicio en Lyfta, cuando existe en su catálogo.
 
@@ -16,17 +19,24 @@ export type CreditStatus = 'confirmado' | 'estimado';
 
 export interface Exercise {
   id: string;
+  /** Nombre exacto en Lyfta (o el del proyecto si no existe allí). Es el nombre en inglés de la app. */
   name: string;
+  /** Nombre en español, el que se muestra por defecto. */
+  es: string;
+  /** Básico de cualquier gym: aparece primero en el buscador. */
+  common: boolean;
   credits: Credits;
   status: CreditStatus;
   aka?: string[];
   lyfta?: number;
 }
 
+type RawExercise = Omit<Exercise, 'es' | 'common'>;
+
 const C: CreditStatus = 'confirmado';
 const E: CreditStatus = 'estimado';
 
-const x = (id: string, name: string, credits: Credits, status: CreditStatus, extra: { aka?: string[]; lyfta?: number } = {}): Exercise => ({
+const x = (id: string, name: string, credits: Credits, status: CreditStatus, extra: { aka?: string[]; lyfta?: number } = {}): RawExercise => ({
   id,
   name,
   credits,
@@ -41,7 +51,7 @@ const hinge: Credits = { isq: 1, glu: 0.6, lum: 0.5 };
 const wideRow: Credits = { esp: 1, hpos: 0.5, bic: 0.5 };
 const rearDelt: Credits = { hpos: 1, esp: 0.5 };
 
-export const EXERCISES: Exercise[] = [
+const RAW: RawExercise[] = [
   // Jalones
   x('jalon', 'Cable Wide-Grip Lat Pulldown', pulldown, C, { aka: ['Jalón al pecho', 'Cable Lat Pulldown'], lyfta: 3530 }),
   x('frontPulldown', 'Lever Front Pulldown', pulldown, C, { aka: ['Front Pulldown'], lyfta: 207 }),
@@ -55,7 +65,9 @@ export const EXERCISES: Exercise[] = [
   x('straightArmPulldown', 'Cable Straight Arm Pulldown', { dor: 1 }, E, { aka: ['Pullover en polea', 'brazos rectos'], lyfta: 1688 }),
   x('dominadaProna', 'Pull-up', { dor: 1, bic: 0.5, esp: 0.3 }, C, { aka: ['Dominada prona'], lyfta: 229 }),
   x('dominadaSupina', 'Chin-Up', { dor: 1, bic: 0.6, esp: 0.3 }, C, { aka: ['Dominada supina'], lyfta: 339 }),
-  x('pullover', 'Pull over unilateral', { dor: 1, tri: 0.2 }, C, { aka: ['Pullover con muñequera'] }),
+  x('pullover', 'Single-Arm Cable Pullover', { dor: 1, tri: 0.2 }, C, { aka: ['Pull over unilateral', 'Pullover con muñequera'] }),
+  x('assistedPullup', 'Assisted Pull-up', pulldown, E, { aka: ['Dominada asistida'], lyfta: 1468 }),
+  x('dbPullover', 'Dumbbell Pullover', { dor: 1, pec: 0.3 }, E, { aka: ['Pullover'], lyfta: 1826 }),
 
   // Remos
   x('gironda', 'Cable Low Seated Row', { dor: 1, esp: 0.5, bic: 0.5 }, C, { aka: ['Remo Gironda', 'agarre en V', 'Seated Row', 'Cable Seated Row'], lyfta: 1631 }),
@@ -63,13 +75,14 @@ export const EXERCISES: Exercise[] = [
   x('pronatedRow', 'Lever Pronated Grip Seated Row (plate loaded)', wideRow, C, { aka: ['Pronated Grip Row', 'Remo con pecho apoyado'], lyfta: 27641 }),
   x('oneArmLowRow', 'Lever One Arm Low Row', wideRow, C, { aka: ['Remo bajo a una mano'], lyfta: 5423 }),
   x('remoMancuernas', 'Incline Row', { esp: 1, hpos: 0.3, bic: 0.5 }, C, { aka: ['Remo inclinado con mancuernas', 'Dumbbell Incline Row'], lyfta: 141 }),
-  x('remoDoubleD', 'Remo Wide Double D Handle', { esp: 1, hpos: 0.3, bic: 0.5 }, C),
+  x('remoDoubleD', 'Wide Double D-Handle Row', { esp: 1, hpos: 0.3, bic: 0.5 }, C, { aka: ['Remo Wide Double D Handle'] }),
   x('kelso', 'Kelso Shrugs', { esp: 1 }, C, { aka: ['Retracción escapular con pecho apoyado'] }),
   x('lowRow', 'Lever Low Row', { dor: 1, esp: 0.5, bic: 0.5 }, E, { aka: ['Remo bajo en máquina'], lyfta: 5422 }),
   x('seatedRowMachine', 'Lever Seated Row', { esp: 1, dor: 0.5, bic: 0.5 }, E, { aka: ['Remo sentado en máquina'], lyfta: 347 }),
   x('tbarRow', 'Lever Lying T-bar Row', { esp: 1, dor: 0.5, bic: 0.5, hpos: 0.3 }, E, { aka: ['Remo T', 'T-bar'], lyfta: 300 }),
   x('bentOverRow', 'Barbell Bent Over Row', { esp: 1, dor: 0.5, bic: 0.5, hpos: 0.3 }, E, { aka: ['Remo con barra'], lyfta: 1478 }),
   x('oneArmDbRow', 'Dumbbell One Arm Bent-over Row', { dor: 1, esp: 0.5, bic: 0.5 }, E, { aka: ['Remo con mancuerna a una mano'], lyfta: 1743 }),
+  x('invertedRow', 'Inverted Row', { esp: 1, dor: 0.5, bic: 0.5, hpos: 0.3 }, E, { aka: ['Remo australiano'], lyfta: 201 }),
 
   // Pecho
   x('pressInclinado', 'Dumbbell Incline Bench Press', press, C, { aka: ['Press inclinado con mancuernas'], lyfta: 1765 }),
@@ -91,6 +104,7 @@ export const EXERCISES: Exercise[] = [
   x('cableFly', 'Cable Standing Fly', { pec: 1 }, E, { aka: ['Cruce de poleas', 'Crossover'], lyfta: 1678 }),
   x('cableLowFly', 'Cable Low Fly', { pec: 1 }, E, { aka: ['Cruce de poleas desde abajo'], lyfta: 1630 }),
   x('dbFly', 'Dumbbell Fly', { pec: 1 }, E, { aka: ['Aperturas con mancuernas'], lyfta: 1759 }),
+  x('declineBench', 'Decline Bench Press', { pec: 1, tri: 0.5 }, E, { aka: ['Barbell Decline Bench Press'], lyfta: 8 }),
 
   // Hombro
   x('shoulderPress', 'Dumbbell Seated Shoulder Press', { hant: 1 }, C, { aka: ['DB Shoulder Press', 'Press de hombro con mancuernas'], lyfta: 1856 }),
@@ -106,22 +120,26 @@ export const EXERCISES: Exercise[] = [
   x('barbellOhp', 'Barbell Standing Shoulders Press', { hant: 1 }, E, { aka: ['Press militar'], lyfta: 27557 }),
   x('uprightRow', 'Upright Row', { hlat: 1, trap: 0.5 }, E, { aka: ['Remo al mentón'], lyfta: 52 }),
   x('rearDeltFly', 'Dumbbell Rear Delt Fly', rearDelt, E, { aka: ['Pájaros con mancuernas'], lyfta: 3726 }),
+  x('arnoldPress', 'Dumbbell Arnold Press', { hant: 1, hlat: 0.3 }, E, { aka: ['Arnold'], lyfta: 3400 }),
+  x('frontRaise', 'Front Raise', { hant: 1 }, E, { aka: ['Dumbbell Front Raise', 'Elevaciones frontales'], lyfta: 133 }),
+  x('cableFrontRaise', 'Cable Front Raise', { hant: 1 }, E, { lyfta: 1613 }),
 
   // Tríceps
   x('pushdownBarra', 'Triceps Pushdown', { tri: 1 }, C, { aka: ['Pushdown con barra', 'Cable Tricep Pushdown'], lyfta: 394 }),
   x('pushdownVbar', 'Cable Triceps Pushdown', { tri: 1 }, C, { aka: ['Pushdown con V'], lyfta: 1692 }),
   x('pushdownCuerda', 'Cable Pushdown', { tri: 1 }, C, { aka: ['Pushdown con cuerda'], lyfta: 1651 }),
   x('trasnuca', 'Cable Overhead Triceps Extension', { tri: 1 }, C, { aka: ['Trasnuca', 'Overhead Tricep Extension'], lyfta: 1645 }),
-  x('katana', 'Extensión Katana', { tri: 1 }, C, { aka: ['Katana'] }),
+  x('katana', 'Cable Katana Triceps Extension', { tri: 1 }, C, { aka: ['Extensión Katana', 'Katana'] }),
   x('fondos', 'Triceps Dip', { tri: 1, pec: 0.5 }, C, { aka: ['Fondos en paralelas'], lyfta: 262 }),
   x('overhandDip', 'Lever Overhand Triceps Dip', { tri: 1 }, E, { aka: ['Fondos en máquina agarre cerrado'], lyfta: 216 }),
   x('skullCrusher', 'Barbell Lying Triceps Extension Skull Crusher', { tri: 1 }, E, { aka: ['Rompecráneos', 'Press francés'], lyfta: 1511 }),
   x('dbTricepsExt', 'Dumbbell Seated Triceps Extension', { tri: 1 }, E, { aka: ['Extensión de tríceps con mancuerna'], lyfta: 3432 }),
   x('cableKickback', 'Cable kickback', { tri: 1 }, E, { aka: ['Patada de tríceps en polea'], lyfta: 2311 }),
   x('closeGripBench', 'Close-Grip Bench Press', { tri: 1, pec: 0.5, hant: 0.3 }, E, { aka: ['Press cerrado'], lyfta: 5 }),
+  x('dbKickback', 'Dumbbell Kickback', { tri: 1 }, E, { aka: ['Kickback'], lyfta: 1784 }),
 
   // Bíceps
-  x('bayesian', 'Curl bayesiano', { bic: 1 }, C, { aka: ['Bayesian Curl'] }),
+  x('bayesian', 'Bayesian Cable Curl', { bic: 1 }, C, { aka: ['Curl bayesiano', 'Bayesian Curl'] }),
   x('scott', 'EZ Barbell Preacher Curl', { bic: 1 }, C, { aka: ['Curl en Scott', 'barra Z'], lyfta: 28019 }),
   x('curlSupinado', 'Dumbbell Biceps Curl', { bic: 1 }, C, { aka: ['Curl de bíceps supinado'], lyfta: 1745 }),
   x('hammer', 'Dumbbell Hammer Curl', { bic: 1, ante: 0.5 }, C, { aka: ['DB Hammer Curl', 'Curl martillo'], lyfta: 1763 }),
@@ -130,6 +148,9 @@ export const EXERCISES: Exercise[] = [
   x('inclineCurl', 'Dumbbell Incline Biceps Curl', { bic: 1 }, E, { aka: ['Curl inclinado'], lyfta: 1766 }),
   x('cableCurl', 'Cable Curl', { bic: 1 }, E, { aka: ['Curl en polea'], lyfta: 2319 }),
   x('cableHammer', 'Cable Hammer Curl', { bic: 1, ante: 0.5 }, E, { aka: ['Curl martillo con cuerda'], lyfta: 1616 }),
+  x('barbellCurl', 'Barbell Curl', { bic: 1 }, E, { aka: ['Curl con barra recta'], lyfta: 6 }),
+  x('ezCurl', 'EZ Barbell Curl', { bic: 1 }, E, { aka: ['EZ Curl'], lyfta: 1898 }),
+  x('concentrationCurl', 'Dumbbell Concentration Curl', { bic: 1 }, E, { aka: ['Concentration Curl'], lyfta: 1748 }),
 
   // Antebrazo y trapecio
   x('curlInverso', 'Cable Standing Reverse Grip Curl', { ante: 1, bic: 0.3 }, C, { aka: ['Curl inverso en polea', 'Curl prono', 'Cable Reverse Curl'], lyfta: 4192 }),
@@ -139,8 +160,8 @@ export const EXERCISES: Exercise[] = [
   x('wristCurlBarra', 'Barbell Wrist Curl', { ante: 1 }, C, { aka: ['Curl de muñeca con barra'], lyfta: 1576 }),
   x('wristExt', 'Dumbbell Reverse Wrist Curl', { ante: 1 }, C, { aka: ['Extensión de muñeca', 'Wrist Extension'], lyfta: 1836 }),
   x('cableReverseWrist', 'Cable Reverse Wrist Curl', { ante: 1 }, C, { aka: ['Extensión de muñeca en polea'], lyfta: 1661 }),
-  x('kbSupinacion', 'Supinación con KB', { ante: 1 }, C, { aka: ['KB Supinación de antebrazo'] }),
-  x('kbPronacion', 'Pronación con KB', { ante: 1 }, C, { aka: ['KB Pronación de antebrazo'] }),
+  x('kbSupinacion', 'Kettlebell Forearm Supination', { ante: 1 }, C, { aka: ['Supinación con KB', 'KB Supinación de antebrazo'] }),
+  x('kbPronacion', 'Kettlebell Forearm Pronation', { ante: 1 }, C, { aka: ['Pronación con KB', 'KB Pronación de antebrazo'] }),
   x('farmer', 'Kettlebell Farmers Carry', { ante: 1, trap: 0.3 }, C, { aka: ['Farmer carry', 'Paseo del granjero'], lyfta: 4806 }),
   x('wristRoller', 'Wrist Roller', { ante: 1 }, E, { aka: ['Rodillo de muñeca'], lyfta: 2310 }),
   x('shrugs', 'Dumbbell Shrug', { trap: 1, esp: 0.3 }, C, { aka: ['DB Shrugs', 'Encogimientos', 'Shrug'], lyfta: 1857 }),
@@ -160,6 +181,10 @@ export const EXERCISES: Exercise[] = [
   x('goblet', 'Dumbbell Goblet Squat', quadCompound, E, { aka: ['Sentadilla goblet'], lyfta: 3520 }),
   x('walkingLunge', 'Dumbbell Walking Lunges', { cuad: 1, glu: 0.5 }, E, { aka: ['Zancadas'], lyfta: 2894 }),
   x('stepUp', 'Dumbbell Step-up', { cuad: 1, glu: 0.5 }, E, { aka: ['Subida al cajón'], lyfta: 1882 }),
+  x('dbLunge', 'Dumbbell Lunge', { cuad: 1, glu: 0.5 }, E, { aka: ['Desplantes', 'Lunges'], lyfta: 1787 }),
+  x('rearLunge', 'Rear Lunge', { cuad: 1, glu: 0.5 }, E, { aka: ['Reverse Lunge', 'Zancada inversa'], lyfta: 164 }),
+  x('kbGoblet', 'Kettlebell Goblet Squat', quadCompound, E, { aka: ['Goblet con KB'], lyfta: 1985 }),
+  x('dbSumoSquat', 'Dumbbell Sumo Squat', { cuad: 1, glu: 0.5 }, E, { aka: ['Sentadilla plié'], lyfta: 3560 }),
 
   // Isquios y glúteo
   x('rdlMancuernas', 'Dumbbell Romanian Deadlift', hinge, C, { aka: ['RDL con mancuernas', 'Romanian Deadlift'], lyfta: 3462 }),
@@ -180,6 +205,9 @@ export const EXERCISES: Exercise[] = [
   x('ghr', 'Glute-Ham Raise', { isq: 1, glu: 0.3 }, E, { aka: ['GHR'], lyfta: 4430 }),
   x('gluteBridge', 'Barbell Glute Bridge', { glu: 1, isq: 0.3 }, E, { aka: ['Puente de glúteo con barra'], lyfta: 2772 }),
   x('hipExt45', '45 Degree Hip Extension Glute Focused', { glu: 1, isq: 0.3, lum: 0.3 }, E, { aka: ['Hiperextensión enfocada en glúteo'], lyfta: 27306 }),
+  x('sumoDeadlift', 'Sumo Deadlift', { glu: 1, isq: 0.5, cuad: 0.3, lum: 0.3 }, E, { aka: ['Barbell Sumo Deadlift'], lyfta: 50 }),
+  x('kbSwing', 'Kettlebell Swing', { glu: 1, isq: 0.5, lum: 0.3 }, E, { aka: ['Swing ruso', 'KB Swing'], lyfta: 2000 }),
+  x('goodMorning', 'Barbell Good Morning', hinge, E, { aka: ['Good Morning'], lyfta: 1495 }),
 
   // Pantorrilla y tibial
   x('pantorrillaPie', 'Lever Standing Calf Raise', { pant: 1 }, C, { aka: ['Pantorrilla de pie'], lyfta: 225 }),
@@ -190,9 +218,10 @@ export const EXERCISES: Exercise[] = [
   x('calf45', 'Sled 45° Calf Press', { pant: 1 }, C, { aka: ['Pantorrilla en prensa'], lyfta: 234 }),
   x('smithCalf', 'Smith Calf Raise', { pant: 1 }, C, { aka: ['Pantorrilla en Smith'], lyfta: 295 }),
   x('fhlCalf', 'FHL Calf Raise', { pant: 1 }, C, { aka: ['Pantorrilla en rampa', 'dedo gordo'] }),
+  x('bwCalf', 'Bodyweight Standing Calf Raise', { pant: 1 }, E, { aka: ['Pantorrilla sin peso'], lyfta: 353 }),
   x('tibiales', 'Kettlebell Tibialis Raises', { tib: 1 }, C, { aka: ['Tibiales', 'Dorsiflexión de tobillo con KB', 'Tibial en pared'] }),
-  x('tibialPlaca', 'Weighted Plate Tibialis Anterior Curl (male)', { tib: 1 }, E, { aka: ['Tibial con disco', 'Curl de tibial'] }),
-  x('tibialSentado', 'Seated Tibialis Anterior Press (female)', { tib: 1 }, E, { aka: ['Tibial sentado', 'Tibial en máquina'] }),
+  x('tibialPlaca', 'Weighted Plate Tibialis Anterior Curl (male)', { tib: 1 }, E, { aka: ['Tibial con disco', 'Curl de tibial'], lyfta: 28070 }),
+  x('tibialSentado', 'Seated Tibialis Anterior Press (female)', { tib: 1 }, E, { aka: ['Tibial sentado', 'Tibial en máquina'], lyfta: 28114 }),
 
   // Espalda baja
   x('extLumbar', 'Hyperextension', { lum: 1 }, C, { aka: ['Extensión lumbar', 'GHD', 'Banco romano'], lyfta: 1940 }),
@@ -204,7 +233,7 @@ export const EXERCISES: Exercise[] = [
   x('pallofKneeling', 'Cable Half Kneeling Pallof Press', { cant: 1 }, C, { aka: ['Pallof arrodillado'], lyfta: 5402 }),
   x('plankPass', 'Kettlebell Plank Pass Through', { cant: 1 }, C, { aka: ['KB Plank Pass Through'] }),
   x('shoulderTaps', 'Plank Shoulder Tap', { cant: 1 }, C, { aka: ['Plank shoulder taps'], lyfta: 46882 }),
-  x('bosuKB', 'Bosu con KB', { cant: 1 }, E, { aka: ['Bosu'] }),
+  x('bosuKB', 'Bosu Balance with Kettlebell', { cant: 1 }, E, { aka: ['Bosu con KB', 'Bosu'] }),
   x('lenador', 'Cable Twist', { crot: 1 }, C, { aka: ['Leñador', 'Woodchopper', 'polea alta'], lyfta: 1694 }),
   x('russianTwist', 'Weighted Russian Twist', { crot: 1 }, C, { aka: ['Russian Twist con disco', 'banco declinado'], lyfta: 3609 }),
   x('kbRussianTwist', 'Kettlebell Russian Twist', { crot: 1 }, C, { aka: ['Russian Twist con KB'], lyfta: 5591 }),
@@ -216,14 +245,49 @@ export const EXERCISES: Exercise[] = [
   x('crunchInverso', 'Reverse Crunch', { abd: 1 }, C, { aka: ['Crunch inverso'], lyfta: 2323 }),
   x('crunchPolea', 'Cable Kneeling Crunch', { abd: 1 }, C, { aka: ['Crunch arrodillado en polea'], lyfta: 1626 }),
   x('rueda', 'Wheel Rollout', { abd: 1 }, C, { aka: ['Rueda abdominal'], lyfta: 2308 }),
-  x('grahammer', 'Elevaciones Grahammer', { abd: 1 }, C, { aka: ['Grahammer'] }),
+  x('grahammer', 'Grahammer Raises', { abd: 1 }, C, { aka: ['Elevaciones Grahammer', 'Grahammer'] }),
   x('sitUpThrow', 'Medicine Ball Sit up', { abd: 1 }, C, { aka: ['Lanzamiento de balón en abdominal'], lyfta: 2076 }),
   x('declineCrunch', 'Decline Crunch', { abd: 1 }, E, { aka: ['Crunch declinado'], lyfta: 1728 }),
   x('hangingLegRaise', 'Hanging Leg Hip Raise', { abd: 1 }, E, { aka: ['Elevación de piernas colgado'], lyfta: 3052 }),
   x('captainsChair', 'Captains Chair Straight Leg Raise', { abd: 1 }, E, { aka: ['Elevación de piernas en silla romana'], lyfta: 4201 }),
-  x('destornilladores', 'Destornilladores', { obl: 1 }, C, { aka: ['Jeff Cavaliere'] }),
+  x('destornilladores', 'Screwdrivers', { obl: 1 }, C, { aka: ['Destornilladores', 'Jeff Cavaliere'] }),
   x('sideBend', 'Kettlebell Side Bend', { obl: 1 }, E, { aka: ['Inclinación lateral'], lyfta: 5594 }),
+  x('frontPlank', 'Front Plank', { abd: 1 }, E, { aka: ['Plank'], lyfta: 1914 }),
+  x('sidePlank', 'Side Plank', { obl: 1 }, E, { aka: ['Plancha de lado'], lyfta: 2166 }),
+  x('crunchFloor', 'Crunch Floor', { abd: 1 }, E, { aka: ['Crunch', 'Abdominales'], lyfta: 1725 }),
+  x('lyingLegRaise', 'Lying Leg Raise', { abd: 1 }, E, { aka: ['Elevaciones de piernas'], lyfta: 2592 }),
 ];
+
+// Los básicos que tiene casi cualquier gym, con sus variantes más usadas. Son las primeras opciones del buscador
+// en cada grupo muscular; el resto sigue disponible debajo, en "Más ejercicios".
+export const COMMON_IDS: readonly string[] = [
+  // Pecho
+  'benchPress', 'pressPlano', 'inclineBenchBarbell', 'pressInclinado', 'declineBench', 'smithBench', 'chestPress',
+  'seatedFly', 'pecDeck', 'cableFly', 'dbFly', 'pushUp', 'chestDip',
+  // Espalda
+  'jalon', 'closeGripPulldown', 'dominadaProna', 'dominadaSupina', 'assistedPullup', 'straightArmPulldown', 'dbPullover',
+  'gironda', 'remoAbierto', 'seatedRowMachine', 'bentOverRow', 'oneArmDbRow', 'tbarRow', 'invertedRow',
+  'facePull', 'reverseFly', 'rearDeltFly', 'shrugs', 'barbellShrug', 'uprightRow', 'extLumbar', 'hyper45',
+  // Hombro
+  'shoulderPress', 'leverShoulderPress', 'barbellOhp', 'arnoldPress', 'frontRaise', 'lateralMancuerna', 'lateralCable',
+  'lateralMaquina',
+  // Brazos
+  'barbellCurl', 'ezCurl', 'curlSupinado', 'hammer', 'scott', 'inclineCurl', 'cableCurl', 'concentrationCurl',
+  'pushdownBarra', 'pushdownCuerda', 'trasnuca', 'fondos', 'skullCrusher', 'dbTricepsExt', 'dbKickback', 'closeGripBench',
+  'wristCurlBarra', 'wristExt', 'curlInversoZ', 'curlInversoMancuerna', 'farmer',
+  // Pierna
+  'backSquat', 'smithSquat', 'goblet', 'hack', 'prensa45', 'legExt', 'bulgara', 'dbLunge', 'walkingLunge', 'stepUp',
+  'rdlBarra', 'rdlMancuernas', 'deadlift', 'curlFemAcostado', 'curlFemSentado',
+  'hipThrustBarra', 'hipThrust', 'gluteBridge', 'abduccion', 'aduccion', 'donkey', 'kbSwing',
+  'pantorrillaPie', 'pantorrillaSentado', 'calf45', 'smithCalf', 'pantorrillaUna', 'tibiales', 'tibialPlaca',
+  // Core
+  'crunchFloor', 'crunchPolea', 'crunchMaquina', 'crunchInverso', 'hangingLegRaise', 'lyingLegRaise', 'rueda', 'frontPlank',
+  'sidePlank', 'sideBend', 'pallof', 'pallofKneeling', 'shoulderTaps', 'lenador', 'russianTwist', 'lanzRotacional',
+];
+
+const COMMON = new Set(COMMON_IDS);
+
+export const EXERCISES: Exercise[] = RAW.map((e) => ({ ...e, es: NAMES_ES[e.id] ?? e.name, common: COMMON.has(e.id) }));
 
 export const EXERCISE_BY_ID: Record<string, Exercise> = Object.fromEntries(
   EXERCISES.map((e) => [e.id, e]),

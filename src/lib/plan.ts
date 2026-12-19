@@ -10,7 +10,7 @@ export type PlanAction =
   | { type: 'setSets'; uid: string; delta: number }
   | { type: 'add'; sessionId: string; exerciseId: string; sets: number }
   | { type: 'remove'; uid: string }
-  | { type: 'addSession' }
+  | { type: 'addSession'; name?: string; day?: string }
   | { type: 'removeLastSession' }
   | { type: 'duplicate'; uid: string; toSessionId: string; beforeUid?: string | null }
   | { type: 'renameSession'; sessionId: string; name?: string; day?: string }
@@ -55,7 +55,7 @@ export function planReducer(plan: Plan, action: PlanAction): Plan {
     case 'addSession': {
       const n = plan.sessions.length + 1;
       if (n > MAX_SESSIONS) return plan;
-      return { ...plan, sessions: [...plan.sessions, { id: newUid('s'), name: `Sesión ${n}`, day: 'Por definir', items: [] }] };
+      return { ...plan, sessions: [...plan.sessions, { id: newUid('s'), name: action.name ?? `Sesión ${n}`, day: action.day ?? 'Por definir', items: [] }] };
     }
     case 'removeLastSession': {
       const last = plan.sessions[plan.sessions.length - 1];

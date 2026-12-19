@@ -5,6 +5,7 @@ import { contribution, plusLabel, type Hover } from '../lib/hover';
 import { sessionCode, type PlanAction } from '../lib/plan';
 import type { Plan } from '../lib/types';
 import { barScale, fmt, isCustomTarget, statusOf, urgency, type MuscleVolume } from '../lib/volume';
+import { useI18n } from '../i18n/I18n';
 import { Reset } from './Icons';
 import { MuscleRow, type RowHighlight } from './MuscleRow';
 import { TargetEditor } from './TargetEditor';
@@ -12,25 +13,27 @@ import { TargetEditor } from './TargetEditor';
 export type SortMode = 'grupo' | 'falta';
 
 export function useSortedGroups(volume: Record<MuscleId, MuscleVolume>, sort: SortMode) {
+  const { t, group } = useI18n();
   return useMemo(() => {
     if (sort === 'falta') {
       const rows = MUSCLES.map((m) => volume[m.id]).sort(
         (a, b) => urgency(statusOf(b.muscle, b.total)) - urgency(statusOf(a.muscle, a.total)),
       );
-      return [{ name: 'De lo que más falta a lo que menos', total: null as number | null, rows }];
+      return [{ key: 'falta', name: t.gapHeading, total: null as number | null, rows }];
     }
     return GROUPS.map((g) => {
       const rows = MUSCLES.filter((m) => m.group === g).map((m) => volume[m.id]);
-      return { name: g as string, total: rows.reduce((a, r) => a + r.total, 0) as number | null, rows };
+      return { key: g as string, name: group(g), total: rows.reduce((a, r) => a + r.total, 0) as number | null, rows };
     });
-  }, [volume, sort]);
+  }, [volume, sort, t, group]);
 }
 
 export function SortToggle({ sort, onChange }: { sort: SortMode; onChange: (s: SortMode) => void }) {
+  const { t } = useI18n();
   return (
-    <div className="seg-toggle" role="group" aria-label="Orden de la lista">
-      <button type="button" aria-pressed={sort === 'grupo'} onClick={() => onChange('grupo')}>Por grupo</button>
-      <button type="button" aria-pressed={sort === 'falta'} onClick={() => onChange('falta')}>Lo que falta</button>
+    <div className="seg-toggle" role="group" aria-label={t.sortLabel}>
+      <button type="button" aria-pressed={sort === 'grupo'} onClick={() => onChange('grupo')}>{t.byGroup}</button>
+      <button type="button" aria-pressed={sort === 'falta'} onClick={() => onChange('falta')}>{t.byGap}</button>
     </div>
   );
 }
@@ -52,26 +55,27 @@ export function TargetsToolbar({ editing, setEditing, volume, dispatch, onReset 
   volume: Record<MuscleId, MuscleVolume>;
   dispatch: Dispatch<PlanAction>;
 }) {
+  const { t } = useI18n();
   const custom = Object.values(volume).filter((r) => isCustomTarget(r.muscle)).length;
   return (
     <div className="targets-bar">
       {editing ? (
         <>
-          <span className="targets-bar__hint">Mínimo vacío = sin meta. Máximo vacío = sin techo.</span>
+          <span className="targets-bar__hint">{t.targetsHint}</span>
           {custom > 0 && (
             <button type="button" className="link-btn" onClick={() => {
                 dispatch({ type: 'resetTargets' });
                 onReset();
               }}>
-              <Reset size={12} /> Volver a las metas del sistema
+              <Reset size={12} /> {t.resetTargets}
             </button>
           )}
-          <button type="button" className="primary-btn" onClick={() => setEditing(false)}>Listo</button>
+          <button type="button" className="primary-btn" onClick={() => setEditing(false)}>{t.done}</button>
         </>
       ) : (
         <>
-          {custom > 0 && <span className="targets-bar__hint">{custom === 1 ? '1 meta cambiada' : `${custom} metas cambiadas`}</span>}
-          <button type="button" className="ghost-btn ghost-btn--sm" onClick={() => setEditing(true)}>Editar metas</button>
+          {custom > 0 && <span className="targets-bar__hint">{t.customCount(custom)}</span>}
+          <button type="button" className="ghost-btn ghost-btn--sm" onClick={() => setEditing(true)}>{t.editTargets}</button>
         </>
       )}
     </div>
@@ -79,6 +83,7 @@ export function TargetsToolbar({ editing, setEditing, volume, dispatch, onReset 
 }
 
 export function VolumePanel({ plan, volume, hover, setHover, dragging, dispatch }: Props) {
+  const { t } = useI18n();
   const [sort, setSort] = useState<SortMode>('grupo');
   const [editing, setEditing] = useState(false);
   // Cambia al restablecer: obliga a los editores a releer las metas del sistema.
@@ -89,16 +94,16 @@ export function VolumePanel({ plan, volume, hover, setHover, dragging, dispatch 
   const highlightFor = (id: MuscleId): RowHighlight => {
     if (hover?.kind === 'exercise') {
       const value = contribution(plan.sessions, hover.uid, id);
-      return value == null ? { dim: true } : { focusUid: hover.uid, note: `${plusLabel(value)} de este` };
+      return value == null ? { dim: true } : { focusUid: hover.uid, note: t.fromThis(plusLabel(value)) };
     }
     if (hover?.kind === 'muscle' && hover.id === id) return { active: true, focusUid: hover.uid ?? null };
     return {};
   };
 
   return (
-    <aside className="panel" aria-label="Volumen por músculo">
+    <aside className="panel" aria-label={t.volumeByMuscle}>
       <div className="panel__head">
-        <h2>Volumen por músculo</h2>
+        <h2>{t.volumeByMuscle}</h2>
         <SortToggle sort={sort} onChange={setSort} />
       </div>
       <TargetsToolbar editing={editing} setEditing={setEditing} volume={volume} dispatch={dispatch} onReset={() => setRev((r) => r + 1)} />
@@ -109,13 +114,13 @@ export function VolumePanel({ plan, volume, hover, setHover, dragging, dispatch 
             {sessionCode(i)} {s.name}
           </span>
         ))}
-        <span className="legend__item"><span className="legend__min" />Meta mínima</span>
+        <span className="legend__item"><span className="legend__min" />{t.minTarget}</span>
       </div>
       {groups.map((g) => (
-        <section key={g.name} className="mgroup">
+        <section key={g.key} className="mgroup">
           <h3 className="mgroup__head">
             <span>{g.name}</span>
-            {g.total != null && <span className="mgroup__total">{fmt(g.total)} series</span>}
+            {g.total != null && <span className="mgroup__total">{t.nSets(fmt(g.total))}</span>}
           </h3>
           {g.rows.map((mv) => (
             <MuscleRow

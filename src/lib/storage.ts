@@ -1,4 +1,5 @@
-import { DEFAULT_PLAN } from '../data/defaultPlan';
+import { defaultPlan } from '../data/defaultPlan';
+import type { Lang } from '../i18n/strings';
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { MUSCLE_BY_ID, type MuscleId } from '../data/muscles';
 import type { Plan, Target } from './types';
@@ -28,12 +29,13 @@ function cleanTargets(raw: unknown): Plan['targets'] {
   return out;
 }
 
-export function loadPlan(): Plan {
+/** Sin plan guardado, la semana de ejemplo en el idioma elegido. */
+export function loadPlan(lang: Lang = 'es'): Plan {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return DEFAULT_PLAN;
+    if (!raw) return defaultPlan(lang);
     const parsed: unknown = JSON.parse(raw);
-    if (!isPlan(parsed)) return DEFAULT_PLAN;
+    if (!isPlan(parsed)) return defaultPlan(lang);
     // Descarta ejercicios que ya no existan en el catálogo.
     return {
       ...parsed,
@@ -41,7 +43,7 @@ export function loadPlan(): Plan {
       sessions: parsed.sessions.map((s) => ({ ...s, items: s.items.filter((i) => EXERCISE_BY_ID[i.exerciseId]) })),
     };
   } catch {
-    return DEFAULT_PLAN;
+    return defaultPlan(lang);
   }
 }
 

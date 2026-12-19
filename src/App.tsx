@@ -1,25 +1,35 @@
 import { useEffect, useMemo, useReducer } from 'react';
 import { DesktopView } from './components/DesktopView';
 import { PhoneView } from './components/PhoneView';
-import { DEFAULT_PLAN } from './data/defaultPlan';
+import { defaultPlan, translatePlanNames } from './data/defaultPlan';
+import { useI18n } from './i18n/I18n';
+import type { Lang } from './i18n/strings';
 import { planReducer } from './lib/plan';
 import { loadPlan, savePlan } from './lib/storage';
 import { useMediaQuery } from './lib/useMediaQuery';
 import { computeVolume } from './lib/volume';
 
 export default function App() {
-  const [plan, dispatch] = useReducer(planReducer, undefined, loadPlan);
+  const { lang, setLang, t } = useI18n();
+  const [plan, dispatch] = useReducer(planReducer, lang, loadPlan);
   const isPhone = useMediaQuery('(max-width: 760px)');
   const volume = useMemo(() => computeVolume(plan.sessions, plan.targets), [plan.sessions, plan.targets]);
 
   useEffect(() => savePlan(plan), [plan]);
 
   const onReset = () => {
-    if (window.confirm('¿Volver a la semana de ejemplo? Se pierden los cambios que hayas hecho.')) {
-      dispatch({ type: 'reset', plan: DEFAULT_PLAN });
+    if (window.confirm(t.confirmReset)) {
+      dispatch({ type: 'reset', plan: defaultPlan(lang) });
     }
   };
 
-  const props = { plan, volume, dispatch, onReset };
+  // Cambiar de idioma traduce también los nombres que escribió la app (los del ejemplo, los días, "Sesión N").
+  const onLang = (next: Lang) => {
+    if (next === lang) return;
+    dispatch({ type: 'reset', plan: translatePlanNames(plan, lang, next) });
+    setLang(next);
+  };
+
+  const props = { plan, volume, dispatch, onReset, onLang };
   return isPhone ? <PhoneView {...props} /> : <DesktopView {...props} />;
 }

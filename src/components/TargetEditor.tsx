@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Muscle } from '../data/muscles';
+import { useI18n } from '../i18n/I18n';
 import type { Target } from '../lib/types';
 
 interface Props {
@@ -19,6 +20,8 @@ const parse = (s: string): number | null | undefined => {
  * Solo se guarda una combinación válida; mientras no lo sea, el campo se marca y la meta anterior sigue vigente.
  */
 export function TargetEditor({ muscle, onChange }: Props) {
+  const { t, muscle: muscleLabel } = useI18n();
+  const label = muscleLabel(muscle.id);
   const [min, setMin] = useState(muscle.min == null ? '' : String(muscle.min));
   const [max, setMax] = useState(muscle.max == null ? '' : String(muscle.max));
 
@@ -38,12 +41,12 @@ export function TargetEditor({ muscle, onChange }: Props) {
   return (
     <span className="tedit">
       <label className="tedit__f">
-        <span>mín</span>
+        <span>{t.min}</span>
         <input
           inputMode="decimal"
           value={min}
           placeholder="—"
-          aria-label={`Meta mínima de ${muscle.name}`}
+          aria-label={t.minOf(label)}
           aria-invalid={minBad}
           onChange={(e) => {
             setMin(e.target.value);
@@ -52,13 +55,13 @@ export function TargetEditor({ muscle, onChange }: Props) {
         />
       </label>
       <label className="tedit__f">
-        <span>máx</span>
+        <span>{t.max}</span>
         <input
           inputMode="decimal"
           value={max}
           placeholder="—"
           disabled={pMin == null}
-          aria-label={`Meta máxima de ${muscle.name}`}
+          aria-label={t.maxOf(label)}
           aria-invalid={maxBad}
           onChange={(e) => {
             setMax(e.target.value);

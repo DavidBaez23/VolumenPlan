@@ -23,7 +23,8 @@ Así, 4 series de press inclinado con mancuernas suman 4 a Pecho, 2 a Hombro ant
 - Al pasar el cursor por un ejercicio, cada músculo muestra cuánto le aporta ("+2 de este").
 - Al pasar el cursor por la barra de un músculo, se resaltan los ejercicios que la llenan y cuánto pone cada sesión.
 - Orden por grupo muscular o por lo que más falta.
-- Catálogo de 158 ejercicios con los nombres exactos de [Lyfta](https://lyfta.app), filtrable por grupo muscular y ordenado por cuánto le acredita cada uno.
+- Catálogo de 181 ejercicios, filtrable por grupo muscular y ordenado por cuánto le acredita cada uno. Primero aparecen los más comunes (los básicos que tiene casi cualquier gym) y debajo el resto.
+- Español e inglés con un botón ES / EN. En español (el idioma por defecto) los ejercicios tienen nombre en español, como "Press Banca Plano con Mancuernas". En inglés llevan el nombre exacto de [Lyfta](https://lyfta.app), para armar aquí el volumen y luego la rutina en esa app. El buscador encuentra en los dos idiomas.
 - Metas semanales editables por músculo (mínimo y techo opcional); "Volver a las metas del sistema" las restablece.
 - En el teléfono: pestañas por sesión, "Mover a" y "Duplicar en" en lugar de arrastrar, y una hoja inferior con el volumen y las metas que se arrastra entre tres alturas (oculta, corta y completa). Sube sola al tocar un ejercicio y se aparta mientras buscas uno para añadir.
 - El plan se guarda en el navegador; "Restablecer ejemplo" vuelve a la semana de muestra.
@@ -32,7 +33,7 @@ Así, 4 series de press inclinado con mancuernas suman 4 a Pecho, 2 a Hombro ant
 
 ## Créditos confirmados y estimados
 
-Los ejercicios del proyecto de entrenamiento usan la tabla de créditos ya revisada y se marcan `confirmado`. El resto del catálogo aplica el mismo método (100 / 50 / 30 %) y se muestra con la etiqueta *estimado* hasta revisarlo. Los nombres siguen la nomenclatura de Lyfta; los ejercicios que no están en su catálogo conservan el nombre del proyecto.
+Los ejercicios del proyecto de entrenamiento usan la tabla de créditos ya revisada y se marcan `confirmado`. El resto del catálogo aplica el mismo método (100 / 50 / 30 %) y se muestra con la etiqueta *estimado* hasta revisarlo. Los nombres en inglés son los de Lyfta; los pocos ejercicios que no están en su catálogo tienen un nombre en inglés propio y conservan el del proyecto como alias.
 
 ## Cómo correrlo
 
@@ -54,7 +55,9 @@ Cada push a `main` despliega en GitHub Pages con el workflow `.github/workflows/
 | Archivo | Qué define |
 |---|---|
 | `src/data/muscles.ts` | Grupos musculares y sus metas semanales |
-| `src/data/exercises.ts` | Catálogo de ejercicios y sus créditos (`confirmado` o `estimado`) |
+| `src/data/exercises.ts` | Catálogo de ejercicios, sus créditos (`confirmado` o `estimado`) y la lista de los más comunes |
+| `src/data/exerciseNames.es.ts` | Nombre en español de cada ejercicio |
+| `src/i18n/strings.ts` | Textos de la interfaz en español e inglés |
 | `src/data/defaultPlan.ts` | Semana de ejemplo |
 | `src/lib/volume.ts` | Cálculo de volumen y estado frente a la meta |
 | `src/lib/plan.ts` | Edición del plan (mover, duplicar, añadir, quitar, series, metas) |
@@ -66,6 +69,6 @@ React 19, TypeScript, Vite y Vitest. Sin librerías de UI: el arrastre usa la AP
 ## Próximos pasos
 
 - Editar los créditos de cada ejercicio desde la interfaz.
-- Versión en español de los nombres de ejercicio.
+- Ficha de cada ejercicio: descripción, categoría y biomecánica.
 - Cuentas de usuario y planes en la nube (backend desplegado en Heroku).
 - Exportar e importar planes.

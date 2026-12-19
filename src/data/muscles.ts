@@ -48,3 +48,35 @@ export const MUSCLE_BY_ID: Record<MuscleId, Muscle> = Object.fromEntries(
 ) as Record<MuscleId, Muscle>;
 
 export const GROUPS: MuscleGroup[] = ['Pierna', 'Espalda', 'Pecho y hombro', 'Brazos', 'Core'];
+
+/** Nombres en inglés para la versión de la app que usa la nomenclatura de Lyfta. */
+export const MUSCLE_EN: Record<MuscleId, { name: string; short: string }> = {
+  cuad: { name: 'Quadriceps', short: 'Quads' },
+  isq: { name: 'Hamstrings', short: 'Hams' },
+  glu: { name: 'Glutes', short: 'Glutes' },
+  pant: { name: 'Calves', short: 'Calves' },
+  tib: { name: 'Tibialis anterior', short: 'Tibialis' },
+  dor: { name: 'Lats', short: 'Lats' },
+  esp: { name: 'Upper/mid back', short: 'Upper back' },
+  trap: { name: 'Traps', short: 'Traps' },
+  lum: { name: 'Lower back', short: 'Low back' },
+  pec: { name: 'Chest', short: 'Chest' },
+  hant: { name: 'Front delts', short: 'Front delt' },
+  hlat: { name: 'Side delts', short: 'Side delt' },
+  hpos: { name: 'Rear delts', short: 'Rear delt' },
+  bic: { name: 'Biceps', short: 'Biceps' },
+  tri: { name: 'Triceps', short: 'Triceps' },
+  ante: { name: 'Forearms', short: 'Forearm' },
+  cant: { name: 'Core anti-rotation', short: 'Anti-rot.' },
+  crot: { name: 'Core rotation', short: 'Rotation' },
+  abd: { name: 'Abs', short: 'Abs' },
+  obl: { name: 'Obliques', short: 'Obliques' },
+};
+
+export const GROUP_EN: Record<MuscleGroup, string> = {
+  Pierna: 'Legs',
+  Espalda: 'Back',
+  'Pecho y hombro': 'Chest & shoulders',
+  Brazos: 'Arms',
+  Core: 'Core',
+};

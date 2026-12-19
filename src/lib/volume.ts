@@ -1,5 +1,7 @@
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { MUSCLES, MUSCLE_BY_ID, type Muscle, type MuscleId } from '../data/muscles';
+import { muscleShort } from '../i18n/names';
+import { STRINGS, type Lang } from '../i18n/strings';
 import type { Plan, Session } from './types';
 
 /** Lo que un ejercicio concreto de una sesión aporta a un músculo. */
@@ -70,16 +72,17 @@ export function computeVolume(sessions: Session[], targets?: Plan['targets']): R
   return out;
 }
 
-export function statusOf(muscle: Muscle, total: number): Status {
-  if (muscle.min == null) return { kind: 'sin', label: 'sin meta', gap: 0 };
+export function statusOf(muscle: Muscle, total: number, lang: Lang = 'es'): Status {
+  const t = STRINGS[lang];
+  if (muscle.min == null) return { kind: 'sin', label: t.noTarget, gap: 0 };
   if (total < muscle.min - EPS) {
     const gap = muscle.min - total;
-    return { kind: 'falta', label: `faltan ${fmt(gap)}`, gap };
+    return { kind: 'falta', label: t.gap(fmt(gap)), gap };
   }
   if (muscle.max != null && total > muscle.max + EPS) {
-    return { kind: 'pasa', label: `pasa por ${fmt(total - muscle.max)}`, gap: 0 };
+    return { kind: 'pasa', label: t.over(fmt(total - muscle.max)), gap: 0 };
   }
-  return { kind: 'zona', label: 'en zona', gap: 0 };
+  return { kind: 'zona', label: t.inRange, gap: 0 };
 }
 
 /** Orden de "lo que falta": primero el mayor faltante, luego excedidos, en zona y sin meta. */
@@ -98,12 +101,12 @@ export function targetLabel(m: Muscle): string {
 }
 
 /** "Pecho · H. ant. 50 · Tríceps 50": el motor principal sin número, el resto con su porcentaje. */
-export function creditText(exerciseId: string): string {
+export function creditText(exerciseId: string, lang: Lang = 'es'): string {
   const ex = EXERCISE_BY_ID[exerciseId];
   if (!ex) return '';
   return (Object.entries(ex.credits) as [MuscleId, number][])
     .sort((a, b) => b[1] - a[1])
-    .map(([id, c]) => (c >= 1 ? MUSCLE_BY_ID[id].short : `${MUSCLE_BY_ID[id].short} ${Math.round(c * 100)}`))
+    .map(([id, c]) => (c >= 1 ? muscleShort(id, lang) : `${muscleShort(id, lang)} ${Math.round(c * 100)}`))
     .join(' · ');
 }
 

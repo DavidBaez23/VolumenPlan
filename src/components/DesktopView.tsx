@@ -6,9 +6,11 @@ import { contribution, type Hover } from '../lib/hover';
 import { MAX_SESSIONS, sessionCode, type PlanAction } from '../lib/plan';
 import type { Plan, PlanItem, Session } from '../lib/types';
 import { creditText, fmt, sessionSets, type MuscleVolume } from '../lib/volume';
-import { Copy } from './Icons';
 import { AddExercise } from './AddExercise';
-import { ChevronDown, ChevronUp, Close, Minus, Plus, Reset } from './Icons';
+import { useI18n } from '../i18n/I18n';
+import type { Lang } from '../i18n/strings';
+import { ChevronDown, ChevronUp, Close, Copy, Minus, Plus, Reset } from './Icons';
+import { LangToggle } from './LangToggle';
 import { VolumePanel } from './VolumePanel';
 
 interface Props {
@@ -16,11 +18,13 @@ interface Props {
   volume: Record<MuscleId, MuscleVolume>;
   dispatch: Dispatch<PlanAction>;
   onReset: () => void;
+  onLang: (l: Lang) => void;
 }
 
 type Over = { sessionId: string; beforeUid: string | null } | null;
 
-export function DesktopView({ plan, volume, dispatch, onReset }: Props) {
+export function DesktopView({ plan, volume, dispatch, onReset, onLang }: Props) {
+  const { t } = useI18n();
   const [hover, setHover] = useState<Hover>(null);
   const [dragUid, setDragUid] = useState<string | null>(null);
   const [over, setOver] = useState<Over>(null);
@@ -62,14 +66,14 @@ export function DesktopView({ plan, volume, dispatch, onReset }: Props) {
           <h1>{plan.title}</h1>
         </div>
         <div className="shell__count">
-          <span>Sesiones</span>
+          <span>{t.sessions}</span>
           <button
             type="button"
             className="shell-btn"
             onClick={() => dispatch({ type: 'removeLastSession' })}
             disabled={!canRemove}
-            aria-label="Quitar una sesión"
-            title={canRemove ? 'Quitar la última sesión' : `Vacía la ${sessionCode(n - 1)} para quitarla`}
+            aria-label={t.removeSession}
+            title={canRemove ? t.removeLastSession : t.emptyToRemove(sessionCode(n - 1))}
           >
             <Minus />
           </button>
@@ -77,24 +81,25 @@ export function DesktopView({ plan, volume, dispatch, onReset }: Props) {
           <button
             type="button"
             className="shell-btn"
-            onClick={() => dispatch({ type: 'addSession' })}
+            onClick={() => dispatch({ type: 'addSession', name: t.newSessionName(n + 1), day: t.newSessionDay })}
             disabled={n >= MAX_SESSIONS}
-            aria-label="Añadir una sesión"
+            aria-label={t.addSession}
           >
             <Plus />
           </button>
         </div>
-        <span className="shell__total">{total} series en la semana</span>
+        <span className="shell__total">{t.setsInWeek(total)}</span>
         <button type="button" className="shell-link" onClick={onReset}>
-          <Reset size={13} /> Restablecer ejemplo
+          <Reset size={13} /> {t.resetExample}
         </button>
+        <LangToggle onChange={onLang} />
       </header>
 
       <main className="board">
-        <section className="sessions" aria-label="Sesiones">
+        <section className="sessions" aria-label={t.sessions}>
           <div className="sessions__head">
-            <h2>Sesiones</h2>
-            <p>Arrastra un ejercicio a otra sesión; con Ctrl o Alt lo duplicas. Pasa el cursor por un ejercicio o por una barra para ver qué aporta.</p>
+            <h2>{t.sessions}</h2>
+            <p>{t.sessionsHint}</p>
           </div>
           <div className="sessions__row">
             {plan.sessions.map((s, i) => (
@@ -150,6 +155,7 @@ interface ColumnProps {
 
 function SessionColumn(props: ColumnProps) {
   const { session: s, index, plan, targets, hover, setHover, dragUid, over, adding, onAddToggle, dispatch, setOver, onDrop } = props;
+  const { t, muscle: muscleLabel } = useI18n();
   const color = sessionColor(index);
   const isOver = over?.sessionId === s.id;
   const muscle = hover?.kind === 'muscle' ? MUSCLE_BY_ID[hover.id] : null;
@@ -183,22 +189,22 @@ function SessionColumn(props: ColumnProps) {
             className="col__name"
             value={s.name}
             onChange={(e) => dispatch({ type: 'renameSession', sessionId: s.id, name: e.target.value })}
-            aria-label={`Nombre de la ${sessionCode(index)}`}
+            aria-label={t.sessionName(sessionCode(index))}
           />
           <div className="col__sub">
             <input
               className="col__day"
               value={s.day}
               onChange={(e) => dispatch({ type: 'renameSession', sessionId: s.id, day: e.target.value })}
-              aria-label={`Día de la ${sessionCode(index)}`}
+              aria-label={t.sessionDay(sessionCode(index))}
               style={{ width: `${Math.max(3, s.day.length) * 0.56 + 0.4}em` }}
             />
             {muscle ? (
               <span className={fromThis > 0 ? 'col__from is-on' : 'col__from'}>
-                · {fromThis > 0 ? `+${fmt(fromThis)}` : '0'} a {muscle.name}
+                · {t.toMuscle(fromThis > 0 ? `+${fmt(fromThis)}` : '0', muscleLabel(muscle.id))}
               </span>
             ) : (
-              <span>· {sessionSets(s)} series</span>
+              <span>· {t.nSets(sessionSets(s))}</span>
             )}
           </div>
         </div>
@@ -231,7 +237,7 @@ function SessionColumn(props: ColumnProps) {
       ))}
       {isOver && over?.beforeUid === null && dragUid && <div className="drop-line" style={{ background: color.fill }} />}
 
-      {s.items.length === 0 && !adding && <div className="col__empty">Arrastra ejercicios aquí o añade uno nuevo</div>}
+      {s.items.length === 0 && !adding && <div className="col__empty">{t.dropHere}</div>}
 
       {adding ? (
         <AddExercise
@@ -243,7 +249,7 @@ function SessionColumn(props: ColumnProps) {
         />
       ) : (
         <button type="button" className="col__add" onClick={() => onAddToggle(true)}>
-          <Plus /> Añadir ejercicio
+          <Plus /> {t.addExercise}
         </button>
       )}
     </div>
@@ -269,6 +275,7 @@ interface CardProps {
 }
 
 function ExerciseCard(p: CardProps) {
+  const { t, lang, ex: exLabel, short } = useI18n();
   const [dupOpen, setDupOpen] = useState(false);
   const ex = EXERCISE_BY_ID[p.item.exerciseId];
   const muscle = p.hover?.kind === 'muscle' ? MUSCLE_BY_ID[p.hover.id] : null;
@@ -299,7 +306,7 @@ function ExerciseCard(p: CardProps) {
         }
         draggable
         tabIndex={0}
-        aria-label={`${ex.name}, ${p.item.sets} series. Alt + flechas para moverlo de sesión.`}
+        aria-label={t.cardLabel(exLabel(ex), p.item.sets)}
         onKeyDown={onKeyDown}
         onDragStart={(e) => {
           e.dataTransfer.setData('text/plain', p.item.uid);
@@ -317,16 +324,16 @@ function ExerciseCard(p: CardProps) {
         onMouseLeave={() => p.onHover(false)}
       >
         <div className="card__body">
-          <div className="card__name">{ex.name}</div>
+          <div className="card__name" lang={lang}>{exLabel(ex)}</div>
           {muscle && value != null && credit != null ? (
             <div className="card__credits is-on">
-              {muscle.short} +{fmt(value)}
+              {short(muscle.id)} +{fmt(value)}
               {credit < 1 && ` (${p.item.sets} × ${Math.round(credit * 100)}%)`}
             </div>
           ) : (
             <div className="card__credits">
-              {creditText(ex.id)}
-              {ex.status === 'estimado' && <span className="est"> · estimado</span>}
+              {creditText(ex.id, lang)}
+              {ex.status === 'estimado' && <span className="est"> · {t.estimated}</span>}
             </div>
           )}
         </div>
@@ -335,35 +342,35 @@ function ExerciseCard(p: CardProps) {
           className="card__dup"
           onClick={() => setDupOpen((v) => !v)}
           aria-expanded={dupOpen}
-          aria-label={`Duplicar ${ex.name}`}
-          title="Duplicar en otra sesión"
+          aria-label={t.duplicateName(exLabel(ex))}
+          title={t.duplicateTitle}
         >
           <Copy size={11} />
         </button>
-        <button type="button" className="card__remove" onClick={p.onRemove} aria-label={`Quitar ${ex.name}`}>
+        <button type="button" className="card__remove" onClick={p.onRemove} aria-label={t.removeName(exLabel(ex))}>
           <Close size={12} />
         </button>
         <div className="vstep">
-          <button type="button" onClick={() => p.onSets(1)} aria-label="Sumar una serie"><ChevronUp size={12} strokeWidth={2.4} /></button>
+          <button type="button" onClick={() => p.onSets(1)} aria-label={t.addSet}><ChevronUp size={12} strokeWidth={2.4} /></button>
           <span className="vstep__n">{p.item.sets}</span>
-          <button type="button" onClick={() => p.onSets(-1)} aria-label="Quitar una serie"><ChevronDown size={12} strokeWidth={2.4} /></button>
+          <button type="button" onClick={() => p.onSets(-1)} aria-label={t.removeSet}><ChevronDown size={12} strokeWidth={2.4} /></button>
         </div>
         {dupOpen && (
           <div className="card__duprow" onMouseDown={(e) => e.stopPropagation()}>
-            <span>Duplicar en</span>
-            {p.targets.map((t) => (
+            <span>{t.duplicateIn}</span>
+            {p.targets.map((d) => (
               <button
-                key={t.id}
+                key={d.id}
                 type="button"
                 className="dup-chip"
-                style={{ background: t.fill, color: t.ink }}
-                aria-label={`Duplicar en ${t.code} ${t.name}`}
+                style={{ background: d.fill, color: d.ink }}
+                aria-label={t.duplicateInSession(d.code, d.name)}
                 onClick={() => {
-                  p.onDuplicate(t.id);
+                  p.onDuplicate(d.id);
                   setDupOpen(false);
                 }}
               >
-                {t.code}
+                {d.code}
               </button>
             ))}
           </div>

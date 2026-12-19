@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState, type CSSProperties, type Dispatch } from 'react';
 import { EXERCISE_BY_ID } from '../data/exercises';
-import { MUSCLES, MUSCLE_BY_ID, type MuscleId } from '../data/muscles';
+import { MUSCLES, type MuscleId } from '../data/muscles';
 import { sessionColor } from '../lib/colors';
 import { MAX_SESSIONS, sessionCode, type PlanAction } from '../lib/plan';
 import type { Plan } from '../lib/types';
 import { barScale, creditText, fmt, sessionSets, statusOf, urgency, type MuscleVolume } from '../lib/volume';
 import { AddExercise } from './AddExercise';
+import { useI18n } from '../i18n/I18n';
+import type { Lang } from '../i18n/strings';
 import { useBottomSheet, type SheetState } from '../lib/useBottomSheet';
 import { ChevronDown, ChevronUp, Minus, Plus, Reset } from './Icons';
+import { LangToggle } from './LangToggle';
 import { MuscleRow } from './MuscleRow';
 import { TargetEditor } from './TargetEditor';
 import { SortToggle, TargetsToolbar, useSortedGroups, type SortMode } from './VolumePanel';
@@ -17,9 +20,11 @@ interface Props {
   volume: Record<MuscleId, MuscleVolume>;
   dispatch: Dispatch<PlanAction>;
   onReset: () => void;
+  onLang: (l: Lang) => void;
 }
 
-export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
+export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
+  const { t, lang, ex: exLabel } = useI18n();
   const [tab, setTab] = useState(plan.sessions[0].id);
   const [selUid, setSelUid] = useState<string | null>(null);
   const [sheet, setSheetRaw] = useState<SheetState>('peek');
@@ -110,7 +115,7 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
 
   const addSession = () => {
     if (plan.sessions.length >= MAX_SESSIONS) return;
-    dispatch({ type: 'addSession' });
+    dispatch({ type: 'addSession', name: t.newSessionName(plan.sessions.length + 1), day: t.newSessionDay });
     setSelUid(null);
     setFollowNew(true);
   };
@@ -121,8 +126,8 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
   let peekRows: MuscleVolume[];
   if (selItem) {
     const ex = EXERCISE_BY_ID[selItem.exerciseId];
-    peekTitle = ex.name;
-    peekSub = `${selItem.sets} series en ${sessionCode(curIndex)} ${cur.name} · así suma`;
+    peekTitle = exLabel(ex);
+    peekSub = t.howItAdds(selItem.sets, sessionCode(curIndex), cur.name);
     peekRows = (Object.entries(ex.credits) as [MuscleId, number][])
       .sort((a, b) => b[1] - a[1])
       .slice(0, 4)
@@ -130,8 +135,8 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
   } else {
     const withMin = MUSCLES.map((m) => volume[m.id]).filter((r) => r.muscle.min != null);
     const falta = withMin.filter((r) => statusOf(r.muscle, r.total).kind === 'falta');
-    peekTitle = 'Lo que más falta';
-    peekSub = `${falta.length} de ${withMin.length} metas por debajo`;
+    peekTitle = t.mostMissing;
+    peekSub = t.targetsBelow(falta.length, withMin.length);
     peekRows = MUSCLES.map((m) => volume[m.id])
       .sort((a, b) => urgency(statusOf(b.muscle, b.total)) - urgency(statusOf(a.muscle, a.total)))
       .slice(0, 3);
@@ -144,13 +149,14 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
     >
       <header className="phone__head">
         <h1>{plan.title}</h1>
+        <LangToggle onChange={onLang} variant="phone" />
         <div className="phone__total">
           <strong>{total}</strong>
-          <span>series en la semana</span>
+          <span>{t.setsInWeekUnit}</span>
         </div>
       </header>
 
-      <nav className="tabs" aria-label="Sesiones">
+      <nav className="tabs" aria-label={t.sessions}>
         {plan.sessions.map((s, i) => {
           const c = sessionColor(i);
           return (
@@ -159,7 +165,7 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
               type="button"
               className="tab"
               aria-pressed={s.id === cur.id}
-              aria-label={`${sessionCode(i)} ${s.name}, ${sessionSets(s)} series`}
+              aria-label={t.tabLabel(sessionCode(i), s.name, sessionSets(s))}
               onClick={() => pickTab(s.id)}
             >
               <span className="chip" style={{ background: c.fill, color: c.ink }}>{sessionCode(i)}</span>
@@ -167,7 +173,7 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
             </button>
           );
         })}
-        <button type="button" className="tab tab--add" onClick={addSession} disabled={plan.sessions.length >= MAX_SESSIONS} aria-label="Añadir una sesión">
+        <button type="button" className="tab tab--add" onClick={addSession} disabled={plan.sessions.length >= MAX_SESSIONS} aria-label={t.addSession}>
           <Plus size={16} />
         </button>
       </nav>
@@ -178,10 +184,10 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
             className="col__name phone__name"
             value={cur.name}
             onChange={(e) => dispatch({ type: 'renameSession', sessionId: cur.id, name: e.target.value })}
-            aria-label={`Nombre de la ${sessionCode(curIndex)}`}
+            aria-label={t.sessionName(sessionCode(curIndex))}
           />
           <p>
-            {cur.day} · {sessionSets(cur)} series · toca un ejercicio para ver qué aporta
+            {cur.day} · {t.nSets(sessionSets(cur))} · {t.tapHint}
           </p>
         </div>
 
@@ -192,21 +198,21 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
             <div key={item.uid} data-uid={item.uid} className={`pcard${selected ? ' is-selected' : ''}`} style={selected ? { borderColor: color.fill, boxShadow: `0 0 0 1px ${color.fill}` } : undefined}>
               <div className="pcard__main">
                 <button type="button" className="pcard__info" aria-expanded={selected} onClick={() => selectItem(selected ? null : item.uid)}>
-                  <span className="pcard__name">{ex.name}</span>
+                  <span className="pcard__name" lang={lang}>{exLabel(ex)}</span>
                   <span className="pcard__credits">
-                    {creditText(ex.id)}
-                    {ex.status === 'estimado' && <span className="est"> · estimado</span>}
+                    {creditText(ex.id, lang)}
+                    {ex.status === 'estimado' && <span className="est"> · {t.estimated}</span>}
                   </span>
                 </button>
                 <div className="hstep">
-                  <button type="button" onClick={() => dispatch({ type: 'setSets', uid: item.uid, delta: -1 })} aria-label="Quitar una serie"><Minus /></button>
+                  <button type="button" onClick={() => dispatch({ type: 'setSets', uid: item.uid, delta: -1 })} aria-label={t.removeSet}><Minus /></button>
                   <span className="hstep__n">{item.sets}</span>
-                  <button type="button" onClick={() => dispatch({ type: 'setSets', uid: item.uid, delta: 1 })} aria-label="Sumar una serie"><Plus /></button>
+                  <button type="button" onClick={() => dispatch({ type: 'setSets', uid: item.uid, delta: 1 })} aria-label={t.addSet}><Plus /></button>
                 </div>
               </div>
               {selected && (
                 <div className="pcard__actions">
-                  <span>Mover a</span>
+                  <span>{t.moveTo}</span>
                   {plan.sessions.map((s, i) =>
                     s.id === cur.id ? null : (
                       <button
@@ -214,7 +220,7 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
                         type="button"
                         className="move-btn"
                         style={{ background: sessionColor(i).fill, color: sessionColor(i).ink }}
-                        aria-label={`Mover a ${sessionCode(i)} ${s.name}`}
+                        aria-label={t.moveToSession(sessionCode(i), s.name)}
                         onClick={() => {
                           dispatch({ type: 'move', uid: item.uid, toSessionId: s.id });
                           setSelUid(null);
@@ -232,20 +238,20 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
                       setSelUid(null);
                     }}
                   >
-                    Quitar
+                    {t.remove}
                   </button>
                 </div>
               )}
               {selected && (
                 <div className="pcard__actions pcard__actions--dup">
-                  <span>Duplicar en</span>
+                  <span>{t.duplicateIn}</span>
                   {plan.sessions.map((s, i) => (
                     <button
                       key={s.id}
                       type="button"
                       className="move-btn"
                       style={{ background: sessionColor(i).fill, color: sessionColor(i).ink }}
-                      aria-label={`Duplicar en ${sessionCode(i)} ${s.name}`}
+                      aria-label={t.duplicateInSession(sessionCode(i), s.name)}
                       onClick={() => dispatch({ type: 'duplicate', uid: item.uid, toSessionId: s.id })}
                     >
                       {sessionCode(i)}
@@ -258,7 +264,7 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
         })}
 
         {cur.items.length === 0 && !adding && (
-          <div className="col__empty">Sesión vacía. Mueve ejercicios desde otra sesión o añade uno.</div>
+          <div className="col__empty">{t.emptySession}</div>
         )}
 
         {adding ? (
@@ -273,12 +279,12 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
           </div>
         ) : (
           <button type="button" className="col__add phone__add" onClick={startAdding}>
-            <Plus /> Añadir ejercicio
+            <Plus /> {t.addExercise}
           </button>
         )}
 
         <button type="button" className="ghost-btn phone__reset" onClick={onReset}>
-          <Reset size={13} /> Restablecer ejemplo
+          <Reset size={13} /> {t.resetExample}
         </button>
       </div>
 
@@ -286,7 +292,7 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
         ref={bs.sheetRef}
         className={`sheet sheet--${adding ? 'away' : sheet}${bs.dragging ? ' is-dragging' : ''}`}
         style={{ '--peek-v': `${bs.dims.peek}px`, '--bar-v': `${bs.dims.bar}px` } as CSSProperties}
-        aria-label="Volumen por músculo"
+        aria-label={t.volumeByMuscle}
         inert={adding || undefined}
         onPointerDown={bs.onPointerDown}
         onClickCapture={bs.onClickCapture}
@@ -306,7 +312,7 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
                   type="button"
                   className="icon-btn icon-btn--soft"
                   aria-expanded={sheet !== 'hidden'}
-                  aria-label={sheet === 'hidden' ? 'Mostrar el volumen' : 'Ocultar el volumen'}
+                  aria-label={sheet === 'hidden' ? t.showVolume : t.hideVolume}
                   onClick={() => setSheet(sheet === 'hidden' ? 'peek' : 'hidden')}
                 >
                   {sheet === 'hidden' ? <ChevronUp size={16} strokeWidth={2.4} /> : <ChevronDown size={16} strokeWidth={2.4} />}
@@ -323,7 +329,7 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
                       as="button"
                       mv={mv}
                       scale={scale}
-                      highlight={selItem && credit != null ? { focusUid: selItem.uid, note: `+${fmt(selItem.sets * credit)} de este` } : {}}
+                      highlight={selItem && credit != null ? { focusUid: selItem.uid, note: t.fromThis(`+${fmt(selItem.sets * credit)}`) } : {}}
                       onClick={() => {
                         setSheet('full');
                         setSelM(mv.muscle.id);
@@ -333,7 +339,7 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
                 })}
               </div>
               <button type="button" className="sheet__more" onClick={() => setSheet('full')}>
-                Ver los {MUSCLES.length} músculos
+                {t.seeAll(MUSCLES.length)}
               </button>
             </div>
           </div>
@@ -344,15 +350,15 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
                 <span />
               </div>
               <div className="sheet__fullhead">
-                <h2>Volumen por músculo</h2>
-                <button type="button" className="icon-btn icon-btn--soft" onClick={() => setSheet('peek')} aria-label="Bajar el volumen">
+                <h2>{t.volumeByMuscle}</h2>
+                <button type="button" className="icon-btn icon-btn--soft" onClick={() => setSheet('peek')} aria-label={t.lowerVolume}>
                   <ChevronDown size={16} strokeWidth={2.4} />
                 </button>
               </div>
             </div>
             <div className="sheet__tools">
               <SortToggle sort={sort} onChange={setSort} />
-              {!editing && <span>Toca un músculo para ver de dónde sale</span>}
+              {!editing && <span>{t.tapMuscleHint}</span>}
             </div>
             <div className="sheet__targets">
               <TargetsToolbar
@@ -368,10 +374,10 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
             </div>
             <div className="sheet__scroll">
               {groups.map((g) => (
-                <section key={g.name} className="mgroup">
+                <section key={g.key} className="mgroup">
                   <h3 className="mgroup__head">
                     <span>{g.name}</span>
-                    {g.total != null && <span className="mgroup__total">{fmt(g.total)} series</span>}
+                    {g.total != null && <span className="mgroup__total">{t.nSets(fmt(g.total))}</span>}
                   </h3>
                   {g.rows.map((mv) => {
                     const open = !editing && selM === mv.muscle.id;
@@ -416,8 +422,9 @@ export function PhoneView({ plan, volume, dispatch, onReset }: Props) {
 }
 
 function Sources({ mv }: { mv: MuscleVolume }) {
+  const { t, ex, muscle, lang } = useI18n();
   if (mv.parts.length === 0) {
-    return <div className="sources"><p>Ningún ejercicio de la semana suma a {MUSCLE_BY_ID[mv.muscle.id].name}.</p></div>;
+    return <div className="sources"><p>{t.noContrib(muscle(mv.muscle.id))}</p></div>;
   }
   return (
     <div className="sources">
@@ -426,8 +433,8 @@ function Sources({ mv }: { mv: MuscleVolume }) {
         return (
           <div key={`${p.uid}-${mv.muscle.id}`} className="sources__row">
             <span className="chip" style={{ background: c.fill, color: c.ink }}>{sessionCode(p.sessionIndex)}</span>
-            <span className="sources__name">{p.exerciseName}</span>
-            <span className="sources__calc">{p.credit < 1 ? `${p.sets} × ${Math.round(p.credit * 100)}%` : `${p.sets} series`}</span>
+            <span className="sources__name" lang={lang}>{ex(p.exerciseId)}</span>
+            <span className="sources__calc">{p.credit < 1 ? `${p.sets} × ${Math.round(p.credit * 100)}%` : t.nSets(p.sets)}</span>
             <span className="sources__val">+{fmt(p.value)}</span>
           </div>
         );
