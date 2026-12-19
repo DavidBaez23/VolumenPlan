@@ -24,15 +24,17 @@ Cuenta con un sistema propio de créditos por ejercicio (100/50/30 %), metas mí
 
 ## Capabilities and Constraints
 - Selector de cuántas sesiones tiene la semana (1 a 7).
-- Ejercicios con número de series dentro de cada sesión; se mueven entre sesiones.
+- Ejercicios con número de series dentro de cada sesión; se mueven o se duplican entre sesiones.
+- Catálogo con los nombres exactos de Lyfta, buscable por nombre o por grupo muscular.
 - Barra por grupo muscular, con la meta marcada, que se actualiza al agregar, quitar o mover ejercicios.
 - El aporte se ve en los dos sentidos: ejercicio → músculos, y músculo → ejercicios y sesiones.
 - Solo volumen: sin RIR, cargas ni repeticiones.
 - PC: las 4 sesiones caben desde 1280 px; con 5 o más hay desplazamiento horizontal.
-- Teléfono: una pestaña por sesión, "Mover a" en lugar de arrastrar y volumen en una hoja inferior.
-- Abierto: edición de créditos y metas por usuario.
+- Teléfono: una pestaña por sesión, "Mover a" y "Duplicar en" en lugar de arrastrar, y volumen en una hoja inferior.
+- Metas semanales editables por músculo (mínimo y techo opcional), guardadas con el plan.
+- Abierto: edición de créditos por ejercicio y versión en español de los nombres.
 
 ## Product Principles
 - El volumen se lee de un vistazo; el detalle (qué aporta qué) aparece al señalar.
-- Las reglas del sistema mandan: la herramienta no inventa créditos.
+- Las reglas del sistema mandan: un crédito que no sale de la tabla del proyecto se marca como estimado hasta revisarlo.
 - Mover un ejercicio debe ser tan rápido como pensarlo.

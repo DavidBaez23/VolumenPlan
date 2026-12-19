@@ -19,15 +19,20 @@ Así, 4 series de press inclinado con mancuernas suman 4 a Pecho, 2 a Hombro ant
 ## Funciones
 
 - De 1 a 7 sesiones, con nombre y día editables.
-- Arrastrar ejercicios entre sesiones (o `Alt` + flechas con el teclado).
+- Arrastrar ejercicios entre sesiones (o `Alt` + flechas con el teclado). Con `Ctrl` o `Alt` al soltar, el ejercicio se duplica en lugar de moverse; también hay un botón de duplicar en cada tarjeta.
 - Al pasar el cursor por un ejercicio, cada músculo muestra cuánto le aporta ("+2 de este").
 - Al pasar el cursor por la barra de un músculo, se resaltan los ejercicios que la llenan y cuánto pone cada sesión.
 - Orden por grupo muscular o por lo que más falta.
-- Buscador del catálogo de ejercicios (incluye los nombres de Lyfta).
-- En el teléfono: pestañas por sesión, "Mover a" en lugar de arrastrar y una hoja inferior con el volumen.
+- Catálogo de más de 160 ejercicios con los nombres exactos de [Lyfta](https://lyfta.app), filtrable por grupo muscular y ordenado por cuánto le acredita cada uno.
+- Metas semanales editables por músculo (mínimo y techo opcional); "Volver a las metas del sistema" las restablece.
+- En el teléfono: pestañas por sesión, "Mover a" y "Duplicar en" en lugar de arrastrar, y una hoja inferior con el volumen y las metas.
 - El plan se guarda en el navegador; "Restablecer ejemplo" vuelve a la semana de muestra.
 
 <img src="docs/telefono.png" alt="VolumenPlan en el teléfono: ejercicio seleccionado y su aporte por músculo" width="300">
+
+## Créditos confirmados y estimados
+
+Los ejercicios del proyecto de entrenamiento usan la tabla de créditos ya revisada y se marcan `confirmado`. El resto del catálogo aplica el mismo método (100 / 50 / 30 %) y se muestra con la etiqueta *estimado* hasta revisarlo. Los nombres siguen la nomenclatura de Lyfta; los ejercicios que no están en su catálogo conservan el nombre del proyecto.
 
 ## Cómo correrlo
 
@@ -49,10 +54,10 @@ Cada push a `main` despliega en GitHub Pages con el workflow `.github/workflows/
 | Archivo | Qué define |
 |---|---|
 | `src/data/muscles.ts` | Grupos musculares y sus metas semanales |
-| `src/data/exercises.ts` | Catálogo de ejercicios y sus créditos |
+| `src/data/exercises.ts` | Catálogo de ejercicios y sus créditos (`confirmado` o `estimado`) |
 | `src/data/defaultPlan.ts` | Semana de ejemplo |
 | `src/lib/volume.ts` | Cálculo de volumen y estado frente a la meta |
-| `src/lib/plan.ts` | Edición del plan (mover, añadir, quitar, series) |
+| `src/lib/plan.ts` | Edición del plan (mover, duplicar, añadir, quitar, series, metas) |
 
 ## Stack
 
@@ -60,6 +65,7 @@ React 19, TypeScript, Vite y Vitest. Sin librerías de UI: el arrastre usa la AP
 
 ## Próximos pasos
 
-- Editar créditos y metas desde la interfaz.
+- Editar los créditos de cada ejercicio desde la interfaz.
+- Versión en español de los nombres de ejercicio.
 - Cuentas de usuario y planes en la nube (backend desplegado en Heroku).
 - Exportar e importar planes.
