@@ -1,7 +1,7 @@
 import type { MouseEventHandler, ReactNode } from 'react';
 import { sessionColor } from '../lib/colors';
 import { sessionCode } from '../lib/plan';
-import { fmt, isCustomTarget, statusOf, targetLabel, type MuscleVolume } from '../lib/volume';
+import { fmt, freqLow, isCustomTarget, statusOf, targetLabel, type MuscleVolume } from '../lib/volume';
 import { useI18n } from '../i18n/I18n';
 import { Alert, ArrowUp, Check } from './Icons';
 
@@ -39,7 +39,7 @@ export function MuscleRow({ mv, scale, highlight = {}, as = 'div', expanded, onC
   const status = statusOf(m, total, lang);
   const Tag = as;
   const statusClass = highlight.note ? 'is-note' : status.kind === 'falta' ? 'is-falta' : '';
-  const className = ['mrow', highlight.active && 'is-active', highlight.dim && 'is-dim', as === 'button' && 'mrow--button']
+  const className = ['mrow', highlight.active && 'is-active', highlight.dim && 'is-dim', as === 'button' && 'mrow--button', editor && 'is-editing']
     .filter(Boolean)
     .join(' ');
 
@@ -54,6 +54,7 @@ export function MuscleRow({ mv, scale, highlight = {}, as = 'div', expanded, onC
       {...(as === 'button' ? { type: 'button' as const, 'aria-expanded': expanded } : {})}
     >
       <span className="mrow__name">{muscle(m.id)}</span>
+      <span className="mrow__mid">
       <span className="mrow__bar">
         {m.min != null && m.max != null && (
           <span className="mrow__band" style={{ left: pct(m.min, scale), width: pct(m.max - m.min, scale) }} />
@@ -76,6 +77,8 @@ export function MuscleRow({ mv, scale, highlight = {}, as = 'div', expanded, onC
         </span>
         {m.min != null && <span className="mrow__min" style={{ left: pct(m.min, scale) }} />}
       </span>
+      {!editor && <FreqLine mv={mv} />}
+      </span>
       {editor ?? (
       <span className="mrow__val">
         <span className="mrow__num">
@@ -95,5 +98,39 @@ export function MuscleRow({ mv, scale, highlight = {}, as = 'div', expanded, onC
       </span>
       )}
     </Tag>
+  );
+}
+
+/**
+ * Un punto por sesión: lleno si la sesión cuenta para la frecuencia, aro si aporta sin llegar, gris si no aporta.
+ * Al lado, cuántas sesiones cuentan y la meta; por debajo de la meta lleva icono, no solo color.
+ */
+function FreqLine({ mv }: { mv: MuscleVolume }) {
+  const { t } = useI18n();
+  const { freq, muscle: m } = mv;
+  const low = freqLow(mv);
+  const codes = freq.sessions.filter((s) => s.state === 'cuenta').map((s) => sessionCode(s.index)).join(', ');
+  return (
+    <span className={`mrow__freq${low ? ' is-low' : ''}`} role="img" aria-label={t.freqSummary(freq.count, m.freq, codes)} title={t.freqSummary(freq.count, m.freq, codes)}>
+      <span className="fdots" aria-hidden="true">
+        {freq.sessions.map((s) => {
+          const color = sessionColor(s.index).fill;
+          const code = sessionCode(s.index);
+          const title = s.state === 'cuenta' ? t.dotCounts(code, fmt(s.counted)) : s.state === 'aporta' ? t.dotAdds(code, fmt(s.total)) : t.dotNone(code);
+          return (
+            <span
+              key={s.index}
+              className={`fdot fdot--${s.state}`}
+              style={s.state === 'cuenta' ? { background: color } : s.state === 'aporta' ? { borderColor: color } : undefined}
+              title={title}
+            />
+          );
+        })}
+      </span>
+      <span className="mrow__freqn" aria-hidden="true">
+        {low && <Alert size={11} className="ico-falta" />}
+        {freq.count}×{m.freq != null && <span className="mrow__freqt"> / {m.freq}</span>}
+      </span>
+    </span>
   );
 }

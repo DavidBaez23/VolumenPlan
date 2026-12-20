@@ -25,7 +25,9 @@ Así, 4 series de press inclinado con mancuernas suman 4 a Pecho, 2 a Hombro ant
 - Orden por grupo muscular o por lo que más falta.
 - Catálogo de 181 ejercicios, filtrable por grupo muscular y ordenado por cuánto le acredita cada uno. Primero aparecen los más comunes (los básicos que tiene casi cualquier gym) y debajo el resto.
 - Español e inglés con un botón ES / EN. En español (el idioma por defecto) los ejercicios tienen nombre en español, como "Press Banca Plano con Mancuernas". En inglés llevan el nombre exacto de [Lyfta](https://lyfta.app), para armar aquí el volumen y luego la rutina en esa app. El buscador encuentra en los dos idiomas.
-- Metas semanales editables por músculo (mínimo y techo opcional); "Volver a las metas del sistema" las restablece.
+- Metas semanales editables por músculo (mínimo, techo opcional y frecuencia); "Volver a las metas del sistema" las restablece.
+- Frecuencia por músculo: un punto por sesión bajo cada barra. Una sesión cuenta si le da al grupo 2 o más series efectivas sumando solo los créditos del 50 % o más; si aporta menos, el punto queda como aro. Al lado, cuántas sesiones cuentan frente a la meta (por defecto, la de la tabla de frecuencias de la rutina de agosto 2026).
+- Las tarjetas de un ejercicio repetido muestran en qué otras sesiones está ("También en S3").
 - En el teléfono: pestañas por sesión, "Mover a" y "Duplicar en" en lugar de arrastrar, y una hoja inferior con el volumen y las metas que se arrastra entre tres alturas (oculta, corta y completa). Sube sola al tocar un ejercicio y se aparta mientras buscas uno para añadir.
 - El plan se guarda en el navegador; "Restablecer ejemplo" vuelve a la semana de muestra.
 

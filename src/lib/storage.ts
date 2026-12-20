@@ -24,7 +24,12 @@ function cleanTargets(raw: unknown): Plan['targets'] {
     if (!(id in MUSCLE_BY_ID) || !v || typeof v !== 'object') continue;
     const min = num((v as Target).min);
     const max = min == null ? null : num((v as Target).max);
-    out[id as MuscleId] = { min, max: max != null && max < min! ? null : max };
+    const target: Target = { min, max: max != null && max < min! ? null : max };
+    if ('freq' in v) {
+      const f = (v as Target).freq;
+      target.freq = typeof f === 'number' && Number.isInteger(f) && f >= 0 && f <= 7 ? f : null;
+    }
+    out[id as MuscleId] = target;
   }
   return out;
 }

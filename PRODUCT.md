@@ -26,6 +26,7 @@ Cuenta con un sistema propio de créditos por ejercicio (100/50/30 %), metas mí
 - Selector de cuántas sesiones tiene la semana (1 a 7).
 - Ejercicios con número de series dentro de cada sesión; se mueven o se duplican entre sesiones.
 - Catálogo buscable por nombre (en los dos idiomas) o por grupo muscular; los básicos de cualquier gym aparecen primero.
+- Frecuencia por músculo: puntos por sesión bajo cada barra; cuenta una sesión con 2+ series efectivas de créditos del 50 % o más. Meta de frecuencia editable, por defecto la de la rutina de agosto 2026.
 - Español por defecto, con nombres de ejercicio en español; inglés con los nombres exactos de Lyfta, para quien arma luego la rutina en esa app.
 - Barra por grupo muscular, con la meta marcada, que se actualiza al agregar, quitar o mover ejercicios.
 - El aporte se ve en los dos sentidos: ejercicio → músculos, y músculo → ejercicios y sesiones.

@@ -10,10 +10,11 @@ import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
 import { useBottomSheet, type SheetState } from '../lib/useBottomSheet';
 import { ChevronDown, ChevronUp, Minus, Plus, Reset } from './Icons';
+import { AlsoIn } from './AlsoIn';
 import { LangToggle } from './LangToggle';
 import { MuscleRow } from './MuscleRow';
 import { TargetEditor } from './TargetEditor';
-import { SortToggle, TargetsToolbar, useSortedGroups, type SortMode } from './VolumePanel';
+import { FreqLegend, SortToggle, TargetsToolbar, useSortedGroups, type SortMode } from './VolumePanel';
 
 interface Props {
   plan: Plan;
@@ -203,6 +204,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
                     {creditText(ex.id, lang)}
                     {ex.status === 'estimado' && <span className="est"> · {t.estimated}</span>}
                   </span>
+                  <AlsoIn plan={plan} item={item} />
                 </button>
                 <div className="hstep">
                   <button type="button" onClick={() => dispatch({ type: 'setSets', uid: item.uid, delta: -1 })} aria-label={t.removeSet}><Minus /></button>
@@ -373,6 +375,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
               />
             </div>
             <div className="sheet__scroll">
+              {!editing && <FreqLegend />}
               {groups.map((g) => (
                 <section key={g.key} className="mgroup">
                   <h3 className="mgroup__head">

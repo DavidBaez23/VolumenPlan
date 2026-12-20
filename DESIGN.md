@@ -33,6 +33,7 @@ Barlow para toda la interfaz y Barlow Semi Condensed para las cifras, con númer
 - Separación entre segmentos: 2 px del color de la superficie.
 - Meta cambiada por el usuario: el número de la meta en azul de foco, y el conteo ("1 meta cambiada") junto a "Editar metas", así el estado no depende solo del color.
 - Crédito estimado: la palabra *estimado* en cursiva tras los créditos, nunca un color solo.
+- Frecuencia: bajo la barra, un punto de 8 px por sesión con el color de la sesión. Lleno = cuenta; aro = aporta sin llegar; gris = nada. Al lado "N× / meta" en cifras tabulares; bajo la meta lleva el icono de alerta, igual que el volumen que falta. Va en una segunda línea para no ensanchar la fila.
 
 ## Movimiento
 

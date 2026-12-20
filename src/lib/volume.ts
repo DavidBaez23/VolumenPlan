@@ -16,10 +16,32 @@ export interface Contribution {
   value: number;
 }
 
+/** Una sesión cuenta para la frecuencia de un grupo si le da al menos FREQ_MIN_SETS series efectivas
+ * sumando solo los créditos de FREQ_MIN_CREDIT o más (el trabajo al 30 % no cuenta). */
+export const FREQ_MIN_SETS = 2;
+export const FREQ_MIN_CREDIT = 0.5;
+
+export type SessionFreqState = 'cuenta' | 'aporta' | 'nada';
+
+export interface SessionFreq {
+  index: number;
+  /** Series efectivas que cuentan para la frecuencia (créditos de 50 % o más). */
+  counted: number;
+  /** Todo lo que aporta la sesión al grupo, también el trabajo al 30 %. */
+  total: number;
+  state: SessionFreqState;
+}
+
+export interface Frequency {
+  count: number;
+  sessions: SessionFreq[];
+}
+
 export interface MuscleVolume {
   muscle: Muscle;
   total: number;
   parts: Contribution[];
+  freq: Frequency;
 }
 
 export type StatusKind = 'falta' | 'zona' | 'pasa' | 'sin';
@@ -40,13 +62,32 @@ export const fmt = (v: number) => String(round1(v));
 export function effectiveMuscles(targets?: Plan['targets']): Muscle[] {
   return MUSCLES.map((m) => {
     const t = targets?.[m.id];
-    return t ? { ...m, min: t.min, max: t.min == null ? null : t.max } : m;
+    if (!t) return m;
+    return { ...m, min: t.min, max: t.min == null ? null : t.max, freq: t.freq === undefined ? m.freq : t.freq };
   });
 }
 
+export function frequencyOf(parts: Contribution[], sessionCount: number): Frequency {
+  const sessions: SessionFreq[] = Array.from({ length: sessionCount }, (_, index) => {
+    let counted = 0;
+    let total = 0;
+    for (const p of parts) {
+      if (p.sessionIndex !== index) continue;
+      total += p.value;
+      if (p.credit >= FREQ_MIN_CREDIT - EPS) counted += p.value;
+    }
+    const state: SessionFreqState = counted >= FREQ_MIN_SETS - EPS ? 'cuenta' : total > EPS ? 'aporta' : 'nada';
+    return { index, counted, total, state };
+  });
+  return { count: sessions.filter((s) => s.state === 'cuenta').length, sessions };
+}
+
+/** La frecuencia del grupo está por debajo de su meta. */
+export const freqLow = (mv: MuscleVolume) => mv.muscle.freq != null && mv.freq.count < mv.muscle.freq;
+
 export function computeVolume(sessions: Session[], targets?: Plan['targets']): Record<MuscleId, MuscleVolume> {
   const out = Object.fromEntries(
-    effectiveMuscles(targets).map((m) => [m.id, { muscle: m, total: 0, parts: [] as Contribution[] }]),
+    effectiveMuscles(targets).map((m) => [m.id, { muscle: m, total: 0, parts: [] as Contribution[], freq: { count: 0, sessions: [] as SessionFreq[] } }]),
   ) as Record<MuscleId, MuscleVolume>;
 
   sessions.forEach((s, sessionIndex) => {
@@ -69,6 +110,7 @@ export function computeVolume(sessions: Session[], targets?: Plan['targets']): R
       }
     }
   });
+  for (const mv of Object.values(out)) mv.freq = frequencyOf(mv.parts, sessions.length);
   return out;
 }
 
@@ -123,5 +165,5 @@ export function barScale(volume: Record<MuscleId, MuscleVolume>): number {
 /** ¿La meta de este grupo es distinta de la del sistema? */
 export function isCustomTarget(m: Muscle): boolean {
   const base = MUSCLE_BY_ID[m.id];
-  return base.min !== m.min || base.max !== m.max;
+  return base.min !== m.min || base.max !== m.max || base.freq !== m.freq;
 }

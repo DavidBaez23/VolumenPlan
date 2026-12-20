@@ -61,7 +61,7 @@ const es = {
   gapHeading: 'De lo que más falta a lo que menos',
   minTarget: 'Meta mínima',
   fromThis: (value: string) => `${value} de este`,
-  targetsHint: 'Mínimo vacío = sin meta. Máximo vacío = sin techo.',
+  targetsHint: 'Mínimo vacío = sin meta. Máximo vacío = sin techo. Frec = sesiones por semana.',
   resetTargets: 'Volver a las metas del sistema',
   done: 'Listo',
   editTargets: 'Editar metas',
@@ -71,6 +71,18 @@ const es = {
   max: 'máx',
   minOf: (muscle: string) => `Meta mínima de ${muscle}`,
   maxOf: (muscle: string) => `Meta máxima de ${muscle}`,
+  freq: 'frec',
+  freqOf: (muscle: string) => `Frecuencia mínima de ${muscle}, en sesiones por semana`,
+
+  // Frecuencia
+  freqSummary: (count: number, target: number | null, codes: string) =>
+    `Frecuencia: ${count} ${count === 1 ? 'sesión' : 'sesiones'}${target != null ? ` de ${target}` : ''}${codes ? ` (${codes})` : ''}`,
+  dotCounts: (code: string, v: string) => `${code}: ${v} series que cuentan`,
+  dotAdds: (code: string, v: string) => `${code}: aporta ${v}, no llega a 2 series al 50 % o más`,
+  dotNone: (code: string) => `${code}: no aporta`,
+  legendCounts: 'La sesión cuenta (2+ series al 50 % o más)',
+  legendAdds: 'Aporta, pero no cuenta',
+  alsoIn: 'También en',
 
   // Estados
   noTarget: 'sin meta',
@@ -148,7 +160,7 @@ const en: Strings = {
   gapHeading: 'From most to least missing',
   minTarget: 'Minimum target',
   fromThis: (value) => `${value} from this`,
-  targetsHint: 'Empty minimum = no target. Empty maximum = no cap.',
+  targetsHint: 'Empty minimum = no target. Empty maximum = no cap. Freq = sessions per week.',
   resetTargets: 'Back to system targets',
   done: 'Done',
   editTargets: 'Edit targets',
@@ -158,6 +170,17 @@ const en: Strings = {
   max: 'max',
   minOf: (muscle) => `${muscle} minimum target`,
   maxOf: (muscle) => `${muscle} maximum target`,
+  freq: 'freq',
+  freqOf: (muscle) => `${muscle} minimum frequency, in sessions per week`,
+
+  freqSummary: (count, target, codes) =>
+    `Frequency: ${count} ${count === 1 ? 'session' : 'sessions'}${target != null ? ` of ${target}` : ''}${codes ? ` (${codes})` : ''}`,
+  dotCounts: (code, v) => `${code}: ${v} sets that count`,
+  dotAdds: (code, v) => `${code}: adds ${v}, under 2 sets at 50% or more`,
+  dotNone: (code) => `${code}: nothing`,
+  legendCounts: 'Session counts (2+ sets at 50% or more)',
+  legendAdds: 'Adds, but doesn’t count',
+  alsoIn: 'Also in',
 
   noTarget: 'no target',
   inRange: 'in range',

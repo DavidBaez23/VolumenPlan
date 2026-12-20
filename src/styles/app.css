@@ -298,3 +298,30 @@ button, input, select { font: inherit; color: inherit; }
 .phone__head h1 { min-width: 0; font-size: 16px; }
 .phone__head { gap: 10px; }
 .phone__total span { white-space: nowrap; font-size: 12px; }
+
+/* ---------- Frecuencia ---------- */
+.mrow__mid { flex: 1; min-width: 70px; display: flex; flex-direction: column; gap: 6px; }
+.mrow__mid .mrow__bar { flex: none; min-width: 0; width: 100%; }
+.mrow.is-editing .mrow__mid { min-width: 36px; }
+.mrow__freq { display: flex; align-items: center; gap: 6px; height: 11px; }
+.fdots { display: inline-flex; gap: 3px; }
+.fdot { width: 8px; height: 8px; flex: none; border-radius: 50%; box-sizing: border-box; display: inline-block; }
+.fdot--aporta { border: 1.5px solid var(--ink-3); background: transparent; }
+.fdot--nada { background: #dfe4ea; }
+.fdot--legend.fdot--cuenta { background: var(--ink-2); }
+.fdot--legend.fdot--aporta { border-color: var(--ink-2); }
+.mrow__freqn { display: inline-flex; align-items: center; gap: 3px; font: 600 11.5px/1 var(--font-num); color: var(--ink-2); }
+.mrow__freqt { color: var(--ink-4); font-weight: 500; }
+.mrow__freq.is-low .mrow__freqn { color: var(--ink); font-weight: 700; }
+.legend--freq { margin-top: 6px; }
+.sheet__scroll .legend--freq { margin: 0 0 6px; }
+.sheet .fdot { width: 9px; height: 9px; }
+.sheet .mrow__freqn { font-size: 12.5px; }
+
+/* Editor de metas: la etiqueta encima del campo para que quepan mín, máx y frec. */
+.tedit__f { flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; line-height: 1; }
+.tedit__f input { width: 38px; }
+
+.also { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: 4px; font-size: 11.5px; color: var(--ink-3); line-height: 1.2; }
+.also__chip { font: 700 10.5px/1 var(--font-num); padding: 2px 4px; border-radius: 4px; }
+.also__chip:first-of-type { margin-left: 2px; }

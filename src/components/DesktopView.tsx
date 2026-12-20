@@ -10,6 +10,7 @@ import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
 import { ChevronDown, ChevronUp, Close, Copy, Minus, Plus, Reset } from './Icons';
+import { AlsoIn } from './AlsoIn';
 import { LangToggle } from './LangToggle';
 import { VolumePanel } from './VolumePanel';
 
@@ -336,6 +337,7 @@ function ExerciseCard(p: CardProps) {
               {ex.status === 'estimado' && <span className="est"> · {t.estimated}</span>}
             </div>
           )}
+          <AlsoIn plan={p.plan} item={p.item} />
         </div>
         <button
           type="button"

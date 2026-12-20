@@ -4,7 +4,7 @@ import { sessionColor } from '../lib/colors';
 import { contribution, plusLabel, type Hover } from '../lib/hover';
 import { sessionCode, type PlanAction } from '../lib/plan';
 import type { Plan } from '../lib/types';
-import { barScale, fmt, isCustomTarget, statusOf, urgency, type MuscleVolume } from '../lib/volume';
+import { barScale, fmt, freqLow, isCustomTarget, statusOf, urgency, type MuscleVolume } from '../lib/volume';
 import { useI18n } from '../i18n/I18n';
 import { Reset } from './Icons';
 import { MuscleRow, type RowHighlight } from './MuscleRow';
@@ -12,12 +12,15 @@ import { TargetEditor } from './TargetEditor';
 
 export type SortMode = 'grupo' | 'falta';
 
+/** Orden de "Lo que falta": primero el volumen que falta; una frecuencia bajo la meta pesa menos que eso. */
+const rank = (mv: MuscleVolume) => urgency(statusOf(mv.muscle, mv.total)) + (freqLow(mv) ? 50 : 0);
+
 export function useSortedGroups(volume: Record<MuscleId, MuscleVolume>, sort: SortMode) {
   const { t, group } = useI18n();
   return useMemo(() => {
     if (sort === 'falta') {
       const rows = MUSCLES.map((m) => volume[m.id]).sort(
-        (a, b) => urgency(statusOf(b.muscle, b.total)) - urgency(statusOf(a.muscle, a.total)),
+        (a, b) => rank(b) - rank(a),
       );
       return [{ key: 'falta', name: t.gapHeading, total: null as number | null, rows }];
     }
@@ -116,6 +119,7 @@ export function VolumePanel({ plan, volume, hover, setHover, dragging, dispatch 
         ))}
         <span className="legend__item"><span className="legend__min" />{t.minTarget}</span>
       </div>
+      <FreqLegend />
       {groups.map((g) => (
         <section key={g.key} className="mgroup">
           <h3 className="mgroup__head">
@@ -146,5 +150,16 @@ export function VolumePanel({ plan, volume, hover, setHover, dragging, dispatch 
         </section>
       ))}
     </aside>
+  );
+}
+
+/** Qué significan los puntos de frecuencia. */
+export function FreqLegend() {
+  const { t } = useI18n();
+  return (
+    <div className="legend legend--freq">
+      <span className="legend__item"><span className="fdot fdot--cuenta fdot--legend" />{t.legendCounts}</span>
+      <span className="legend__item"><span className="fdot fdot--aporta fdot--legend" />{t.legendAdds}</span>
+    </div>
   );
 }
