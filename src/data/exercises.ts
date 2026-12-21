@@ -173,7 +173,7 @@ const RAW: RawExercise[] = [
   x('prensa45', 'Sled 45° Leg Press', quadCompound, C, { aka: ['Prensa 45°'], lyfta: 235 }),
   x('prensaHSR', 'Sled 45° Leg Press (HSR)', quadCompound, C, { aka: ['Prensa HSR', '3 s bajando, 3 s subiendo'], lyfta: 235 }),
   x('prensaHorizontal', 'Lever Seated Leg Press', { cuad: 1, glu: 0.2 }, C, { aka: ['Prensa horizontal', 'Lever Seated Horizontal Leg Press'], lyfta: 3507 }),
-  x('legExt', 'Lever Seated Leg Extension', { cuad: 1 }, C, { aka: ['Extensión de pierna', 'Leg Extension'], lyfta: 4616 }),
+  x('legExt', 'Lever Seated Leg Extension', { cuad: 1 }, C, { aka: ['Extensión de pierna', 'Leg Extension', 'Lever Leg Extension'], lyfta: 4616 }),
   x('bulgara', 'Dumbbell Bulgarian Split Squat', { cuad: 1, glu: 0.5 }, C, { aka: ['Sentadilla búlgara'], lyfta: 3529 }),
   x('prensaAbierta', 'Sled 45° Leg Wide Press', { cuad: 1, glu: 0.5 }, E, { aka: ['Prensa con pies abiertos'], lyfta: 236 }),
   x('backSquat', 'Barbell Full Squat', { cuad: 1, glu: 0.5 }, E, { aka: ['Sentadilla con barra'], lyfta: 1494 }),

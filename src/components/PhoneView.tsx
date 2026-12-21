@@ -9,8 +9,9 @@ import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
 import { useBottomSheet, type SheetState } from '../lib/useBottomSheet';
-import { ChevronDown, ChevronUp, Minus, Plus, Reset, Trash } from './Icons';
+import { ChevronDown, ChevronUp, Clipboard, Minus, Plus, Reset, Trash } from './Icons';
 import { AlsoIn } from './AlsoIn';
+import { useImportLyfta } from './ImportLyfta';
 import { useRemoveSession } from './RemoveSession';
 import { LangToggle } from './LangToggle';
 import { MuscleRow } from './MuscleRow';
@@ -108,6 +109,17 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
     const next = plan.sessions.filter((_, i) => i !== removedIndex)[Math.max(0, removedIndex - 1)];
     if (next) pickTab(next.id);
   });
+
+  // Tras importar se abre la sesión que recibió los ejercicios.
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const importer = useImportLyfta(plan, dispatch, { currentSessionId: cur.id, onImported: (i) => setOpenIndex(i) });
+  useEffect(() => {
+    if (openIndex == null) return;
+    const s = plan.sessions[openIndex];
+    if (s) pickTab(s.id);
+    setOpenIndex(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openIndex, plan.sessions]);
 
   const startAdding = () => {
     setSelUid(null);
@@ -297,9 +309,14 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
           </button>
         )}
 
-        <button type="button" className="ghost-btn phone__reset" onClick={onReset}>
-          <Reset size={13} /> {t.resetExample}
-        </button>
+        <div className="phone__tools">
+          <button type="button" className="ghost-btn" onClick={importer.open}>
+            <Clipboard size={14} /> {t.importLyfta}
+          </button>
+          <button type="button" className="ghost-btn" onClick={onReset}>
+            <Reset size={13} /> {t.resetExample}
+          </button>
+        </div>
       </div>
 
       <section
@@ -433,6 +450,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
         )}
       </section>
       {removal.dialog}
+      {importer.dialog}
     </div>
   );
 }

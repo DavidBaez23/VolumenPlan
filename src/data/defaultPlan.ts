@@ -50,7 +50,7 @@ export function defaultPlan(lang: Lang = 'es'): Plan {
 
 export const DEFAULT_PLAN: Plan = defaultPlan('es');
 
-const DAYS: Record<Lang, string[]> = {
+export const DAYS: Record<Lang, string[]> = {
   es: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo', 'Por definir'],
   en: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'TBD'],
 };

@@ -9,8 +9,9 @@ import { creditText, fmt, sessionSets, type MuscleVolume } from '../lib/volume';
 import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
-import { ChevronDown, ChevronUp, Close, Copy, Minus, Plus, Reset, Trash } from './Icons';
+import { ChevronDown, ChevronUp, Clipboard, Close, Copy, Minus, Plus, Reset, Trash } from './Icons';
 import { AlsoIn } from './AlsoIn';
+import { useImportLyfta } from './ImportLyfta';
 import { useRemoveSession } from './RemoveSession';
 import { LangToggle } from './LangToggle';
 import { VolumePanel } from './VolumePanel';
@@ -35,6 +36,7 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang }: Props) 
   const n = plan.sessions.length;
   const last = plan.sessions[n - 1];
   const removal = useRemoveSession(plan, dispatch);
+  const importer = useImportLyfta(plan, dispatch);
   const total = plan.sessions.reduce((a, s) => a + sessionSets(s), 0);
 
   const endDrag = () => {
@@ -91,6 +93,9 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang }: Props) 
           </button>
         </div>
         <span className="shell__total">{t.setsInWeek(total)}</span>
+        <button type="button" className="shell-link" onClick={importer.open}>
+          <Clipboard size={13} /> {t.importLyfta}
+        </button>
         <button type="button" className="shell-link" onClick={onReset}>
           <Reset size={13} /> {t.resetExample}
         </button>
@@ -133,6 +138,7 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang }: Props) 
         <VolumePanel plan={plan} volume={volume} hover={hover} setHover={setHover} dragging={!!dragUid} dispatch={dispatch} />
       </main>
       {removal.dialog}
+      {importer.dialog}
     </div>
   );
 }

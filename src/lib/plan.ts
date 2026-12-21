@@ -13,6 +13,15 @@ export type PlanAction =
   | { type: 'addSession'; name?: string; day?: string }
   | { type: 'removeLastSession' }
   | { type: 'removeSession'; sessionId: string }
+  /** Escribe una sesión real importada: reemplaza o añade a una sesión, o crea una nueva (sessionId null). */
+  | {
+      type: 'importSession';
+      sessionId: string | null;
+      mode: 'replace' | 'append';
+      items: { exerciseId: string; sets: number }[];
+      name?: string;
+      day?: string;
+    }
   | { type: 'duplicate'; uid: string; toSessionId: string; beforeUid?: string | null }
   | { type: 'renameSession'; sessionId: string; name?: string; day?: string }
   | { type: 'setTarget'; muscle: MuscleId; target: Target | null }
@@ -57,6 +66,32 @@ export function planReducer(plan: Plan, action: PlanAction): Plan {
       const n = plan.sessions.length + 1;
       if (n > MAX_SESSIONS) return plan;
       return { ...plan, sessions: [...plan.sessions, { id: newUid('s'), name: action.name ?? `Sesión ${n}`, day: action.day ?? 'Por definir', items: [] }] };
+    }
+    case 'importSession': {
+      const items = action.items
+        .filter((i) => i.sets > 0)
+        .map((i) => ({ exerciseId: i.exerciseId, sets: Math.min(20, Math.max(1, Math.round(i.sets))) }));
+      if (action.sessionId == null) {
+        if (plan.sessions.length >= MAX_SESSIONS) return plan;
+        const id = newUid('s');
+        const n = plan.sessions.length + 1;
+        return {
+          ...plan,
+          sessions: [
+            ...plan.sessions,
+            { id, name: action.name ?? `Sesión ${n}`, day: action.day ?? 'Por definir', items: items.map((i) => ({ uid: newUid(id), ...i })) },
+          ],
+        };
+      }
+      return mapSessions(plan, (s) =>
+        s.id !== action.sessionId
+          ? s
+          : {
+              ...s,
+              day: action.day ?? s.day,
+              items: [...(action.mode === 'replace' ? [] : s.items), ...items.map((i) => ({ uid: newUid(s.id), ...i }))],
+            },
+      );
     }
     case 'removeSession': {
       // Siempre queda al menos una sesión; las que siguen se renumeran solas (S3 pasa a S2).
