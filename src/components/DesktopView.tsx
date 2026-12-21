@@ -9,8 +9,9 @@ import { creditText, fmt, sessionSets, type MuscleVolume } from '../lib/volume';
 import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
-import { ChevronDown, ChevronUp, Close, Copy, Minus, Plus, Reset } from './Icons';
+import { ChevronDown, ChevronUp, Close, Copy, Minus, Plus, Reset, Trash } from './Icons';
 import { AlsoIn } from './AlsoIn';
+import { useRemoveSession } from './RemoveSession';
 import { LangToggle } from './LangToggle';
 import { VolumePanel } from './VolumePanel';
 
@@ -33,7 +34,7 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang }: Props) 
 
   const n = plan.sessions.length;
   const last = plan.sessions[n - 1];
-  const canRemove = n > 1 && last.items.length === 0;
+  const removal = useRemoveSession(plan, dispatch);
   const total = plan.sessions.reduce((a, s) => a + sessionSets(s), 0);
 
   const endDrag = () => {
@@ -71,10 +72,10 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang }: Props) 
           <button
             type="button"
             className="shell-btn"
-            onClick={() => dispatch({ type: 'removeLastSession' })}
-            disabled={!canRemove}
-            aria-label={t.removeSession}
-            title={canRemove ? t.removeLastSession : t.emptyToRemove(sessionCode(n - 1))}
+            onClick={() => removal.ask(last.id)}
+            disabled={!removal.canRemove}
+            aria-label={t.removeLastSession}
+            title={removal.canRemove ? t.removeLastSession : t.lastSessionStays}
           >
             <Minus />
           </button>
@@ -110,6 +111,7 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang }: Props) 
                 index={i}
                 plan={plan}
                 targets={targets}
+                onRemove={removal.canRemove ? () => removal.ask(s.id) : undefined}
                 hover={hover}
                 setHover={setHover}
                 dragUid={dragUid}
@@ -130,6 +132,7 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang }: Props) 
         </section>
         <VolumePanel plan={plan} volume={volume} hover={hover} setHover={setHover} dragging={!!dragUid} dispatch={dispatch} />
       </main>
+      {removal.dialog}
     </div>
   );
 }
@@ -141,6 +144,7 @@ interface ColumnProps {
   index: number;
   plan: Plan;
   targets: DupTarget[];
+  onRemove?: () => void;
   hover: Hover;
   setHover: (h: Hover) => void;
   dragUid: string | null;
@@ -155,7 +159,7 @@ interface ColumnProps {
 }
 
 function SessionColumn(props: ColumnProps) {
-  const { session: s, index, plan, targets, hover, setHover, dragUid, over, adding, onAddToggle, dispatch, setOver, onDrop } = props;
+  const { session: s, index, plan, targets, onRemove, hover, setHover, dragUid, over, adding, onAddToggle, dispatch, setOver, onDrop } = props;
   const { t, muscle: muscleLabel } = useI18n();
   const color = sessionColor(index);
   const isOver = over?.sessionId === s.id;
@@ -209,6 +213,11 @@ function SessionColumn(props: ColumnProps) {
             )}
           </div>
         </div>
+        {onRemove && (
+          <button type="button" className="icon-btn col__del" onClick={onRemove} aria-label={t.deleteSession(sessionCode(index))} title={t.deleteSession(sessionCode(index))}>
+            <Trash size={15} />
+          </button>
+        )}
       </div>
 
       {s.items.map((item) => (

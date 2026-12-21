@@ -9,8 +9,9 @@ import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
 import { useBottomSheet, type SheetState } from '../lib/useBottomSheet';
-import { ChevronDown, ChevronUp, Minus, Plus, Reset } from './Icons';
+import { ChevronDown, ChevronUp, Minus, Plus, Reset, Trash } from './Icons';
 import { AlsoIn } from './AlsoIn';
+import { useRemoveSession } from './RemoveSession';
 import { LangToggle } from './LangToggle';
 import { MuscleRow } from './MuscleRow';
 import { TargetEditor } from './TargetEditor';
@@ -102,6 +103,12 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
     setAdding(false);
   };
 
+  // Al eliminar la sesión abierta, se abre la anterior (o la nueva primera).
+  const removal = useRemoveSession(plan, dispatch, (removedIndex) => {
+    const next = plan.sessions.filter((_, i) => i !== removedIndex)[Math.max(0, removedIndex - 1)];
+    if (next) pickTab(next.id);
+  });
+
   const startAdding = () => {
     setSelUid(null);
     setAdding(true);
@@ -187,6 +194,11 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
             onChange={(e) => dispatch({ type: 'renameSession', sessionId: cur.id, name: e.target.value })}
             aria-label={t.sessionName(sessionCode(curIndex))}
           />
+          {removal.canRemove && (
+            <button type="button" className="icon-btn icon-btn--soft phone__del" onClick={() => removal.ask(cur.id)} aria-label={t.deleteSession(sessionCode(curIndex))}>
+              <Trash size={16} />
+            </button>
+          )}
           <p>
             {cur.day} · {t.nSets(sessionSets(cur))} · {t.tapHint}
           </p>
@@ -420,6 +432,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
           </div>
         )}
       </section>
+      {removal.dialog}
     </div>
   );
 }

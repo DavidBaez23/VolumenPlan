@@ -28,6 +28,14 @@ const es = {
   addExercise: 'Añadir ejercicio',
   newSessionName: (n: number) => `Sesión ${n}`,
   newSessionDay: 'Por definir',
+  deleteSession: (code: string) => `Eliminar la ${code}`,
+  deleteTitle: (code: string, name: string) => `¿Eliminar ${code} · ${name}?`,
+  deleteBody: (n: number, sets: number) =>
+    `Se quitan sus ${n} ${n === 1 ? 'ejercicio' : 'ejercicios'} (${sets} series) y el volumen de la semana baja en esa cantidad. No se puede deshacer.`,
+  deleteRenumber: 'Las sesiones que vienen después se renumeran.',
+  deleteConfirm: 'Eliminar sesión',
+  cancel: 'Cancelar',
+  lastSessionStays: 'Tiene que quedar al menos una sesión',
 
   // Tarjetas
   cardLabel: (name: string, sets: number) => `${name}, ${sets} series. Alt + flechas para moverlo de sesión.`,
@@ -130,6 +138,14 @@ const en: Strings = {
   addExercise: 'Add exercise',
   newSessionName: (n) => `Session ${n}`,
   newSessionDay: 'TBD',
+  deleteSession: (code) => `Delete ${code}`,
+  deleteTitle: (code, name) => `Delete ${code} · ${name}?`,
+  deleteBody: (n, sets) =>
+    `Its ${n} ${n === 1 ? 'exercise' : 'exercises'} (${sets} sets) will be removed and the week's volume drops by that much. This can't be undone.`,
+  deleteRenumber: 'The sessions after it will be renumbered.',
+  deleteConfirm: 'Delete session',
+  cancel: 'Cancel',
+  lastSessionStays: 'At least one session has to stay',
 
   cardLabel: (name, sets) => `${name}, ${sets} sets. Alt + arrows to move it to another session.`,
   estimated: 'estimated',

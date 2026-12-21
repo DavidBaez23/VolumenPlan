@@ -73,3 +73,17 @@ describe('metas de frecuencia', () => {
     expect(v.dor.muscle.freq).toBe(3);
   });
 });
+
+describe('eliminar sesiones', () => {
+  it('quita cualquier sesión, con sus ejercicios, y las demás se renumeran', () => {
+    const p = planReducer(DEFAULT_PLAN, { type: 'removeSession', sessionId: 's2' });
+    expect(p.sessions.map((s) => s.id)).toEqual(['s1', 's3', 's4']);
+    expect(computeVolume(p.sessions).cuad.total).toBe(0);
+  });
+
+  it('nunca deja la semana sin sesiones', () => {
+    let p = DEFAULT_PLAN;
+    for (const id of ['s1', 's2', 's3', 's4']) p = planReducer(p, { type: 'removeSession', sessionId: id });
+    expect(p.sessions.map((s) => s.id)).toEqual(['s4']);
+  });
+});

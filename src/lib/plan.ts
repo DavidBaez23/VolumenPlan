@@ -12,6 +12,7 @@ export type PlanAction =
   | { type: 'remove'; uid: string }
   | { type: 'addSession'; name?: string; day?: string }
   | { type: 'removeLastSession' }
+  | { type: 'removeSession'; sessionId: string }
   | { type: 'duplicate'; uid: string; toSessionId: string; beforeUid?: string | null }
   | { type: 'renameSession'; sessionId: string; name?: string; day?: string }
   | { type: 'setTarget'; muscle: MuscleId; target: Target | null }
@@ -56,6 +57,11 @@ export function planReducer(plan: Plan, action: PlanAction): Plan {
       const n = plan.sessions.length + 1;
       if (n > MAX_SESSIONS) return plan;
       return { ...plan, sessions: [...plan.sessions, { id: newUid('s'), name: action.name ?? `Sesión ${n}`, day: action.day ?? 'Por definir', items: [] }] };
+    }
+    case 'removeSession': {
+      // Siempre queda al menos una sesión; las que siguen se renumeran solas (S3 pasa a S2).
+      if (plan.sessions.length <= 1) return plan;
+      return { ...plan, sessions: plan.sessions.filter((s) => s.id !== action.sessionId) };
     }
     case 'removeLastSession': {
       const last = plan.sessions[plan.sessions.length - 1];

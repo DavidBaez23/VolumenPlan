@@ -28,6 +28,7 @@ Así, 4 series de press inclinado con mancuernas suman 4 a Pecho, 2 a Hombro ant
 - Metas semanales editables por músculo (mínimo, techo opcional y frecuencia); "Volver a las metas del sistema" las restablece.
 - Frecuencia por músculo: un punto por sesión bajo cada barra. Una sesión cuenta si le da al grupo 2 o más series efectivas sumando solo los créditos del 50 % o más; si aporta menos, el punto queda como aro. Al lado, cuántas sesiones cuentan frente a la meta (por defecto, la de la tabla de frecuencias de la rutina de agosto 2026).
 - Las tarjetas de un ejercicio repetido muestran en qué otras sesiones está ("También en S3").
+- Eliminar cualquier sesión desde su cabecera (o la última con "−"). Si tiene ejercicios, una ventana pide confirmación; vacía, se quita directo. Siempre queda al menos una.
 - En el teléfono: pestañas por sesión, "Mover a" y "Duplicar en" en lugar de arrastrar, y una hoja inferior con el volumen y las metas que se arrastra entre tres alturas (oculta, corta y completa). Sube sola al tocar un ejercicio y se aparta mientras buscas uno para añadir.
 - El plan se guarda en el navegador; "Restablecer ejemplo" vuelve a la semana de muestra.
 
