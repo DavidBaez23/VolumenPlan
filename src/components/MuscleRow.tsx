@@ -1,5 +1,6 @@
 import type { MouseEventHandler, ReactNode } from 'react';
 import { sessionColor } from '../lib/colors';
+import { useCore } from '../lib/CoreContext';
 import { sessionCode } from '../lib/plan';
 import { fmt, freqLow, isCustomTarget, statusOf, targetLabel, type MuscleVolume } from '../lib/volume';
 import { useI18n } from '../i18n/I18n';
@@ -35,6 +36,7 @@ const pct = (v: number, scale: number) => `${(v / scale) * 100}%`;
 
 export function MuscleRow({ mv, scale, highlight = {}, as = 'div', expanded, onClick, onEnter, onLeave, onPartEnter, onPartLeave, editor }: Props) {
   const { lang, t, ex, muscle } = useI18n();
+  const { mode } = useCore();
   const { muscle: m, total, parts } = mv;
   const status = statusOf(m, total, lang);
   const Tag = as;
@@ -84,7 +86,7 @@ export function MuscleRow({ mv, scale, highlight = {}, as = 'div', expanded, onC
         <span className="mrow__num">
           {fmt(total)}
           {m.min != null && (
-            <span className={isCustomTarget(m) ? 'mrow__target is-custom' : 'mrow__target'} title={isCustomTarget(m) ? t.customTarget : undefined}>
+            <span className={isCustomTarget(m, mode) ? 'mrow__target is-custom' : 'mrow__target'} title={isCustomTarget(m, mode) ? t.customTarget : undefined}>
               {' '}{targetLabel(m)}
             </span>
           )}

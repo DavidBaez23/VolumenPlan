@@ -1,7 +1,8 @@
 import { EXERCISE_BY_ID } from '../data/exercises';
-import { MUSCLES, MUSCLE_BY_ID, type Muscle, type MuscleId } from '../data/muscles';
+import { MUSCLES, type Muscle, type MuscleId } from '../data/muscles';
 import { muscleShort } from '../i18n/names';
 import { STRINGS, type Lang } from '../i18n/strings';
+import { baseMuscle, creditsOf, musclesFor, type CoreMode } from './core';
 import type { Plan, Session } from './types';
 
 /** Lo que un ejercicio concreto de una sesión aporta a un músculo. */
@@ -58,9 +59,11 @@ const EPS = 0.05;
 export const round1 = (v: number) => Math.round(v * 10) / 10;
 export const fmt = (v: number) => String(round1(v));
 
-/** Grupos con la meta vigente: la del usuario si la cambió, si no la del sistema. */
-export function effectiveMuscles(targets?: Plan['targets']): Muscle[] {
-  return MUSCLES.map((m) => {
+/** Grupos con la meta vigente: la del usuario si la cambió, si no la del sistema para este modo de core.
+ * Devuelve los 20 grupos; los que el modo no muestra quedan en cero porque sus créditos pasan a otro grupo. */
+export function effectiveMuscles(targets: Plan['targets'] | undefined, mode: CoreMode): Muscle[] {
+  return MUSCLES.map(({ id }) => {
+    const m = baseMuscle(id, mode);
     const t = targets?.[m.id];
     if (!t) return m;
     return { ...m, min: t.min, max: t.min == null ? null : t.max, freq: t.freq === undefined ? m.freq : t.freq };
@@ -85,16 +88,16 @@ export function frequencyOf(parts: Contribution[], sessionCount: number): Freque
 /** La frecuencia del grupo está por debajo de su meta. */
 export const freqLow = (mv: MuscleVolume) => mv.muscle.freq != null && mv.freq.count < mv.muscle.freq;
 
-export function computeVolume(sessions: Session[], targets?: Plan['targets']): Record<MuscleId, MuscleVolume> {
+export function computeVolume(sessions: Session[], targets: Plan['targets'] | undefined, mode: CoreMode): Record<MuscleId, MuscleVolume> {
   const out = Object.fromEntries(
-    effectiveMuscles(targets).map((m) => [m.id, { muscle: m, total: 0, parts: [] as Contribution[], freq: { count: 0, sessions: [] as SessionFreq[] } }]),
+    effectiveMuscles(targets, mode).map((m) => [m.id, { muscle: m, total: 0, parts: [] as Contribution[], freq: { count: 0, sessions: [] as SessionFreq[] } }]),
   ) as Record<MuscleId, MuscleVolume>;
 
   sessions.forEach((s, sessionIndex) => {
     for (const item of s.items) {
       const ex = EXERCISE_BY_ID[item.exerciseId];
       if (!ex) continue;
-      for (const [id, credit] of Object.entries(ex.credits) as [MuscleId, number][]) {
+      for (const [id, credit] of Object.entries(creditsOf(ex, mode)) as [MuscleId, number][]) {
         const value = item.sets * credit;
         out[id].total += value;
         out[id].parts.push({
@@ -143,10 +146,10 @@ export function targetLabel(m: Muscle): string {
 }
 
 /** "Pecho · H. ant. 50 · Tríceps 50": el motor principal sin número, el resto con su porcentaje. */
-export function creditText(exerciseId: string, lang: Lang = 'es'): string {
+export function creditText(exerciseId: string, lang: Lang, mode: CoreMode): string {
   const ex = EXERCISE_BY_ID[exerciseId];
   if (!ex) return '';
-  return (Object.entries(ex.credits) as [MuscleId, number][])
+  return (Object.entries(creditsOf(ex, mode)) as [MuscleId, number][])
     .sort((a, b) => b[1] - a[1])
     .map(([id, c]) => (c >= 1 ? muscleShort(id, lang) : `${muscleShort(id, lang)} ${Math.round(c * 100)}`))
     .join(' · ');
@@ -156,14 +159,14 @@ export function sessionSets(s: Session): number {
   return s.items.reduce((a, i) => a + i.sets, 0);
 }
 
-/** Escala común de las barras: al menos 16 series, y siempre por encima del mayor total y de cada meta. */
-export function barScale(volume: Record<MuscleId, MuscleVolume>): number {
-  const rows = Object.values(volume);
+/** Escala común de las barras: al menos 16 series, y siempre por encima del mayor total y de cada meta visible. */
+export function barScale(volume: Record<MuscleId, MuscleVolume>, mode: CoreMode): number {
+  const rows = musclesFor(mode).map((m) => volume[m.id]);
   return Math.max(16, ...rows.map((r) => r.total + 1), ...rows.map((r) => (r.muscle.max ?? r.muscle.min ?? 0) + 1));
 }
 
-/** ¿La meta de este grupo es distinta de la del sistema? */
-export function isCustomTarget(m: Muscle): boolean {
-  const base = MUSCLE_BY_ID[m.id];
+/** ¿La meta de este grupo es distinta de la del sistema en este modo? */
+export function isCustomTarget(m: Muscle, mode: CoreMode): boolean {
+  const base = baseMuscle(m.id, mode);
   return base.min !== m.min || base.max !== m.max || base.freq !== m.freq;
 }

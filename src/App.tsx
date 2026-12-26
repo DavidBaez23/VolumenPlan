@@ -3,6 +3,7 @@ import { DesktopView } from './components/DesktopView';
 import { PhoneView } from './components/PhoneView';
 import { defaultPlan, translatePlanNames } from './data/defaultPlan';
 import { useI18n } from './i18n/I18n';
+import { useCore } from './lib/CoreContext';
 import type { Lang } from './i18n/strings';
 import { planReducer } from './lib/plan';
 import { loadPlan, savePlan } from './lib/storage';
@@ -12,8 +13,9 @@ import { computeVolume } from './lib/volume';
 export default function App() {
   const { lang, setLang, t } = useI18n();
   const [plan, dispatch] = useReducer(planReducer, lang, loadPlan);
+  const { mode } = useCore();
   const isPhone = useMediaQuery('(max-width: 760px)');
-  const volume = useMemo(() => computeVolume(plan.sessions, plan.targets), [plan.sessions, plan.targets]);
+  const volume = useMemo(() => computeVolume(plan.sessions, plan.targets, mode), [plan.sessions, plan.targets, mode]);
 
   useEffect(() => savePlan(plan), [plan]);
 

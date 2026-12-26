@@ -145,6 +145,35 @@ const es = {
   tapMuscleHint: 'Toca un músculo para ver de dónde sale',
   noContrib: (muscle: string) => `Ningún ejercicio de la semana suma a ${muscle}.`,
   tabLabel: (code: string, name: string, n: number) => `${code} ${name}, ${n} series`,
+
+  // Modo de core (dentro de Editar metas)
+  coreLabel: 'Core',
+  coreSimple: 'Abdomen y oblicuos',
+  coreDetail: 'Rotación y antirrotación',
+  coreHint: 'Rotación y antirrotación separa el core como en los deportes de giro.',
+
+  // Buscador: equipo
+  filterByEquipment: 'Filtrar por equipo',
+  allEquipment: 'Todo el equipo',
+
+  // Ficha del ejercicio
+  seeFicha: 'Ver ficha',
+  seeFichaOf: (name: string) => `Ver la ficha de ${name}`,
+  fichaInLyfta: 'En Lyfta',
+  fichaEquipment: 'Equipo',
+  fichaDemanding: 'Técnica exigente: empieza liviano y prioriza la forma.',
+  fichaMuscles: 'Qué trabaja',
+  levelMain: 'Principal',
+  levelSecondary: 'Secundario',
+  levelAssist: 'Asistencia',
+  bodyFront: 'Frente',
+  bodyBack: 'Espalda',
+  bodyMapLabel: (summary: string) => `Mapa muscular. ${summary}`,
+  fichaCues: 'Claves de la técnica',
+  fichaMistake: 'Error común',
+  fichaSource: 'Fuente',
+  fichaNote: 'Guía general: ajusta la carga y el recorrido a tu cuerpo y a la máquina de tu gym.',
+  fichaAdd: 'Añadir a la sesión',
 };
 
 export type Strings = typeof es;
@@ -282,6 +311,32 @@ const en: Strings = {
   tapMuscleHint: 'Tap a muscle to see where it comes from',
   noContrib: (muscle) => `No exercise this week adds to ${muscle}.`,
   tabLabel: (code, name, n) => `${code} ${name}, ${n} sets`,
+
+  coreLabel: 'Core',
+  coreSimple: 'Abs and obliques',
+  coreDetail: 'Rotation and anti-rotation',
+  coreHint: 'Rotation and anti-rotation splits the core the way rotational sports need it.',
+
+  filterByEquipment: 'Filter by equipment',
+  allEquipment: 'All equipment',
+
+  seeFicha: 'View exercise',
+  seeFichaOf: (name) => `View ${name}`,
+  fichaInLyfta: 'In Lyfta',
+  fichaEquipment: 'Equipment',
+  fichaDemanding: 'Demanding technique: start light and put form first.',
+  fichaMuscles: 'What it works',
+  levelMain: 'Primary',
+  levelSecondary: 'Secondary',
+  levelAssist: 'Assisting',
+  bodyFront: 'Front',
+  bodyBack: 'Back',
+  bodyMapLabel: (summary) => `Muscle map. ${summary}`,
+  fichaCues: 'Technique cues',
+  fichaMistake: 'Common mistake',
+  fichaSource: 'Source',
+  fichaNote: "General guide: adjust load and range of motion to your body and your gym's machine.",
+  fichaAdd: 'Add to session',
 };
 
 export const STRINGS: Record<Lang, Strings> = { es, en };

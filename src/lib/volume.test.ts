@@ -6,7 +6,7 @@ import { planReducer } from './plan';
 import { computeVolume, creditText, isCustomTarget, round1, sessionSets, statusOf } from './volume';
 
 describe('volumen de la semana de ejemplo (Bloque Leicester)', () => {
-  const volume = computeVolume(DEFAULT_PLAN.sessions);
+  const volume = computeVolume(DEFAULT_PLAN.sessions, undefined, 'detallado');
   const total = (id: keyof typeof volume) => round1(volume[id].total);
 
   it('cuadra las series por sesión con la rutina: 29 / 26 / 29 / 20', () => {
@@ -44,7 +44,7 @@ describe('edición del plan', () => {
   it('mover un ejercicio cambia el volumen de sesión, no el total', () => {
     const moved = planReducer(DEFAULT_PLAN, { type: 'move', uid: 's1-2', toSessionId: 's3' });
     expect(moved.sessions.map(sessionSets)).toEqual([25, 26, 33, 20]);
-    expect(round1(computeVolume(moved.sessions).pec.total)).toBe(10);
+    expect(round1(computeVolume(moved.sessions, undefined, 'detallado').pec.total)).toBe(10);
   });
 
   it('inserta antes de otro ejercicio cuando se suelta encima', () => {
@@ -85,8 +85,8 @@ describe('catálogo', () => {
   });
 
   it('escribe los créditos con el motor principal sin número', () => {
-    expect(creditText('pressInclinado')).toBe('Pecho · H. ant. 50 · Tríceps 50');
-    expect(creditText('rdlMancuernas')).toBe('Isquios · Glúteo 60 · Esp. baja 50');
+    expect(creditText('pressInclinado', 'es', 'detallado')).toBe('Pecho · H. ant. 50 · Tríceps 50');
+    expect(creditText('rdlMancuernas', 'es', 'detallado')).toBe('Isquios · Glúteo 60 · Esp. baja 50');
   });
 });
 
@@ -121,20 +121,20 @@ describe('duplicar', () => {
 describe('metas propias', () => {
   it('cambian el estado de la barra sin tocar el volumen', () => {
     const p = planReducer(DEFAULT_PLAN, { type: 'setTarget', muscle: 'dor', target: { min: 8, max: 12 } });
-    const v = computeVolume(p.sessions, p.targets);
+    const v = computeVolume(p.sessions, p.targets, 'detallado');
     expect(round1(v.dor.total)).toBe(8);
     expect(statusOf(v.dor.muscle, v.dor.total).kind).toBe('zona');
-    expect(isCustomTarget(v.dor.muscle)).toBe(true);
-    expect(statusOf(computeVolume(DEFAULT_PLAN.sessions).dor.muscle, 8).kind).toBe('falta');
+    expect(isCustomTarget(v.dor.muscle, 'detallado')).toBe(true);
+    expect(statusOf(computeVolume(DEFAULT_PLAN.sessions, undefined, 'detallado').dor.muscle, 8).kind).toBe('falta');
   });
 
   it('sin mínimo el grupo deja de tener meta, y restablecer vuelve a las del sistema', () => {
     let p = planReducer(DEFAULT_PLAN, { type: 'setTarget', muscle: 'tib', target: { min: null, max: 6 } });
-    expect(computeVolume(p.sessions, p.targets).tib.muscle.max).toBeNull();
+    expect(computeVolume(p.sessions, p.targets, 'detallado').tib.muscle.max).toBeNull();
     p = planReducer(p, { type: 'setTarget', muscle: 'bic', target: { min: 8, max: null } });
-    expect(computeVolume(p.sessions, p.targets).bic.muscle.min).toBe(8);
+    expect(computeVolume(p.sessions, p.targets, 'detallado').bic.muscle.min).toBe(8);
     p = planReducer(p, { type: 'resetTargets' });
-    const v = computeVolume(p.sessions, p.targets);
+    const v = computeVolume(p.sessions, p.targets, 'detallado');
     expect(v.tib.muscle).toEqual(MUSCLE_BY_ID.tib);
     expect(v.bic.muscle.min).toBeNull();
   });

@@ -1,5 +1,7 @@
-import { useMemo, useState, type Dispatch } from 'react';
-import { GROUPS, MUSCLES, type MuscleId } from '../data/muscles';
+import { useId, useMemo, useState, type Dispatch } from 'react';
+import { CORE_MODES } from '../lib/core';
+import { GROUPS, type MuscleId } from '../data/muscles';
+import { useCore } from '../lib/CoreContext';
 import { sessionColor } from '../lib/colors';
 import { contribution, plusLabel, type Hover } from '../lib/hover';
 import { sessionCode, type PlanAction } from '../lib/plan';
@@ -17,18 +19,19 @@ const rank = (mv: MuscleVolume) => urgency(statusOf(mv.muscle, mv.total)) + (fre
 
 export function useSortedGroups(volume: Record<MuscleId, MuscleVolume>, sort: SortMode) {
   const { t, group } = useI18n();
+  const { muscles } = useCore();
   return useMemo(() => {
     if (sort === 'falta') {
-      const rows = MUSCLES.map((m) => volume[m.id]).sort(
+      const rows = muscles.map((m) => volume[m.id]).sort(
         (a, b) => rank(b) - rank(a),
       );
       return [{ key: 'falta', name: t.gapHeading, total: null as number | null, rows }];
     }
     return GROUPS.map((g) => {
-      const rows = MUSCLES.filter((m) => m.group === g).map((m) => volume[m.id]);
+      const rows = muscles.filter((m) => m.group === g).map((m) => volume[m.id]);
       return { key: g as string, name: group(g), total: rows.reduce((a, r) => a + r.total, 0) as number | null, rows };
     });
-  }, [volume, sort, t, group]);
+  }, [volume, sort, t, group, muscles]);
 }
 
 export function SortToggle({ sort, onChange }: { sort: SortMode; onChange: (s: SortMode) => void }) {
@@ -59,11 +62,24 @@ export function TargetsToolbar({ editing, setEditing, volume, dispatch, onReset 
   dispatch: Dispatch<PlanAction>;
 }) {
   const { t } = useI18n();
-  const custom = Object.values(volume).filter((r) => isCustomTarget(r.muscle)).length;
+  const { mode, setMode, muscles } = useCore();
+  const coreId = useId();
+  const custom = muscles.filter((m) => isCustomTarget(volume[m.id].muscle, mode)).length;
   return (
     <div className="targets-bar">
       {editing ? (
         <>
+          <div className="core-mode">
+            <span className="core-mode__label" id={coreId}>{t.coreLabel}</span>
+            <div className="seg-toggle" role="group" aria-labelledby={coreId}>
+              {CORE_MODES.map((m) => (
+                <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>
+                  {m === 'simple' ? t.coreSimple : t.coreDetail}
+                </button>
+              ))}
+            </div>
+            <span className="core-mode__hint">{t.coreHint}</span>
+          </div>
           <span className="targets-bar__hint">{t.targetsHint}</span>
           {custom > 0 && (
             <button type="button" className="link-btn" onClick={() => {
@@ -91,12 +107,13 @@ export function VolumePanel({ plan, volume, hover, setHover, dragging, dispatch 
   const [editing, setEditing] = useState(false);
   // Cambia al restablecer: obliga a los editores a releer las metas del sistema.
   const [rev, setRev] = useState(0);
+  const { mode } = useCore();
   const groups = useSortedGroups(volume, sort);
-  const scale = barScale(volume);
+  const scale = barScale(volume, mode);
 
   const highlightFor = (id: MuscleId): RowHighlight => {
     if (hover?.kind === 'exercise') {
-      const value = contribution(plan.sessions, hover.uid, id);
+      const value = contribution(plan.sessions, hover.uid, id, mode);
       return value == null ? { dim: true } : { focusUid: hover.uid, note: t.fromThis(plusLabel(value)) };
     }
     if (hover?.kind === 'muscle' && hover.id === id) return { active: true, focusUid: hover.uid ?? null };

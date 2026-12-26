@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type Dispatch } from 'react';
 import { EXERCISE_BY_ID } from '../data/exercises';
-import { MUSCLES, type MuscleId } from '../data/muscles';
+import type { MuscleId } from '../data/muscles';
+import { useCore } from '../lib/CoreContext';
 import { sessionColor } from '../lib/colors';
 import { MAX_SESSIONS, sessionCode, type PlanAction } from '../lib/plan';
 import type { Plan } from '../lib/types';
@@ -9,7 +10,8 @@ import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
 import { useBottomSheet, type SheetState } from '../lib/useBottomSheet';
-import { ChevronDown, ChevronUp, Clipboard, Minus, Plus, Reset, Trash } from './Icons';
+import { ChevronDown, ChevronUp, Clipboard, Info, Minus, Plus, Reset, Trash } from './Icons';
+import { useFicha } from './FichaContext';
 import { AlsoIn } from './AlsoIn';
 import { useImportLyfta } from './ImportLyfta';
 import { useRemoveSession } from './RemoveSession';
@@ -28,6 +30,8 @@ interface Props {
 
 export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
   const { t, lang, ex: exLabel } = useI18n();
+  const { mode, muscles, credits } = useCore();
+  const openFicha = useFicha();
   const [tab, setTab] = useState(plan.sessions[0].id);
   const [selUid, setSelUid] = useState<string | null>(null);
   const [sheet, setSheetRaw] = useState<SheetState>('peek');
@@ -41,7 +45,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
   const cur = plan.sessions[curIndex];
   const color = sessionColor(curIndex);
   const selItem = selUid ? cur.items.find((i) => i.uid === selUid) ?? null : null;
-  const scale = barScale(volume);
+  const scale = barScale(volume, mode);
   const groups = useSortedGroups(volume, sort);
   const total = plan.sessions.reduce((a, s) => a + sessionSets(s), 0);
 
@@ -148,16 +152,16 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
     const ex = EXERCISE_BY_ID[selItem.exerciseId];
     peekTitle = exLabel(ex);
     peekSub = t.howItAdds(selItem.sets, sessionCode(curIndex), cur.name);
-    peekRows = (Object.entries(ex.credits) as [MuscleId, number][])
+    peekRows = (Object.entries(credits(ex)) as [MuscleId, number][])
       .sort((a, b) => b[1] - a[1])
       .slice(0, 4)
       .map(([id]) => volume[id]);
   } else {
-    const withMin = MUSCLES.map((m) => volume[m.id]).filter((r) => r.muscle.min != null);
+    const withMin = muscles.map((m) => volume[m.id]).filter((r) => r.muscle.min != null);
     const falta = withMin.filter((r) => statusOf(r.muscle, r.total).kind === 'falta');
     peekTitle = t.mostMissing;
     peekSub = t.targetsBelow(falta.length, withMin.length);
-    peekRows = MUSCLES.map((m) => volume[m.id])
+    peekRows = muscles.map((m) => volume[m.id])
       .sort((a, b) => urgency(statusOf(b.muscle, b.total)) - urgency(statusOf(a.muscle, a.total)))
       .slice(0, 3);
   }
@@ -225,7 +229,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
                 <button type="button" className="pcard__info" aria-expanded={selected} onClick={() => selectItem(selected ? null : item.uid)}>
                   <span className="pcard__name" lang={lang}>{exLabel(ex)}</span>
                   <span className="pcard__credits">
-                    {creditText(ex.id, lang)}
+                    {creditText(ex.id, lang, mode)}
                     {ex.status === 'estimado' && <span className="est"> · {t.estimated}</span>}
                   </span>
                   <AlsoIn plan={plan} item={item} />
@@ -236,6 +240,13 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
                   <button type="button" onClick={() => dispatch({ type: 'setSets', uid: item.uid, delta: 1 })} aria-label={t.addSet}><Plus /></button>
                 </div>
               </div>
+              {selected && (
+                <div className="pcard__actions pcard__actions--ficha">
+                  <button type="button" className="ghost-btn" onClick={() => openFicha(ex.id)}>
+                    <Info size={15} /> {t.seeFicha}
+                  </button>
+                </div>
+              )}
               {selected && (
                 <div className="pcard__actions">
                   <span>{t.moveTo}</span>
@@ -353,7 +364,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
             <div className="sheet__peek" ref={bs.peekRef}>
               <div className="sheet__rows">
                 {peekRows.map((mv) => {
-                  const credit = selItem ? EXERCISE_BY_ID[selItem.exerciseId].credits[mv.muscle.id] : undefined;
+                  const credit = selItem ? credits(selItem.exerciseId)[mv.muscle.id] : undefined;
                   return (
                     <MuscleRow
                       key={mv.muscle.id}
@@ -370,7 +381,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
                 })}
               </div>
               <button type="button" className="sheet__more" onClick={() => setSheet('full')}>
-                {t.seeAll(MUSCLES.length)}
+                {t.seeAll(muscles.length)}
               </button>
             </div>
           </div>

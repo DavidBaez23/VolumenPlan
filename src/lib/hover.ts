@@ -1,5 +1,5 @@
-import { EXERCISE_BY_ID } from '../data/exercises';
 import type { MuscleId } from '../data/muscles';
+import { creditsOf, type CoreMode } from './core';
 import type { Session } from './types';
 import { fmt } from './volume';
 
@@ -18,10 +18,10 @@ export function findItem(sessions: Session[], uid: string) {
 }
 
 /** Aporte de un ejercicio de la semana a un músculo, o null si no le aporta. */
-export function contribution(sessions: Session[], uid: string, muscle: MuscleId): number | null {
+export function contribution(sessions: Session[], uid: string, muscle: MuscleId, mode: CoreMode): number | null {
   const item = findItem(sessions, uid);
   if (!item) return null;
-  const credit = EXERCISE_BY_ID[item.exerciseId]?.credits[muscle];
+  const credit = creditsOf(item.exerciseId, mode)[muscle];
   return credit == null ? null : item.sets * credit;
 }
 

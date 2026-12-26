@@ -25,7 +25,9 @@ Cuenta con un sistema propio de créditos por ejercicio (100/50/30 %), metas mí
 ## Capabilities and Constraints
 - Selector de cuántas sesiones tiene la semana (1 a 7).
 - Ejercicios con número de series dentro de cada sesión; se mueven o se duplican entre sesiones.
-- Catálogo buscable por nombre (en los dos idiomas) o por grupo muscular; los básicos de cualquier gym aparecen primero.
+- Catálogo buscable por nombre (en los dos idiomas), por grupo muscular o por equipo; los básicos de cualquier gym aparecen primero.
+- Ficha por ejercicio, pensada para quien es nuevo en el gym: mapa muscular (frente y espalda, tres niveles), equipo, aviso de técnica exigente solo donde aplica, y tres claves con un error común y su fuente para los ejercicios comunes. No añade nada a las tarjetas ni a la planificación: se abre desde el nombre, desde "Ver ficha" en el teléfono o desde el buscador.
+- Core: abdomen y oblicuos por defecto (página pública); rotación y antirrotación como opción para deportes de giro, que es como lo usa el autor.
 - Importar de Lyfta: pegar el texto de entrenamiento, revisar el conteo de series efectivas por ejercicio (reglas del proyecto) y escribirlo en una sesión (reemplazar, añadir o nueva). La importación siempre pasa por una vista previa editable.
 - Frecuencia por músculo: puntos por sesión bajo cada barra; cuenta una sesión con 2+ series efectivas de créditos del 50 % o más. Meta de frecuencia editable, por defecto la de la rutina de agosto 2026.
 - Español por defecto, con nombres de ejercicio en español; inglés con los nombres exactos de Lyfta, para quien arma luego la rutina en esa app.
@@ -35,7 +37,7 @@ Cuenta con un sistema propio de créditos por ejercicio (100/50/30 %), metas mí
 - PC: las 4 sesiones caben desde 1280 px; con 5 o más hay desplazamiento horizontal.
 - Teléfono: una pestaña por sesión, "Mover a" y "Duplicar en" en lugar de arrastrar, y volumen en una hoja inferior.
 - Metas semanales editables por músculo (mínimo y techo opcional), guardadas con el plan.
-- Abierto: edición de créditos por ejercicio y una ficha por ejercicio (descripción, categoría, biomecánica).
+- Abierto: edición de créditos por ejercicio, imágenes en la ficha (sin fuente elegida aún) y claves para los ejercicios no comunes.
 
 ## Product Principles
 - El volumen se lee de un vistazo; el detalle (qué aporta qué) aparece al señalar.

@@ -22,6 +22,8 @@ Sesiones, en orden fijo (paleta categórica validada para daltonismo en pares ad
 
 Estados, siempre con icono y texto, nunca solo color: falta `#B86E00`, en zona `#0E7C3A`, se pasa `#C2410C`.
 
+Mapa muscular de la ficha: una rampa ordinal de un solo azul, validada (claro a oscuro, con el paso claro a 2:1 del gris del cuerpo): asistencia `#6AABF1`, secundario `#2370CD`, principal `#0E3D7E`. El cuerpo sin trabajo va en `#E9EDF1`, la piel en `#F3F5F8`, con 2 px blancos entre regiones. La leyenda es la misma lista de músculos por nivel, así que el dibujo nunca depende solo del color.
+
 ## Tipografía
 
 Barlow para toda la interfaz y Barlow Semi Condensed para las cifras, con números tabulares. Escala fija en px: 12–13.5 para etiquetas, 15 para títulos de sesión, 18 para títulos de sección.
@@ -39,11 +41,15 @@ Barlow para toda la interfaz y Barlow Semi Condensed para las cifras, con númer
 
 150–250 ms, solo para comunicar estado: crecer una barra, atenuar lo que no aplica, subir la hoja del teléfono. Desactivado con `prefers-reduced-motion`.
 
-Hoja inferior del teléfono: tres alturas (oculta, solo la barra de título; corta, el resumen; completa, los 20 músculos).
+Hoja inferior del teléfono: tres alturas (oculta, solo la barra de título; corta, el resumen; completa, todos los músculos del modo de core: 18 o 20).
 - Mientras se arrastra sigue al dedo sin transición; al soltar se acomoda en la altura más cercana con `transform` (380 ms, curva de salida), o en la siguiente si el gesto fue rápido.
 - Al tocar un ejercicio sube sola a la altura corta y vuelve a bajar al soltar la selección; la tarjeta tocada se desplaza para quedar por encima de la hoja.
 - Al abrir el buscador la hoja se aparta del todo y el formulario sube al principio de la lista, para que el teclado no tape los resultados.
 - Siempre hay un botón para ocultar o mostrar: el gesto es un atajo, no la única forma.
+
+## Ficha del ejercicio
+
+Diálogo modal (pantalla completa en el teléfono): nombre y nombre de Lyfta, mapa de frente y de espalda, equipo, el aviso de técnica exigente solo si aplica, qué trabaja por nivel, tres claves numeradas, un error común y la fuente. Se abre desde el nombre del ejercicio (que se subraya al pasar el cursor), desde "Ver ficha" en las acciones del teléfono o desde el botón ⓘ del buscador; desde el buscador trae "Añadir a la sesión". Escape, el botón de cerrar o un clic en el fondo la cierran. Se carga aparte la primera vez que se abre.
 
 ## Lo que se evita
 

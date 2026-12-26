@@ -23,7 +23,9 @@ Así, 4 series de press inclinado con mancuernas suman 4 a Pecho, 2 a Hombro ant
 - Al pasar el cursor por un ejercicio, cada músculo muestra cuánto le aporta ("+2 de este").
 - Al pasar el cursor por la barra de un músculo, se resaltan los ejercicios que la llenan y cuánto pone cada sesión.
 - Orden por grupo muscular o por lo que más falta.
-- Catálogo de 181 ejercicios, filtrable por grupo muscular y ordenado por cuánto le acredita cada uno. Primero aparecen los más comunes (los básicos que tiene casi cualquier gym) y debajo el resto.
+- Catálogo de 181 ejercicios, filtrable por grupo muscular y por equipo (barra, mancuernas, kettlebell, polea, máquina, peso corporal u otro) y ordenado por cuánto le acredita cada uno. Primero aparecen los más comunes (los básicos que tiene casi cualquier gym) y debajo el resto.
+- Ficha de cada ejercicio: un mapa muscular de frente y de espalda con lo que trabaja en tres tonos (principal, secundario y asistencia), el equipo que necesita y, en los ejercicios de técnica exigente (sentadilla, peso muerto, rumano, búlgara, hack…), el aviso de empezar liviano. Los 109 ejercicios comunes traen además tres claves de técnica y un error común, con la fuente enlazada. Se abre con un clic en el nombre del ejercicio, con "Ver ficha" en el teléfono o con el botón ⓘ del buscador, que permite añadir el ejercicio desde la misma ficha.
+- Core en dos modos, dentro de "Editar metas": por defecto, abdomen y oblicuos (la rotación y la antirrotación cuentan como oblicuos); para deportes de giro, core rotacional y core antirrotación como grupos propios. El modo se recuerda en el navegador.
 - Español e inglés con un botón ES / EN. En español (el idioma por defecto) los ejercicios tienen nombre en español, como "Press Banca Plano con Mancuernas". En inglés llevan el nombre exacto de [Lyfta](https://lyfta.app), para armar aquí el volumen y luego la rutina en esa app. El buscador encuentra en los dos idiomas.
 - Metas semanales editables por músculo (mínimo, techo opcional y frecuencia); "Volver a las metas del sistema" las restablece.
 - Frecuencia por músculo: un punto por sesión bajo cada barra. Una sesión cuenta si le da al grupo 2 o más series efectivas sumando solo los créditos del 50 % o más; si aporta menos, el punto queda como aro. Al lado, cuántas sesiones cuentan frente a la meta (por defecto, la de la tabla de frecuencias de la rutina de agosto 2026).
@@ -61,6 +63,10 @@ Cada push a `main` despliega en GitHub Pages con el workflow `.github/workflows/
 | `src/data/muscles.ts` | Grupos musculares y sus metas semanales |
 | `src/data/exercises.ts` | Catálogo de ejercicios, sus créditos (`confirmado` o `estimado`) y la lista de los más comunes |
 | `src/data/exerciseNames.es.ts` | Nombre en español de cada ejercicio |
+| `src/data/equipment.ts` | Equipo de cada ejercicio (del nombre de Lyfta, con excepciones) y categorías del filtro |
+| `src/data/fichas.ts` | Claves de técnica, error común y fuente de cada ficha; ejercicios de técnica exigente |
+| `src/data/bodyMap.ts` | Siluetas del mapa muscular (generado; ver la licencia abajo) |
+| `src/lib/core.ts` | Modos de core: qué grupos se muestran y cómo se pliegan sus créditos |
 | `src/i18n/strings.ts` | Textos de la interfaz en español e inglés |
 | `src/data/defaultPlan.ts` | Semana de ejemplo |
 | `src/lib/volume.ts` | Cálculo de volumen y estado frente a la meta |
@@ -70,9 +76,15 @@ Cada push a `main` despliega en GitHub Pages con el workflow `.github/workflows/
 
 React 19, TypeScript, Vite y Vitest. Sin librerías de UI: el arrastre usa la API nativa del navegador y los estilos son CSS propio. Tipografía Barlow servida desde el propio build. El diseño siguió las reglas de [Impeccable](https://github.com/pbakaus/impeccable); las decisiones están en `PRODUCT.md` y `DESIGN.md`.
 
+## Fuentes y licencias
+
+- **Claves de técnica:** escritas con palabras propias a partir de las guías de ejercicios de [StrengthLog](https://www.strengthlog.com/exercise-directory/), del [ACE](https://www.acefitness.org/resources/everyone/exercise-library/) (kickback y crunch inverso) y de [REP Fitness](https://repfitness.com/blogs/training/medicine-ball-rotational-throw) (lanzamiento rotacional). Cada ficha enlaza la suya.
+- **Siluetas del mapa muscular:** adaptadas de [react-native-body-highlighter](https://www.npmjs.com/package/react-native-body-highlighter) (licencia MIT, © 2022 ELABBASSI Hicham). El aviso completo está en `public/THIRD-PARTY-NOTICES.txt`, que se publica con el sitio.
+
 ## Próximos pasos
 
 - Editar los créditos de cada ejercicio desde la interfaz.
-- Ficha de cada ejercicio: descripción, categoría y biomecánica.
+- Imágenes de cada ejercicio en la ficha y en el buscador.
+- Claves de técnica para los ejercicios que no son comunes.
 - Cuentas de usuario y planes en la nube (backend desplegado en Heroku).
 - Exportar e importar planes.
