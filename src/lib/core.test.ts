@@ -64,9 +64,9 @@ describe('modo de core', () => {
 });
 
 describe('equipo', () => {
-  it('todos los ejercicios tienen equipo conocido salvo los que no lo dicen', () => {
+  it('todos los ejercicios tienen equipo conocido', () => {
     const missing = EXERCISES.filter((e) => equipmentOf(e.id).length === 0).map((e) => e.id);
-    expect(missing).toEqual(['destornilladores']);
+    expect(missing).toEqual([]);
   });
 
   it('detecta el prefijo de Lyfta y respeta las excepciones', () => {
@@ -77,6 +77,6 @@ describe('equipo', () => {
     expect(categoryOf('smithSquat')).toBe('maquina');
     expect(equipmentText('benchPress', 'es')).toBe('Barra · Banco');
     expect(equipmentText('dominadaProna', 'en')).toBe('Bodyweight · Pull-up bar');
-    expect(categoryOf('destornilladores')).toBe('otro');
+    expect(categoryOf('rueda')).toBe('otro');
   });
 });

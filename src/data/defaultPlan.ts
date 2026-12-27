@@ -26,7 +26,7 @@ const ITEMS: [string, number][][] = [
     ['reverseFly', 3], ['lateralPolea', 3], ['pushdownBarra', 3], ['farmer', 3],
   ],
   [
-    ['bosuKB', 2], ['tibiales', 2], ['abduccion', 3], ['hack', 4], ['hipThrust', 3],
+    ['tibiales', 2], ['abduccion', 3], ['hack', 4], ['hipThrust', 3],
     ['prensaHSR', 3], ['curlFemAcostado', 3], ['pantorrillaUna', 3], ['extLumbar', 3],
   ],
   [

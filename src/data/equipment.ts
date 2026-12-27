@@ -85,8 +85,8 @@ const EXPLICIT: Record<string, EquipKind[]> = {
   extLumbar: ['bodyweight', 'hyperBench'], hyper45: ['bodyweight', 'hyperBench'],
   pantorrillaUna: ['dumbbell', 'box'], calfHack: ['machine'], fhlCalf: ['bodyweight', 'box'], bwCalf: ['bodyweight', 'box'],
   tibiales: ['kettlebell', 'bench'], tibialPlaca: ['plate', 'bench'], tibialSentado: ['machine'],
-  shoulderTaps: ['bodyweight'], bosuKB: ['bosu', 'kettlebell'], russianTwist: ['plate'],
-  crunchInverso: ['bodyweight'], rueda: ['wheel'], grahammer: ['bodyweight'], declineCrunch: ['bodyweight', 'bench'],
+  shoulderTaps: ['bodyweight'], russianTwist: ['plate'],
+  crunchInverso: ['bodyweight'], rueda: ['wheel'], grahammer: ['bodyweight', 'bench'], declineCrunch: ['bodyweight', 'bench'],
   hangingLegRaise: ['bodyweight', 'pullupBar'], captainsChair: ['captainsChair'],
   frontPlank: ['bodyweight'], sidePlank: ['bodyweight'], crunchFloor: ['bodyweight'], lyingLegRaise: ['bodyweight'],
 };

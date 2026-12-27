@@ -3,8 +3,8 @@ import type { Lang } from '../i18n/strings';
 // Claves de técnica de la ficha: tres claves y un error común, en español e inglés, escritas con
 // palabras propias a partir de la fuente de cada ejercicio, que se enlaza en la ficha. Casi todas son
 // guías de StrengthLog; el kickback y el crunch inverso, del ACE (American Council on Exercise); el
-// lanzamiento rotacional, de REP Fitness. Por ahora cubren los ejercicios comunes del buscador; los
-// demás muestran la ficha sin claves.
+// lanzamiento rotacional, de REP Fitness. Cubren los ejercicios comunes del buscador y los propios del
+// proyecto (Katana, Kelso, pullover unilateral, Garhammer, FHL); los demás muestran la ficha sin claves.
 
 export interface Source {
   name: string;
@@ -1674,6 +1674,83 @@ export const FICHAS: Record<string, Ficha> = {
       'Throw by driving the rear hip toward the wall and pivoting that foot; the arms just finish it.',
     ],
     'Using a ball so heavy that you end up throwing with your arms.',
+  ),
+
+  // ---------- Ejercicios del proyecto (no comunes) ----------
+  katana: f(
+    SL('overhead-cable-triceps-extension-upper-position'),
+    [
+      'Es la extensión sobre la cabeza a una mano: de espaldas a la polea, la manija detrás de la cabeza y el codo arriba.',
+      'Lleva el codo un poco hacia afuera, en la línea natural del omóplato; a la mayoría le resulta más cómodo que al frente.',
+      'Estira el codo hasta extender el brazo y vuelve despacio hasta el estiramiento; el brazo queda quieto.',
+    ],
+    'Mover el hombro o arquear la espalda para terminar la repetición.',
+    [
+      'It is a one-arm overhead extension: back to the pulley, handle behind your head, elbow up.',
+      'Let the elbow drift slightly out, in line with your shoulder blade; most people find it easier than straight ahead.',
+      'Straighten the elbow fully and return slowly into the stretch; the upper arm stays still.',
+    ],
+    'Moving the shoulder or arching your back to finish the rep.',
+  ),
+  kelso: f(
+    { name: 'BOXROX', url: 'https://www.boxrox.com/kelso-shrugs-vs-regular-shrugs-which-builds-a-thicker-upper-back/' },
+    [
+      'Sirve cualquier máquina de remo con apoyo de pecho, o un banco a 30-45° con mancuernas; el pecho no se despega.',
+      'Con los brazos estirados o un poco flexionados y fijos, junta las escápulas hacia la columna.',
+      'Aprieta un segundo arriba y deja que se separen despacio hasta el estiramiento.',
+    ],
+    'Doblar los codos: deja de ser un encogimiento y se vuelve un remo.',
+    [
+      'Any chest-supported row machine works, or a 30–45° bench with dumbbells; keep your chest on the pad.',
+      'With arms straight or in a slight fixed bend, pull your shoulder blades back toward your spine.',
+      'Squeeze for a second at the top and let them spread slowly into the stretch.',
+    ],
+    'Bending the elbows: it stops being a shrug and turns into a row.',
+  ),
+  pullover: f(
+    { name: 'Legion Athletics', url: 'https://legionathletics.com/cable-pullover' },
+    [
+      'Pon una manija en la polea alta, da un paso atrás e inclínate a unos 45° con el brazo casi estirado sobre la cabeza.',
+      'Con el codo un poco flexionado y fijo, lleva la manija en arco hasta el muslo y aprieta el dorsal medio segundo.',
+      'Vuelve controlado hasta el estiramiento; termina un lado y cambia.',
+    ],
+    'Cambiar el ángulo del codo en cada repetición o dejar que la manija suba sin control.',
+    [
+      'Attach a handle to the high pulley, step back and lean to about 45° with your arm nearly straight overhead.',
+      'With a slight, fixed elbow bend, sweep the handle in an arc to your thigh and squeeze the lat for half a second.',
+      'Return under control into the stretch; finish one side, then switch.',
+    ],
+    'Changing the elbow angle from rep to rep, or letting the handle fly back up.',
+  ),
+  grahammer: f(
+    { name: 'Coach', url: 'https://www.coachweb.com/abs-exercises/8469/garhammer-raise' },
+    [
+      'Acuéstate en el banco agarrándolo detrás de la cabeza, con la cadera y las rodillas dobladas a 90°.',
+      'Lleva las rodillas hacia el pecho enrollando la pelvis, tan alto como puedas.',
+      'Baja despacio solo hasta los 90°: las piernas nunca se estiran, así el abdomen no descansa.',
+    ],
+    'Balancear las piernas o estirarlas entre repeticiones.',
+    [
+      'Lie on the bench gripping it behind your head, hips and knees bent to 90°.',
+      'Draw your knees toward your chest by curling the pelvis up, as high as you can.',
+      'Lower slowly only back to 90°: the legs never straighten, so the abs never rest.',
+    ],
+    'Swinging the legs or straightening them between reps.',
+  ),
+  fhlCalf: f(
+    { name: 'HybridAthlete', url: 'https://hybridathlete.eu/fhl-calf-raises/' },
+    [
+      'Apoya las manos en la pared y lleva los pies atrás hasta que los talones apenas se levanten, con las rodillas estiradas.',
+      'Sube empujando con la parte delantera del pie, con la presión en el dedo gordo, y haz una pausa arriba.',
+      'Baja controlado. Para cargarla, hazla en la V-squat (hack): hombros bajo los cojines y pies atrás en la plataforma.',
+    ],
+    'Doblar las rodillas o dejar que el peso se vaya a los dedos pequeños.',
+    [
+      'Hands on the wall, walk your feet back until your heels just lift, knees straight.',
+      'Rise by pushing through the ball of the foot, pressure on the big toe, and pause at the top.',
+      'Lower under control. To load it, use the V-squat (hack): shoulders under the pads, feet back on the platform.',
+    ],
+    'Bending the knees or letting the weight roll onto the small toes.',
   ),
 };
 

@@ -9,8 +9,8 @@ describe('volumen de la semana de ejemplo (Bloque Leicester)', () => {
   const volume = computeVolume(DEFAULT_PLAN.sessions, undefined, 'detallado');
   const total = (id: keyof typeof volume) => round1(volume[id].total);
 
-  it('cuadra las series por sesión con la rutina: 29 / 26 / 29 / 20', () => {
-    expect(DEFAULT_PLAN.sessions.map(sessionSets)).toEqual([29, 26, 29, 20]);
+  it('cuadra las series por sesión con la rutina: 29 / 24 / 29 / 20 (el Bosu no cuenta: es propiocepción)', () => {
+    expect(DEFAULT_PLAN.sessions.map(sessionSets)).toEqual([29, 24, 29, 20]);
   });
 
   it('reparte los créditos como la tabla de la rutina', () => {
@@ -43,7 +43,7 @@ describe('estado frente a la meta', () => {
 describe('edición del plan', () => {
   it('mover un ejercicio cambia el volumen de sesión, no el total', () => {
     const moved = planReducer(DEFAULT_PLAN, { type: 'move', uid: 's1-2', toSessionId: 's3' });
-    expect(moved.sessions.map(sessionSets)).toEqual([25, 26, 33, 20]);
+    expect(moved.sessions.map(sessionSets)).toEqual([25, 24, 33, 20]);
     expect(round1(computeVolume(moved.sessions, undefined, 'detallado').pec.total)).toBe(10);
   });
 
@@ -99,7 +99,7 @@ describe('duplicar', () => {
     expect(copy.exerciseId).toBe(orig.exerciseId);
     expect(copy.sets).toBe(orig.sets);
     expect(copy.uid).not.toBe(orig.uid);
-    expect(p.sessions.map(sessionSets)).toEqual([29, 26, 29, 20 + orig.sets]);
+    expect(p.sessions.map(sessionSets)).toEqual([29, 24, 29, 20 + orig.sets]);
   });
 
   it('en la misma sesión deja la copia justo debajo', () => {
