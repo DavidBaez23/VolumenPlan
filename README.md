@@ -18,6 +18,10 @@ Así, 4 series de press inclinado con mancuernas suman 4 a Pecho, 2 a Hombro ant
 
 ## Funciones
 
+Tres pestañas, arriba en el computador y en el teléfono: **Semana**, **Mapa** y **Ejercicios**. La pestaña abierta queda en la dirección (`#mapa`, `#ejercicios`), así que el botón atrás y recargar la página funcionan.
+
+### Semana
+
 - De 1 a 7 sesiones, con nombre y día editables.
 - Arrastrar ejercicios entre sesiones (o `Alt` + flechas con el teclado). Con `Ctrl` o `Alt` al soltar, el ejercicio se duplica en lugar de moverse; también hay un botón de duplicar en cada tarjeta.
 - Al pasar el cursor por un ejercicio, cada músculo muestra cuánto le aporta ("+2 de este").
@@ -34,6 +38,21 @@ Así, 4 series de press inclinado con mancuernas suman 4 a Pecho, 2 a Hombro ant
 - Eliminar cualquier sesión desde su cabecera (o la última con "−"). Si tiene ejercicios, una ventana pide confirmación; vacía, se quita directo. Siempre queda al menos una.
 - En el teléfono: pestañas por sesión; los ejercicios se ordenan dentro de la sesión arrastrándolos desde el asa ⠿ (la lista se desplaza sola cerca de los bordes, y con teclado se usan las flechas sobre el asa); "Mover a" y "Duplicar en" para pasarlos a otra sesión; y una hoja inferior con el volumen y las metas que se arrastra entre tres alturas (oculta, corta y completa). Sube sola al tocar un ejercicio y se aparta mientras buscas uno para añadir.
 - El plan se guarda en el navegador; "Restablecer ejemplo" vuelve a la semana de muestra.
+
+### Mapa
+
+![Pestaña Mapa: el cuerpo de frente y de espalda pintado por la meta cubierta, con una etiqueta por músculo](docs/mapa.png)
+
+- El cuerpo de frente y de espalda pintado según cuánto de su meta mínima cubre la semana cada músculo, en cuatro tonos de azul (menos del 50 %, 50–79 %, 80–99 % y cumplida), gris para los grupos sin meta y gris claro para los que no reciben series.
+- En el computador, cada músculo lleva su etiqueta con una línea al dibujo: nombre, series frente a la meta y estado ("faltan 5.1", "en zona", "sin meta"). El dibujo y las etiquetas crecen y se encogen juntos con el ancho; en ventanas angostas y en el teléfono queda el dibujo solo, con un selector de músculo.
+- Tocar un músculo (en el dibujo o en su etiqueta) muestra de qué ejercicios y sesiones sale su volumen, con su frecuencia; el nombre de cada ejercicio abre su ficha. Los hombros comparten zona en el dibujo: tocar uno otra vez pasa del anterior (o posterior) al lateral.
+- Filtro por sesión: con una sesión elegida, el mapa muestra lo que esa sesión aporta a la meta semanal de cada músculo.
+- "Lo que más falta" lista los cinco músculos más lejos de su meta mínima.
+
+### Ejercicios
+
+- El catálogo completo en tarjetas con su mapa muscular pequeño, el equipo, en qué sesiones de tu semana está y con cuántas series, y el aviso de técnica exigente. Se busca por nombre en los dos idiomas y se filtra por músculo, por equipo y por "Solo mi semana".
+- Al elegir una tarjeta se ve su ficha (al lado en pantallas anchas, en una ventana en el teléfono) con lo que el ejercicio hace en tu semana: en qué sesiones está, cuánto suma a cada músculo y si es tu única fuente de alguno. Desde ahí se añade a cualquier sesión o se abre el mapa en su músculo principal.
 
 <img src="docs/telefono.png" alt="VolumenPlan en el teléfono: ejercicio seleccionado y su aporte por músculo" width="300">
 
@@ -70,6 +89,8 @@ Cada push a `main` despliega en GitHub Pages con el workflow `.github/workflows/
 | `src/i18n/strings.ts` | Textos de la interfaz en español e inglés |
 | `src/data/defaultPlan.ts` | Semana de ejemplo |
 | `src/lib/volume.ts` | Cálculo de volumen y estado frente a la meta |
+| `src/lib/weekMap.ts` | Colores del mapa de la semana, qué músculo pinta cada región y dónde va cada etiqueta |
+| `src/data/bodyAnchors.ts` | Cajas de las regiones del dibujo y el punto al que apunta cada etiqueta |
 | `src/lib/plan.ts` | Edición del plan (mover, duplicar, añadir, quitar, series, metas) |
 
 ## Stack
@@ -85,6 +106,7 @@ React 19, TypeScript, Vite y Vitest. Sin librerías de UI: el arrastre usa la AP
 
 - Editar los créditos de cada ejercicio desde la interfaz.
 - Imágenes de cada ejercicio en la ficha y en el buscador.
+- Una vista de análisis (volumen por sesión, esfuerzo real con el RIR de las sesiones importadas): pendiente de decidir dónde va y si hace falta.
 - Claves de técnica para los ejercicios que no son comunes.
 - Cuentas de usuario y planes en la nube (backend desplegado en Heroku).
 - Exportar e importar planes.

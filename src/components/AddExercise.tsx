@@ -1,17 +1,13 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { CATEGORY_LABEL, EQUIP_CATEGORIES, categoryOf, type EquipCategory } from '../data/equipment';
-import { EXERCISES, type Exercise } from '../data/exercises';
+import { CATEGORY_LABEL, EQUIP_CATEGORIES, type EquipCategory } from '../data/equipment';
+import type { Exercise } from '../data/exercises';
 import { GROUPS, type MuscleId } from '../data/muscles';
 import { useI18n } from '../i18n/I18n';
 import { useCore } from '../lib/CoreContext';
+import { searchCatalog } from '../lib/search';
 import { creditText } from '../lib/volume';
 import { useFicha } from './FichaContext';
 import { Close, Info, Search } from './Icons';
-
-const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-
-// Se busca en los dos idiomas a la vez: el nombre de Lyfta, el español y los alias del proyecto.
-const INDEX = EXERCISES.map((e) => ({ ex: e, text: normalize([e.name, e.es, ...(e.aka ?? [])].join(' ')), equip: categoryOf(e.id) }));
 
 interface Props {
   onAdd: (exerciseId: string) => void;
@@ -34,22 +30,10 @@ export function AddExercise({ onAdd, onClose }: Props) {
   // Un grupo que el modo de core ya no muestra deja de filtrar.
   const activeMuscle = muscle && muscles.some((m) => m.id === muscle) ? muscle : '';
 
-  const { common, more } = useMemo(() => {
-    const tokens = normalize(q).split(/\s+/).filter(Boolean);
-    const found = INDEX.filter(
-      (r) =>
-        tokens.every((tk) => r.text.includes(tk)) &&
-        (!activeMuscle || credits(r.ex)[activeMuscle] != null) &&
-        (!equip || r.equip === equip),
-    ).map((r) => r.ex);
-    const byName = (a: Exercise, b: Exercise) => exLabel(a).localeCompare(exLabel(b), lang);
-    // Con un músculo elegido: primero los que más le acreditan; a igual crédito, por nombre.
-    const order = activeMuscle
-      ? (a: Exercise, b: Exercise) => (credits(b)[activeMuscle] ?? 0) - (credits(a)[activeMuscle] ?? 0) || byName(a, b)
-      : byName;
-    const sorted = found.sort(order);
-    return { common: sorted.filter((e) => e.common), more: sorted.filter((e) => !e.common) };
-  }, [q, activeMuscle, equip, exLabel, lang, credits]);
+  const { common, more } = useMemo(
+    () => searchCatalog({ q, muscle: activeMuscle, equip, credits, label: exLabel, lang }),
+    [q, activeMuscle, equip, exLabel, lang, credits],
+  );
 
   const first = common[0] ?? more[0];
   const total = common.length + more.length;

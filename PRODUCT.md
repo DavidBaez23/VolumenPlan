@@ -23,6 +23,9 @@ Cuenta con un sistema propio de créditos por ejercicio (100/50/30 %), metas mí
 - Las reglas vienen del documento "Nomenclatura y porcentajes de series" del autor.
 
 ## Capabilities and Constraints
+- Tres pestañas: Semana (planificar), Mapa (cómo queda el cuerpo trabajado en la semana) y Ejercicios (el catálogo con sus fichas). En el teléfono van arriba, debajo del título: abajo chocarían con la hoja de volumen de la Semana.
+- Mapa: cuerpo de frente y espalda pintado por la meta mínima cubierta (cuatro tonos, sin meta y sin series aparte), con etiquetas y líneas al dibujo en pantallas anchas; músculo elegido con sus aportes, filtro por sesión y lo que más falta. El hombro lateral no tiene zona propia en el dibujo: su color va en la etiqueta.
+- Ejercicios: tarjetas con el mapa muscular pequeño, equipo, series en tu semana y técnica exigente; búsqueda, filtros y "Solo mi semana"; la ficha muestra además el papel del ejercicio en tu semana, y desde ella se añade a una sesión o se ve en el mapa.
 - Selector de cuántas sesiones tiene la semana (1 a 7).
 - Ejercicios con número de series dentro de cada sesión; se mueven o se duplican entre sesiones.
 - Catálogo buscable por nombre (en los dos idiomas), por grupo muscular o por equipo; los básicos de cualquier gym aparecen primero.
@@ -37,7 +40,7 @@ Cuenta con un sistema propio de créditos por ejercicio (100/50/30 %), metas mí
 - PC: las 4 sesiones caben desde 1280 px; con 5 o más hay desplazamiento horizontal.
 - Teléfono: una pestaña por sesión, "Mover a" y "Duplicar en" en lugar de arrastrar, y volumen en una hoja inferior.
 - Metas semanales editables por músculo (mínimo y techo opcional), guardadas con el plan.
-- Abierto: edición de créditos por ejercicio, imágenes en la ficha (sin fuente elegida aún) y claves para los ejercicios no comunes.
+- Abierto: edición de créditos por ejercicio, imágenes en la ficha (sin fuente elegida aún), claves para los ejercicios no comunes y una vista de análisis (volumen por sesión, esfuerzo con RIR), por decidir dónde va o si hace falta.
 
 ## Product Principles
 - El volumen se lee de un vistazo; el detalle (qué aporta qué) aparece al señalar.

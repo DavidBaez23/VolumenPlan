@@ -1,4 +1,4 @@
-import { useState, type Dispatch, type DragEvent, type KeyboardEvent } from 'react';
+import { useEffect, useState, type Dispatch, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { MUSCLE_BY_ID, type MuscleId } from '../data/muscles';
 import { sessionColor } from '../lib/colors';
@@ -16,7 +16,9 @@ import { useFicha } from './FichaContext';
 import { useImportLyfta } from './ImportLyfta';
 import { useRemoveSession } from './RemoveSession';
 import { LangToggle } from './LangToggle';
+import { ViewNav } from './ViewNav';
 import { VolumePanel } from './VolumePanel';
+import type { View } from '../lib/view';
 
 interface Props {
   plan: Plan;
@@ -24,11 +26,14 @@ interface Props {
   dispatch: Dispatch<PlanAction>;
   onReset: () => void;
   onLang: (l: Lang) => void;
+  view: View;
+  /** Pestaña Mapa o Ejercicios; con null se ve la Semana. */
+  page: ReactNode;
 }
 
 type Over = { sessionId: string; beforeUid: string | null } | null;
 
-export function DesktopView({ plan, volume, dispatch, onReset, onLang }: Props) {
+export function DesktopView({ plan, volume, dispatch, onReset, onLang, view, page }: Props) {
   const { t } = useI18n();
   const [hover, setHover] = useState<Hover>(null);
   const [dragUid, setDragUid] = useState<string | null>(null);
@@ -40,6 +45,11 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang }: Props) 
   const removal = useRemoveSession(plan, dispatch);
   const importer = useImportLyfta(plan, dispatch);
   const total = plan.sessions.reduce((a, s) => a + sessionSets(s), 0);
+
+  // Cada pestaña empieza arriba. (scrollTo devuelve una promesa en los navegadores nuevos: no se devuelve al efecto.)
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [view]);
 
   const endDrag = () => {
     setDragUid(null);
@@ -71,6 +81,7 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang }: Props) 
           <span className="brand">VolumenPlan</span>
           <h1>{plan.title}</h1>
         </div>
+        {view === 'semana' && (
         <div className="shell__count">
           <span>{t.sessions}</span>
           <button
@@ -94,6 +105,7 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang }: Props) 
             <Plus />
           </button>
         </div>
+        )}
         <span className="shell__total">{t.setsInWeek(total)}</span>
         <button type="button" className="shell-link" onClick={importer.open}>
           <Clipboard size={13} /> {t.importLyfta}
@@ -102,9 +114,10 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang }: Props) 
           <Reset size={13} /> {t.resetExample}
         </button>
         <LangToggle onChange={onLang} />
+        <ViewNav view={view} variant="shell" />
       </header>
 
-      <main className="board">
+      <main className="board" hidden={view !== 'semana'}>
         <section className="sessions" aria-label={t.sessions}>
           <div className="sessions__head">
             <h2>{t.sessions}</h2>
@@ -139,6 +152,7 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang }: Props) 
         </section>
         <VolumePanel plan={plan} volume={volume} hover={hover} setHover={setHover} dragging={!!dragUid} dispatch={dispatch} />
       </main>
+      {page}
       {removal.dialog}
       {importer.dialog}
     </div>

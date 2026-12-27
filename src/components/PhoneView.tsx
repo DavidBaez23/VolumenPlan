@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type Dispatch } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type Dispatch, type ReactNode } from 'react';
 import { EXERCISE_BY_ID } from '../data/exercises';
 import type { MuscleId } from '../data/muscles';
 import { useCore } from '../lib/CoreContext';
@@ -17,7 +17,10 @@ import { AlsoIn } from './AlsoIn';
 import { useImportLyfta } from './ImportLyfta';
 import { useRemoveSession } from './RemoveSession';
 import { LangToggle } from './LangToggle';
+import { ViewNav } from './ViewNav';
+import type { View } from '../lib/view';
 import { MuscleRow } from './MuscleRow';
+import { Sources } from './Sources';
 import { TargetEditor } from './TargetEditor';
 import { FreqLegend, SortToggle, TargetsToolbar, useSortedGroups, type SortMode } from './VolumePanel';
 
@@ -27,9 +30,12 @@ interface Props {
   dispatch: Dispatch<PlanAction>;
   onReset: () => void;
   onLang: (l: Lang) => void;
+  view: View;
+  /** Pestaña Mapa o Ejercicios; con null se ve la Semana. */
+  page: ReactNode;
 }
 
-export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
+export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page }: Props) {
   const { t, lang, ex: exLabel } = useI18n();
   const { mode, muscles, credits } = useCore();
   const openFicha = useFicha();
@@ -184,7 +190,10 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
           <span>{t.setsInWeekUnit}</span>
         </div>
       </header>
+      <ViewNav view={view} variant="phone" />
 
+      {/* La Semana queda montada mientras se ven las otras pestañas: al volver sigue en la misma sesión. */}
+      <div className="phone__week" hidden={view !== 'semana'}>
       <nav className="tabs" aria-label={t.sessions}>
         {plan.sessions.map((s, i) => {
           const c = sessionColor(i);
@@ -473,7 +482,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
                           highlight={{ active: open }}
                           onClick={() => setSelM(open ? null : mv.muscle.id)}
                         />
-                        {open && <Sources mv={mv} />}
+                        {open && <Sources muscle={mv.muscle.id} parts={mv.parts} />}
                       </div>
                     );
                   })}
@@ -483,30 +492,10 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
           </div>
         )}
       </section>
+      </div>
+      {page}
       {removal.dialog}
       {importer.dialog}
-    </div>
-  );
-}
-
-function Sources({ mv }: { mv: MuscleVolume }) {
-  const { t, ex, muscle, lang } = useI18n();
-  if (mv.parts.length === 0) {
-    return <div className="sources"><p>{t.noContrib(muscle(mv.muscle.id))}</p></div>;
-  }
-  return (
-    <div className="sources">
-      {mv.parts.map((p) => {
-        const c = sessionColor(p.sessionIndex);
-        return (
-          <div key={`${p.uid}-${mv.muscle.id}`} className="sources__row">
-            <span className="chip" style={{ background: c.fill, color: c.ink }}>{sessionCode(p.sessionIndex)}</span>
-            <span className="sources__name" lang={lang}>{ex(p.exerciseId)}</span>
-            <span className="sources__calc">{p.credit < 1 ? `${p.sets} × ${Math.round(p.credit * 100)}%` : t.nSets(p.sets)}</span>
-            <span className="sources__val">+{fmt(p.value)}</span>
-          </div>
-        );
-      })}
     </div>
   );
 }

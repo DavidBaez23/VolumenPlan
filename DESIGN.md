@@ -53,6 +53,22 @@ Ordenar en el teléfono: asa ⠿ a la izquierda de cada tarjeta (solo con dos o 
 
 Diálogo modal (pantalla completa en el teléfono): nombre y nombre de Lyfta, mapa de frente y de espalda, equipo, el aviso de técnica exigente solo si aplica, qué trabaja por nivel, tres claves numeradas, un error común y la fuente. Se abre desde el botón ⓘ de la tarjeta, a la izquierda de duplicar y quitar, que aparece al pasar el cursor como ellos (el nombre no es un enlace, para no estorbar al arrastrar), desde "Ver ficha" en las acciones del teléfono o desde el botón ⓘ del buscador; desde el buscador trae "Añadir a la sesión". Escape, el botón de cerrar o un clic en el fondo la cierran. Se carga aparte la primera vez que se abre.
 
+## Pestañas
+
+Semana · Mapa · Ejercicios. En el computador, una segunda fila de la barra superior, con el subrayado azul claro (`#6AABF1`) en la activa; los controles de sesiones (−, número, +) solo se ven en Semana. En el teléfono, una fila oscura de tres pestañas iguales debajo del título: arriba, porque abajo chocaría con la hoja de volumen. Son enlaces (`#mapa`, `#ejercicios`) con `aria-current`, así funcionan el botón atrás y recargar. La Semana del teléfono sigue montada en las otras pestañas para volver a la misma sesión.
+
+## Mapa de la semana
+
+- Color por meta mínima cubierta, rampa ordinal de un solo azul en cuatro pasos (validada): menos del 50 % `#6AABF1`, 50–79 % `#3D88E0`, 80–99 % `#1F5FB4`, cumplida `#0E3D7E`. Trabajado sin meta `#B7C0CC`; sin series, el gris del cuerpo `#E9EDF1`. Con una sesión elegida, el mismo color mide lo que esa sesión cubre de la meta semanal.
+- Cada región la pinta un solo músculo: el deltoide de frente es del hombro anterior, el de espalda del posterior, y el rombo de la espalda es de la espalda alta/media. El hombro lateral (y, en el modo detallado, la rotación o la antirrotación que no pinta los oblicuos) no tiene zona propia: su color va en el cuadrito de su etiqueta. Tocar una región compartida otra vez pasa al siguiente músculo.
+- Pantalla ancha (1000 px o más de mapa): un lienzo de 1180 × 660 con tres columnas de etiquetas (a la izquierda del frente, entre las figuras y a la derecha de la espalda), cada una a 58 unidades de la anterior como mínimo, y una línea con codo hasta un punto de la región. Las etiquetas son botones con el nombre, las series frente a la meta y el estado con icono; usan unidades del ancho del contenedor para escalar con el dibujo.
+- Más angosto y en el teléfono: frente y espalda sin etiquetas, y un selector de músculo en el panel.
+- El músculo elegido va contorneado en negro; el señalado con el cursor, con un contorno discontinuo. El panel repite la barra partida por sesiones de la Semana, la frecuencia y de dónde sale el volumen.
+
+## Ejercicios
+
+Rejilla de tarjetas (190 px mínimo; dos columnas en el teléfono): mapa pequeño, nombre, créditos, equipo, las sesiones donde está con el color de cada una y el aviso de técnica exigente con icono. Los mapas pequeños reutilizan una sola copia del dibujo con `<use>` y variables de color, para no repetir las siluetas en cada tarjeta; se muestran de 48 en 48. La ficha va al lado y fija en pantallas de 1100 px o más, y como diálogo en las demás; suma "En tu semana" (sesiones, lo que suma, si es la única fuente de un músculo), añadir a una sesión y ver en el mapa.
+
 ## Lo que se evita
 
 Anillos de progreso, cifras gigantes con etiqueta pequeña, tarjetas dentro de tarjetas, barras de color en un solo borde, emojis como iconos, etiquetas encima de los títulos.
