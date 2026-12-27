@@ -10,7 +10,7 @@ import { creditText, fmt, sessionSets, type MuscleVolume } from '../lib/volume';
 import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
-import { ChevronDown, ChevronUp, Clipboard, Close, Copy, Minus, Plus, Reset, Trash } from './Icons';
+import { ChevronDown, ChevronUp, Clipboard, Close, Copy, Info, Minus, Plus, Reset, Trash } from './Icons';
 import { AlsoIn } from './AlsoIn';
 import { useFicha } from './FichaContext';
 import { useImportLyfta } from './ImportLyfta';
@@ -345,9 +345,7 @@ function ExerciseCard(p: CardProps) {
         onMouseLeave={() => p.onHover(false)}
       >
         <div className="card__body">
-          <button type="button" className="card__name" lang={lang} onClick={() => openFicha(ex.id)} aria-label={t.seeFichaOf(exLabel(ex))} title={t.seeFicha}>
-            {exLabel(ex)}
-          </button>
+          <div className="card__name" lang={lang}>{exLabel(ex)}</div>
           {muscle && value != null && credit != null ? (
             <div className="card__credits is-on">
               {short(muscle.id)} +{fmt(value)}
@@ -361,6 +359,15 @@ function ExerciseCard(p: CardProps) {
           )}
           <AlsoIn plan={p.plan} item={p.item} />
         </div>
+        <button
+          type="button"
+          className="card__info"
+          onClick={() => openFicha(ex.id)}
+          aria-label={t.seeFichaOf(exLabel(ex))}
+          title={t.seeFicha}
+        >
+          <Info size={12} />
+        </button>
         <button
           type="button"
           className="card__dup"

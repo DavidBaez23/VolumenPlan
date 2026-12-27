@@ -47,9 +47,11 @@ Hoja inferior del teléfono: tres alturas (oculta, solo la barra de título; cor
 - Al abrir el buscador la hoja se aparta del todo y el formulario sube al principio de la lista, para que el teclado no tape los resultados.
 - Siempre hay un botón para ocultar o mostrar: el gesto es un atajo, no la única forma.
 
+Ordenar en el teléfono: asa ⠿ a la izquierda de cada tarjeta (solo con dos o más ejercicios). Al arrastrarla, la tarjeta sube un poco y sigue al dedo, las demás se apartan con una transición de 160 ms y la lista se desplaza sola cerca de los bordes. Deslizar sobre el resto de la tarjeta sigue desplazando la lista.
+
 ## Ficha del ejercicio
 
-Diálogo modal (pantalla completa en el teléfono): nombre y nombre de Lyfta, mapa de frente y de espalda, equipo, el aviso de técnica exigente solo si aplica, qué trabaja por nivel, tres claves numeradas, un error común y la fuente. Se abre desde el nombre del ejercicio (que se subraya al pasar el cursor), desde "Ver ficha" en las acciones del teléfono o desde el botón ⓘ del buscador; desde el buscador trae "Añadir a la sesión". Escape, el botón de cerrar o un clic en el fondo la cierran. Se carga aparte la primera vez que se abre.
+Diálogo modal (pantalla completa en el teléfono): nombre y nombre de Lyfta, mapa de frente y de espalda, equipo, el aviso de técnica exigente solo si aplica, qué trabaja por nivel, tres claves numeradas, un error común y la fuente. Se abre desde el botón ⓘ de la tarjeta, a la izquierda de duplicar y quitar, que aparece al pasar el cursor como ellos (el nombre no es un enlace, para no estorbar al arrastrar), desde "Ver ficha" en las acciones del teléfono o desde el botón ⓘ del buscador; desde el buscador trae "Añadir a la sesión". Escape, el botón de cerrar o un clic en el fondo la cierran. Se carga aparte la primera vez que se abre.
 
 ## Lo que se evita
 

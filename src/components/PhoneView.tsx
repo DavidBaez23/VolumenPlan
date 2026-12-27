@@ -10,7 +10,8 @@ import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
 import { useBottomSheet, type SheetState } from '../lib/useBottomSheet';
-import { ChevronDown, ChevronUp, Clipboard, Info, Minus, Plus, Reset, Trash } from './Icons';
+import { ChevronDown, ChevronUp, Clipboard, Grip, Info, Minus, Plus, Reset, Trash } from './Icons';
+import { useSortable } from '../lib/useSortable';
 import { useFicha } from './FichaContext';
 import { AlsoIn } from './AlsoIn';
 import { useImportLyfta } from './ImportLyfta';
@@ -147,6 +148,10 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
   // Hoja inferior, versión corta: el aporte del ejercicio tocado o lo que más falta.
   let peekTitle: string;
   let peekSub: string;
+  const sortable = useSortable(listRef, cur.items.map((it) => it.uid), (uid, beforeUid) =>
+    dispatch({ type: 'move', uid, toSessionId: cur.id, beforeUid }),
+  );
+
   let peekRows: MuscleVolume[];
   if (selItem) {
     const ex = EXERCISE_BY_ID[selItem.exerciseId];
@@ -223,9 +228,27 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang }: Props) {
         {cur.items.map((item) => {
           const ex = EXERCISE_BY_ID[item.exerciseId];
           const selected = selItem?.uid === item.uid;
+          const dragging = sortable.draggingUid === item.uid;
           return (
-            <div key={item.uid} data-uid={item.uid} className={`pcard${selected ? ' is-selected' : ''}`} style={selected ? { borderColor: color.fill, boxShadow: `0 0 0 1px ${color.fill}` } : undefined}>
-              <div className="pcard__main">
+            <div
+              key={item.uid}
+              data-uid={item.uid}
+              className={`pcard${selected ? ' is-selected' : ''}${dragging ? ' is-dragging' : ''}`}
+              style={{ ...(selected ? { borderColor: color.fill, boxShadow: `0 0 0 1px ${color.fill}` } : undefined), ...sortable.itemStyle(item.uid) }}
+            >
+              <div className={`pcard__main${cur.items.length > 1 ? ' has-grip' : ''}`}>
+                {cur.items.length > 1 && (
+                  <button
+                    type="button"
+                    className="pcard__grip"
+                    data-grip={item.uid}
+                    aria-label={t.reorderName(exLabel(ex))}
+                    title={t.reorder}
+                    {...sortable.handleProps(item.uid)}
+                  >
+                    <Grip size={18} />
+                  </button>
+                )}
                 <button type="button" className="pcard__info" aria-expanded={selected} onClick={() => selectItem(selected ? null : item.uid)}>
                   <span className="pcard__name" lang={lang}>{exLabel(ex)}</span>
                   <span className="pcard__credits">

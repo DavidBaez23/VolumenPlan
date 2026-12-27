@@ -133,7 +133,7 @@ const es = {
   over: (v: string) => `pasa por ${v}`,
 
   // Teléfono
-  tapHint: 'toca un ejercicio para ver qué aporta',
+  tapHint: 'toca un ejercicio para ver qué aporta; arrástralo desde ⠿ para ordenarlo',
   emptySession: 'Sesión vacía. Mueve ejercicios desde otra sesión o añade uno.',
   mostMissing: 'Lo que más falta',
   targetsBelow: (a: number, b: number) => `${a} de ${b} metas por debajo`,
@@ -174,6 +174,8 @@ const es = {
   fichaSource: 'Fuente',
   fichaNote: 'Guía general: ajusta la carga y el recorrido a tu cuerpo y a la máquina de tu gym.',
   fichaAdd: 'Añadir a la sesión',
+  reorder: 'Arrastra para ordenar',
+  reorderName: (name: string) => `Ordenar ${name}: arrástralo o usa las flechas arriba y abajo`,
 };
 
 export type Strings = typeof es;
@@ -299,7 +301,7 @@ const en: Strings = {
   gap: (v) => `${v} to go`,
   over: (v) => `${v} over`,
 
-  tapHint: 'tap an exercise to see what it adds',
+  tapHint: 'tap an exercise to see what it adds; drag it by ⠿ to reorder',
   emptySession: 'Empty session. Move exercises from another session or add one.',
   mostMissing: 'Most missing',
   targetsBelow: (a, b) => `${a} of ${b} targets below`,
@@ -337,6 +339,8 @@ const en: Strings = {
   fichaSource: 'Source',
   fichaNote: "General guide: adjust load and range of motion to your body and your gym's machine.",
   fichaAdd: 'Add to session',
+  reorder: 'Drag to reorder',
+  reorderName: (name) => `Reorder ${name}: drag it or use the up and down arrows`,
 };
 
 export const STRINGS: Record<Lang, Strings> = { es, en };
