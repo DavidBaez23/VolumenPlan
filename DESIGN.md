@@ -63,6 +63,7 @@ Semana · Mapa · Ejercicios. En el computador, una segunda fila de la barra sup
 - Cada región la pinta un solo músculo: el deltoide de frente es del hombro anterior, el de espalda del posterior, y el rombo de la espalda es de la espalda alta/media. El hombro lateral (y, en el modo detallado, la rotación o la antirrotación que no pinta los oblicuos) no tiene zona propia: su color va en el cuadrito de su etiqueta. Tocar una región compartida otra vez pasa al siguiente músculo.
 - Pantalla ancha (1000 px o más de mapa): un lienzo de 1180 × 660 con tres columnas de etiquetas (a la izquierda del frente, entre las figuras y a la derecha de la espalda), cada una a 58 unidades de la anterior como mínimo, y una línea con codo hasta un punto de la región. Las etiquetas son botones con el nombre, las series frente a la meta y el estado con icono; usan unidades del ancho del contenedor para escalar con el dibujo.
 - Más angosto y en el teléfono: frente y espalda sin etiquetas, y un selector de músculo en el panel.
+- En el computador, el panel del músculo elegido va a la derecha del mapa (320 px, fijo al desplazar) y "Lo que más falta" debajo, en una fila de cinco tarjetas; por debajo de 960 px el panel baja bajo el mapa.
 - El músculo elegido va contorneado en negro; el señalado con el cursor, con un contorno discontinuo. El panel repite la barra partida por sesiones de la Semana, la frecuencia y de dónde sale el volumen.
 
 ## Ejercicios
