@@ -22,12 +22,22 @@ export function WeekMeter({ plan, week }: { plan: Plan; week: Week }) {
         const sets = sessionSets(s);
         if (sets <= 0) return null;
         const code = sessionCode(i);
+        const doneNow = sessionDone(s);
+        if (!s.done && doneNow > 0) {
+          // A medio hacer: lo marcado sólido y lo que falta rayado, en un solo tramo de la sesión.
+          return (
+            <span key={s.id} className="wmeter__split" style={{ flexGrow: sets }} title={t.weekSegDone(code, s.name, doneNow)}>
+              <span className="wmeter__seg is-done" style={{ flexGrow: doneNow, backgroundColor: sessionColor(i).fill }} />
+              <span className="wmeter__seg seg--plan" style={{ flexGrow: Math.max(0, sets - doneNow), backgroundColor: sessionColor(i).fill }} />
+            </span>
+          );
+        }
         return (
           <span
             key={s.id}
             className={`wmeter__seg${s.done ? ' is-done' : ' seg--plan'}`}
             style={{ flexGrow: sets, backgroundColor: sessionColor(i).fill }}
-            title={s.done ? t.weekSegDone(code, s.name, sessionDone(s)) : t.weekSegPlan(code, s.name, sets)}
+            title={s.done ? t.weekSegDone(code, s.name, doneNow) : t.weekSegPlan(code, s.name, sets)}
           />
         );
       })}

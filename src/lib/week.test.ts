@@ -110,8 +110,46 @@ describe('casilla por ejercicio', () => {
     expect(p.sessions[1].items.every((i) => i.done == null)).toBe(true);
   });
 
-  it('en una sesión sin hacer no hace nada', () => {
-    expect(run(DEFAULT_PLAN, { type: 'toggleDone', uid: uidOf(DEFAULT_PLAN, 's2', 'hack') })).toEqual(DEFAULT_PLAN);
+  it('en una sesión sin marcar, cada ejercicio se marca por separado y cuenta como hecho', () => {
+    const hack = uidOf(DEFAULT_PLAN, 's2', 'hack');
+    const p = run(DEFAULT_PLAN, { type: 'toggleDone', uid: hack });
+    const s2 = p.sessions.find((s) => s.id === 's2')!;
+    expect(s2.done).toBeFalsy();
+    expect(item(p, 's2', 'hack')!.done).toBe(4);
+    const v = vol(p);
+    // Lo marcado ya es hecho; lo demás de S2 sigue en plan.
+    expect(v.cuad.parts.filter((x) => x.sessionId === 's2' && x.done).map((x) => x.exerciseId)).toEqual(['hack']);
+    expect(v.cuad.parts.some((x) => x.sessionId === 's2' && !x.done)).toBe(true);
+    expect(weekProgress(p.sessions).done).toBe(4);
+    // Sus flechas cuentan lo hecho; en 0 vuelve a estar en plan.
+    const less = run(p, { type: 'setDone', uid: hack, delta: -1 });
+    expect(item(less, 's2', 'hack')!.done).toBe(3);
+    expect(missingOf(less.sessions.find((s) => s.id === 's2')!, item(less, 's2', 'hack')!)).toBe(1);
+    expect(item(run(less, ...Array(3).fill({ type: 'setDone', uid: hack, delta: -1 })), 's2', 'hack')!.done).toBeUndefined();
+    // Desmarcar lo devuelve al plan.
+    expect(run(p, { type: 'toggleDone', uid: hack })).toEqual(DEFAULT_PLAN);
+  });
+
+  it('al marcar el último ejercicio, la sesión queda hecha; lo hecho a medias sigue como excepción', () => {
+    const s2 = DEFAULT_PLAN.sessions.find((s) => s.id === 's2')!;
+    const [first, ...rest] = s2.items;
+    let p = run(DEFAULT_PLAN, { type: 'toggleDone', uid: first.uid }, { type: 'setDone', uid: first.uid, delta: -1 });
+    for (const i of rest) p = run(p, { type: 'toggleDone', uid: i.uid });
+    const done = p.sessions.find((s) => s.id === 's2')!;
+    expect(done.done).toBe(true);
+    expect(done.items[0].done).toBe(first.sets - 1);
+    expect(done.items.slice(1).every((i) => i.done == null)).toBe(true);
+  });
+
+  it('lo marcado se reordena en su sesión pero no sale de ella', () => {
+    const p = run(DEFAULT_PLAN, { type: 'markDone', sessionId: 's2', done: true });
+    const s2 = p.sessions.find((s) => s.id === 's2')!;
+    const last = s2.items[s2.items.length - 1];
+    const moved = run(p, { type: 'move', uid: last.uid, toSessionId: 's2', beforeUid: s2.items[0].uid });
+    expect(moved.sessions.find((s) => s.id === 's2')!.items[0].uid).toBe(last.uid);
+    expect(run(p, { type: 'move', uid: last.uid, toSessionId: 's3' })).toBe(p);
+    const ticked = run(DEFAULT_PLAN, { type: 'toggleDone', uid: uidOf(DEFAULT_PLAN, 's2', 'hack') });
+    expect(run(ticked, { type: 'move', uid: uidOf(DEFAULT_PLAN, 's2', 'hack'), toSessionId: 's3' })).toBe(ticked);
   });
 });
 
@@ -175,5 +213,22 @@ describe('semana tipo', () => {
     const next = startFromTemplate(p, tpl);
     expect(next.sessions.map(sessionSets)).toEqual([29, 24, 29, 20]);
     expect(next.sessions.some((s) => s.done)).toBe(false);
+  });
+});
+
+describe('lo marcado por separado se guarda', () => {
+  it('pasa por el navegador y por Mi plan (.md) sin perderse', async () => {
+    const { planFrom } = await import('./storage');
+    const { planToMd, mdToPlan } = await import('./planMd');
+    const hack = uidOf(DEFAULT_PLAN, 's2', 'hack');
+    const p = run(DEFAULT_PLAN, { type: 'toggleDone', uid: hack }, { type: 'setDone', uid: hack, delta: -1 });
+    expect(item(planFrom(JSON.parse(JSON.stringify(p)))!, 's2', 'hack')!.done).toBe(3);
+    const md = planToMd({ plan: p, template: toTemplate(p.sessions), core: 'simple', credits: {}, lyftaNames: {}, history: [] }, 'es', new Date(2026, 11, 28));
+    const r = mdToPlan(md);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const s2 = r.saved.plan.sessions.find((s) => s.name === DEFAULT_PLAN.sessions.find((x) => x.id === 's2')!.name)!;
+    expect(s2.done).toBeFalsy();
+    expect(s2.items.filter((i) => i.done != null).map((i) => [i.exerciseId, i.done])).toEqual([['hack', 3]]);
   });
 });

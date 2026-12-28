@@ -45,7 +45,10 @@ function cleanSession(s: Session): Session {
     .map((i, k): PlanItem => {
       const item: PlanItem = { uid: typeof i.uid === 'string' ? i.uid : `${s.id}-r${k}`, exerciseId: i.exerciseId, sets: Math.min(20, Math.round(i.sets)) };
       if (done && i.extra === true) item.extra = true;
-      if (done && !item.extra && typeof i.done === 'number' && Number.isInteger(i.done) && i.done >= 0 && i.done <= MAX_DONE && i.done !== i.sets) item.done = i.done;
+      const n = typeof i.done === 'number' && Number.isInteger(i.done) && i.done <= MAX_DONE ? i.done : null;
+      // Sesión hecha: solo las excepciones (2 de 4, 0). Sesión sin marcar: lo marcado por separado, con 1 serie o más.
+      if (done && !item.extra && n != null && n >= 0 && n !== i.sets) item.done = n;
+      if (!done && n != null && n >= 1) item.done = n;
       return item;
     });
   return done ? { id: s.id, name: s.name, day: s.day, items, done } : { id: s.id, name: s.name, day: s.day, items };

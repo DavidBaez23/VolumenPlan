@@ -2,21 +2,28 @@ import type { Plan, PlanItem, Session } from './types';
 
 /**
  * Lo hecho y lo programado.
- * Una sesión se marca entera como hecha; dentro, cada ejercicio puede tener una excepción (2 de 4).
- * En una sesión hecha cuenta lo hecho; en las demás, lo programado. Lo que faltó en una sesión hecha
- * no cuenta en ningún lado hasta que se pasa a otra sesión.
+ * Una sesión se marca entera como hecha, o cada ejercicio por separado mientras se entrena. En una sesión
+ * hecha, un ejercicio sin `done` se hizo completo y uno con `done` es una excepción (2 de 4, o 0 = no se hizo).
+ * En una sesión sin marcar, un ejercicio con `done` ya se marcó (con esas series) y uno sin `done` sigue en plan.
+ * Lo que faltó en un ejercicio marcado no cuenta en ningún lado hasta que se pasa a otra sesión.
  */
 
 export const MAX_DONE = 20;
 
-/** Series hechas de un ejercicio (0 si su sesión no está hecha). */
-export const doneOf = (s: Session, i: PlanItem): number => (s.done ? i.done ?? i.sets : 0);
+/** El ejercicio cuenta como hecho: su sesión está hecha o se marcó él solo. */
+export const isMarked = (s: Session, i: PlanItem): boolean => !!s.done || i.done != null;
 
-/** Lo que cuenta para el volumen: lo hecho si la sesión está hecha, lo programado si no. */
-export const effectiveSets = (s: Session, i: PlanItem): number => (s.done ? i.done ?? i.sets : i.sets);
+/** Series hechas de un ejercicio (0 si no está marcado). */
+export const doneOf = (s: Session, i: PlanItem): number => (isMarked(s, i) ? i.done ?? i.sets : 0);
 
-/** Series programadas que no se hicieron en una sesión hecha. */
-export const missingOf = (s: Session, i: PlanItem): number => (s.done && !i.extra ? Math.max(0, i.sets - (i.done ?? i.sets)) : 0);
+/** Lo que cuenta para el volumen: lo hecho si está marcado, lo programado si no. */
+export const effectiveSets = (s: Session, i: PlanItem): number => (isMarked(s, i) ? i.done ?? i.sets : i.sets);
+
+/** Series programadas que no se hicieron en un ejercicio marcado. */
+export const missingOf = (s: Session, i: PlanItem): number => (isMarked(s, i) && !i.extra ? Math.max(0, i.sets - (i.done ?? i.sets)) : 0);
+
+/** Sesión sin marcar en la que ya se marcó algún ejercicio: se está haciendo. */
+export const inProgress = (s: Session): boolean => !s.done && s.items.some((i) => i.done != null);
 
 export interface WeekProgress {
   /** Series hechas. */

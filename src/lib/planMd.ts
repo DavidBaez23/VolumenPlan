@@ -85,6 +85,8 @@ function itemLine(s: Session, i: PlanItem, lang: Lang): string {
   let line = `- ${exerciseNameById(i.exerciseId, lang)}: ${w.sets(i.sets)}`;
   if (s.done && i.extra) line += ' [extra]';
   else if (s.done && i.done != null && i.done !== i.sets) line += i.done === 0 ? `, ${w.notDone}` : `, ${w.done(i.done)}`;
+  // En una sesión sin marcar, lo marcado por separado siempre lleva sus series hechas.
+  else if (!s.done && i.done != null) line += `, ${w.done(i.done)}`;
   return line;
 }
 
@@ -281,6 +283,9 @@ export function mdToPlan(text: string): MdRead {
           const d = m[2].match(/(?:hechas?|done)\s*(\d+)/i);
           if (d && Number(d[1]) !== sets) it.done = Math.min(20, Number(d[1]));
         }
+      } else {
+        const d = m[2].match(/(?:hechas?|done)\s*(\d+)/i);
+        if (d && Number(d[1]) >= 1) it.done = Math.min(20, Number(d[1]));
       }
       session.items.push(it);
       continue;

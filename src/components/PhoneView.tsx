@@ -10,7 +10,7 @@ import { sessionColor } from '../lib/colors';
 import { freeDay, MAX_SESSIONS, sessionCode, type PlanAction } from '../lib/plan';
 import type { Plan } from '../lib/types';
 import { barScale, creditText, fmt, sessionDone, sessionSets, weekStatus, weekUrgency, type MuscleVolume } from '../lib/volume';
-import { effectiveSets, missingOf } from '../lib/week';
+import { effectiveSets, isMarked, missingOf } from '../lib/week';
 import type { Week } from '../lib/useWeek';
 import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
@@ -292,16 +292,17 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
           const dragging = sortable.draggingUid === item.uid;
           const doneSets = item.done ?? item.sets;
           const missing = missingOf(cur, item);
+          // Marcado = cuenta como hecho (la sesión está hecha o se marcó este ejercicio).
+          const marked = isMarked(cur, item);
           return (
             <div
               key={item.uid}
               data-uid={item.uid}
-              className={`pcard${selected ? ' is-selected' : ''}${dragging ? ' is-dragging' : ''}${cur.done ? ' is-done' : ''}`}
+              className={`pcard${selected ? ' is-selected' : ''}${dragging ? ' is-dragging' : ''}${marked ? ' is-done' : ''}`}
               style={{ ...(selected ? { borderColor: color.fill, boxShadow: `0 0 0 1px ${color.fill}` } : undefined), ...sortable.itemStyle(item.uid) }}
             >
-              <div className={`pcard__main${cur.done || cur.items.length > 1 ? ' has-grip' : ''}`}>
-                {cur.done && <ItemTick item={item} name={exLabel(ex)} className="tick--phone" onToggle={() => dispatch({ type: 'toggleDone', uid: item.uid })} />}
-                {!cur.done && cur.items.length > 1 && (
+              <div className={`pcard__main has-tick${cur.items.length > 1 ? ' has-grip' : ''}`}>
+                {cur.items.length > 1 && (
                   <button
                     type="button"
                     className="pcard__grip"
@@ -313,16 +314,17 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
                     <Grip size={18} />
                   </button>
                 )}
+                <ItemTick item={item} session={cur} name={exLabel(ex)} className="tick--phone" onToggle={() => dispatch({ type: 'toggleDone', uid: item.uid })} />
                 <button type="button" className="pcard__info" aria-expanded={selected} onClick={() => selectItem(selected ? null : item.uid)}>
                   <span className="pcard__name" lang={lang}>{exLabel(ex)}</span>
                   <span className="pcard__credits">
                     {creditText(ex.id, lang, mode, custom)}
                     <CreditMark ex={ex} />
                   </span>
-                  {cur.done && <DoneState item={item} doneSets={doneSets} missing={missing} />}
+                  {marked && <DoneState item={item} doneSets={doneSets} missing={missing} />}
                   <AlsoIn plan={plan} item={item} />
                 </button>
-                {cur.done ? (
+                {marked ? (
                   <div className="hstep hstep--done">
                     <button type="button" onClick={() => dispatch({ type: 'setDone', uid: item.uid, delta: -1 })} aria-label={t.doneSetDown}><Minus /></button>
                     <span className="hstep__n">{doneSets}</span>
@@ -362,8 +364,8 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
               )}
               {selected && (
                 <div className="pcard__actions">
-                  {!cur.done && <span>{t.moveTo}</span>}
-                  {!cur.done && openSessions.map(({ s, i }) =>
+                  {!marked && <span>{t.moveTo}</span>}
+                  {!marked && openSessions.map(({ s, i }) =>
                     s.id === cur.id ? null : (
                       <button
                         key={s.id}

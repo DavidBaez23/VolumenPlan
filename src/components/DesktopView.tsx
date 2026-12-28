@@ -11,7 +11,7 @@ import { contribution, type Hover } from '../lib/hover';
 import { freeDay, MAX_SESSIONS, sessionCode, type PlanAction } from '../lib/plan';
 import type { Plan, PlanItem, Session } from '../lib/types';
 import { creditText, fmt, sessionDone, sessionSets, type MuscleVolume } from '../lib/volume';
-import { missingOf } from '../lib/week';
+import { isMarked, missingOf } from '../lib/week';
 import type { Week } from '../lib/useWeek';
 import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
@@ -230,10 +230,14 @@ function SessionColumn(props: ColumnProps) {
   const color = sessionColor(index);
   const code = sessionCode(index);
   const isOver = over?.sessionId === s.id;
-  // Lo hecho no se mueve: una sesión hecha no suelta ni recibe ejercicios arrastrados.
+  // Lo hecho se reordena dentro de su sesión, pero no sale de ella; a una sesión hecha no llega nada arrastrado.
   const locked = !!s.done;
-  const dragFromHere = !!dragUid && s.items.some((i) => i.uid === dragUid);
-  const closed = !!dragUid && locked && !dragFromHere;
+  const dragSession = dragUid ? plan.sessions.find((x) => x.items.some((i) => i.uid === dragUid)) : undefined;
+  const dragItem = dragSession?.items.find((i) => i.uid === dragUid);
+  const dragFromHere = dragSession?.id === s.id;
+  const dragMarked = !!dragSession && !!dragItem && isMarked(dragSession, dragItem);
+  const canDrop = !dragUid || dragFromHere || (!locked && !dragMarked);
+  const closed = !!dragUid && !canDrop;
   const muscle = hover?.kind === 'muscle' ? MUSCLE_BY_ID[hover.id] : null;
   const fromThis = muscle
     ? s.items.reduce((a, it) => a + (contribution(plan.sessions, it.uid, muscle.id, mode, custom) ?? 0), 0)
@@ -260,7 +264,7 @@ function SessionColumn(props: ColumnProps) {
       style={isOver ? { background: color.lane, outlineColor: color.fill } : undefined}
       title={closed ? t.doneLocked : undefined}
       onDragOver={(e) => {
-        if (locked) return;
+        if (!canDrop) return;
         e.preventDefault();
         e.dataTransfer.dropEffect = e.ctrlKey || e.altKey ? 'copy' : 'move';
         if (!isOver || over?.beforeUid !== null) setOver({ sessionId: s.id, beforeUid: null });
@@ -292,7 +296,7 @@ function SessionColumn(props: ColumnProps) {
               <span className={fromThis > 0 ? 'col__from is-on' : 'col__from'}>
                 {t.toMuscle(fromThis > 0 ? `+${fmt(fromThis)}` : '0', muscleLabel(muscle.id))}
               </span>
-            ) : s.done ? (
+            ) : mark !== 'off' ? (
               <span className={mark === 'part' ? 'col__state is-part' : 'col__state'}>
                 {mark === 'part' ? <PartialMark size={12} /> : <Check size={12} />} {t.sessionDoneSub(sessionDone(s), planned)}
               </span>
@@ -336,7 +340,8 @@ function SessionColumn(props: ColumnProps) {
           onDragOverCard={() => {
             if (!isOver || over?.beforeUid !== item.uid) setOver({ sessionId: s.id, beforeUid: item.uid });
           }}
-          onSets={(d) => dispatch(s.done ? { type: 'setDone', uid: item.uid, delta: d } : { type: 'setSets', uid: item.uid, delta: d })}
+          canDrop={canDrop}
+          onSets={(d) => dispatch(isMarked(s, item) ? { type: 'setDone', uid: item.uid, delta: d } : { type: 'setSets', uid: item.uid, delta: d })}
           onPass={(toSessionId) => dispatch({ type: 'passMissing', uid: item.uid, toSessionId })}
           onToggle={() => dispatch({ type: 'toggleDone', uid: item.uid })}
           onDuplicate={(toSessionId) => dispatch({ type: 'duplicate', uid: item.uid, toSessionId })}
@@ -377,6 +382,8 @@ interface CardProps {
   hover: Hover;
   dragging: boolean;
   dropBefore: boolean;
+  /** Lo que se arrastra puede caer sobre esta tarjeta (reordenar lo hecho en su sesión sí; traer algo a una sesión hecha no). */
+  canDrop: boolean;
   onHover: (on: boolean) => void;
   onDragStart: () => void;
   onDragEnd: () => void;
@@ -400,7 +407,8 @@ function ExerciseCard(p: CardProps) {
   const credit = muscle ? credits(ex)[muscle.id] : undefined;
   const isHovered = p.hover?.kind === 'exercise' && p.hover.uid === p.item.uid;
   const isPart = p.hover?.kind === 'muscle' && p.hover.uid === p.item.uid;
-  const done = !!p.session.done;
+  // Marcado = cuenta como hecho: la sesión está hecha o se marcó este ejercicio.
+  const done = isMarked(p.session, p.item);
   const doneSets = p.item.done ?? p.item.sets;
   const missing = missingOf(p.session, p.item);
   const open = p.targets.filter((d) => !d.done);
@@ -425,7 +433,7 @@ function ExerciseCard(p: CardProps) {
             ? { borderColor: p.color, boxShadow: isPart ? `0 0 0 2px ${p.color}` : undefined }
             : undefined
         }
-        draggable={!done}
+        draggable
         tabIndex={0}
         aria-label={done ? t.cardLabelDone(exLabel(ex), doneSets, p.item.sets) : t.cardLabel(exLabel(ex), p.item.sets)}
         onKeyDown={onKeyDown}
@@ -436,7 +444,7 @@ function ExerciseCard(p: CardProps) {
         }}
         onDragEnd={p.onDragEnd}
         onDragOver={(e) => {
-          if (done) return;
+          if (!p.canDrop) return;
           e.preventDefault();
           e.stopPropagation();
           e.dataTransfer.dropEffect = e.ctrlKey || e.altKey ? 'copy' : 'move';
@@ -445,7 +453,7 @@ function ExerciseCard(p: CardProps) {
         onMouseEnter={() => p.onHover(true)}
         onMouseLeave={() => p.onHover(false)}
       >
-        {done && <ItemTick item={p.item} name={exLabel(ex)} onToggle={p.onToggle} />}
+        <ItemTick item={p.item} session={p.session} name={exLabel(ex)} onToggle={p.onToggle} />
         <div className="card__body">
           <div className="card__name" lang={lang}>{exLabel(ex)}</div>
           {muscle && value != null && credit != null ? (

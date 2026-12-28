@@ -364,11 +364,11 @@ function SessionCard({ r, w }: { r: ReportSession; w: Words }) {
         </View>
         {r.items.map((it, k) => (
           <View key={k} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 2.5, borderTopWidth: k ? 0.5 : 0, borderTopColor: C.line }}>
-            <Text style={{ flex: 1, fontSize: 8.5, color: !off && it.done === 0 && !it.extra ? C.ink3 : C.ink, paddingRight: 6 }}>
+            <Text style={{ flex: 1, fontSize: 8.5, color: !off && it.marked && it.done === 0 && !it.extra ? C.ink3 : C.ink, paddingRight: 6 }}>
               {it.name}
               {it.extra ? <Text style={{ color: C.blue, fontWeight: 600 }}>{`  ${w.sqExtra}`}</Text> : null}
             </Text>
-            <Squares planned={it.extra ? it.done : it.planned} done={it.done} extra={it.extra} color={col.fill} off={off} />
+            <Squares planned={it.extra ? it.done : it.planned} done={it.done} extra={it.extra} color={col.fill} off={off || !it.marked} />
           </View>
         ))}
       </View>

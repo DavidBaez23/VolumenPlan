@@ -7,7 +7,7 @@ import type { CustomCredits } from './credits';
 import { addDays, dayIndex, dayShort, todayIso, weekRangeLong, weekWhen } from './dates';
 import type { Plan, Session } from './types';
 import { computeVolume } from './volume';
-import { doneOf, missingOf } from './week';
+import { doneOf, isMarked, missingOf } from './week';
 import { mapFills, mapRows, type MapFills } from './weekMap';
 
 /** Lo que muestra el informe de una semana: todo calculado sobre lo hecho, no sobre lo programado. */
@@ -25,7 +25,8 @@ export interface ReportSession {
   upcoming: boolean;
   done: number;
   planned: number;
-  items: { name: string; planned: number; done: number; extra: boolean }[];
+  /** `marked`: cuenta como hecho (sesión hecha o el ejercicio marcado); lo demás sigue por hacer. */
+  items: { name: string; planned: number; done: number; extra: boolean; marked: boolean }[];
 }
 
 export interface ReportMuscle {
@@ -62,7 +63,8 @@ export interface Report {
 const EPS = 0.05;
 
 function sessionState(s: Session): ReportState {
-  if (!s.done) return 'off';
+  // Una sesión sin marcar con algún ejercicio marcado va "en parte", como en la Semana.
+  if (!s.done) return s.items.some((i) => i.done != null) ? 'part' : 'off';
   return s.items.some((i) => !i.extra && (i.done ?? i.sets) < i.sets) ? 'part' : 'on';
 }
 
@@ -99,6 +101,7 @@ export function buildReport({ weekStart, sessions, targets, mode, custom, recomm
         planned: i.extra ? 0 : i.sets,
         done: doneOf(s, i),
         extra: !!i.extra,
+        marked: isMarked(s, i),
       })),
     };
   });
@@ -150,11 +153,9 @@ export function buildReport({ weekStart, sessions, targets, mode, custom, recomm
     fills: mapFills(doneRows, ids),
     short: muscles.filter((m) => m.status === 'falta').sort((a, b) => b.gap - a.gap),
     missed: sessions.flatMap((s, index) =>
-      s.done
-        ? s.items
-            .filter((i) => missingOf(s, i) > 0)
-            .map((i) => ({ index, name: EXERCISE_BY_ID[i.exerciseId] ? exerciseName(EXERCISE_BY_ID[i.exerciseId], lang) : i.exerciseId, done: doneOf(s, i), planned: i.sets }))
-        : [],
+      s.items
+        .filter((i) => missingOf(s, i) > 0)
+        .map((i) => ({ index, name: EXERCISE_BY_ID[i.exerciseId] ? exerciseName(EXERCISE_BY_ID[i.exerciseId], lang) : i.exerciseId, done: doneOf(s, i), planned: i.sets })),
     ),
     notDone: rs.filter((r) => r.state === 'off'),
   };

@@ -5,7 +5,7 @@ import { STRINGS, type Lang } from '../i18n/strings';
 import type { CustomCredits } from './credits';
 import { baseMuscle, creditsOf, musclesFor, type CoreMode } from './core';
 import type { Plan, Session } from './types';
-import { doneOf, effectiveSets } from './week';
+import { doneOf, effectiveSets, isMarked } from './week';
 
 /** Lo que un ejercicio concreto de una sesión aporta a un músculo. */
 export interface Contribution {
@@ -102,14 +102,19 @@ export function recommendedMuscle(id: MuscleId, mode: CoreMode, recommended?: Pl
 export function frequencyOf(parts: Contribution[], sessionCount: number, doneSessions: boolean[] = []): Frequency {
   const sessions: SessionFreq[] = Array.from({ length: sessionCount }, (_, index) => {
     let counted = 0;
+    let countedDone = 0;
     let total = 0;
     for (const p of parts) {
       if (p.sessionIndex !== index) continue;
       total += p.value;
-      if (p.credit >= FREQ_MIN_CREDIT - EPS) counted += p.value;
+      if (p.credit >= FREQ_MIN_CREDIT - EPS) {
+        counted += p.value;
+        if (p.done) countedDone += p.value;
+      }
     }
     const state: SessionFreqState = counted >= FREQ_MIN_SETS - EPS ? 'cuenta' : total > EPS ? 'aporta' : 'nada';
-    return { index, counted, total, state, done: !!doneSessions[index] };
+    // Una sesión a medio hacer cuenta como hecha para el grupo si lo marcado ya llega a las series que cuentan.
+    return { index, counted, total, state, done: !!doneSessions[index] || countedDone >= FREQ_MIN_SETS - EPS };
   });
   const counts = sessions.filter((s) => s.state === 'cuenta');
   return { count: counts.length, countDone: counts.filter((s) => s.done).length, sessions };
@@ -145,7 +150,7 @@ export function computeVolume(
       const ex = EXERCISE_BY_ID[item.exerciseId];
       const sets = effectiveSets(s, item);
       if (!ex || sets <= 0) continue;
-      const done = !!s.done;
+      const done = isMarked(s, item);
       for (const [id, credit] of Object.entries(creditsOf(ex, mode, custom)) as [MuscleId, number][]) {
         const value = sets * credit;
         out[id].total += value;

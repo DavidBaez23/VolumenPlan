@@ -34,8 +34,11 @@ export function DoneState({ item, doneSets, missing }: { item: PlanItem; doneSet
   );
 }
 
-/** Casilla de un ejercicio en una sesión hecha: hecho (verde), en parte (ámbar) o no hecho (vacía). */
-export function ItemTick({ item, name, onToggle, className = '' }: { item: PlanItem; name: string; onToggle: () => void; className?: string }) {
+/**
+ * Casilla de un ejercicio, en cualquier sesión: hecho (verde), en parte (ámbar) o vacía (no hecho en una sesión
+ * hecha; todavía en plan en una sin marcar).
+ */
+export function ItemTick({ item, session, name, onToggle, className = '' }: { item: PlanItem; session: Session; name: string; onToggle: () => void; className?: string }) {
   const { t } = useI18n();
   if (item.extra) {
     return (
@@ -44,7 +47,7 @@ export function ItemTick({ item, name, onToggle, className = '' }: { item: PlanI
       </span>
     );
   }
-  const done = item.done ?? item.sets;
+  const done = session.done ? item.done ?? item.sets : item.done ?? 0;
   const state = done === 0 ? 'off' : done < item.sets ? 'part' : 'on';
   const label = state === 'on' ? t.tickOff(name) : t.tickOn(name);
   return (
@@ -63,8 +66,11 @@ export function ItemTick({ item, name, onToggle, className = '' }: { item: PlanI
 
 export type SessionMark = 'off' | 'on' | 'part';
 
-/** Estado de la casilla de una sesión: sin hacer, hecha o hecha en parte (algo programado no se hizo). */
+/**
+ * Estado de la casilla de una sesión: sin hacer, hecha o en parte (algo programado no se hizo, o una sesión
+ * sin marcar con algún ejercicio ya marcado).
+ */
 export function sessionMark(s: Session): SessionMark {
-  if (!s.done) return 'off';
+  if (!s.done) return s.items.some((i) => i.done != null) ? 'part' : 'off';
   return s.items.some((i) => !i.extra && (i.done ?? i.sets) < i.sets) ? 'part' : 'on';
 }

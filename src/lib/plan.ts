@@ -1,7 +1,7 @@
 import type { MuscleId } from '../data/muscles';
 import { dayIndex } from './dates';
 import type { Plan, PlanItem, Session, Target } from './types';
-import { MAX_DONE, missingOf, registerRows } from './week';
+import { isMarked, MAX_DONE, missingOf, registerRows } from './week';
 
 export const MAX_SESSIONS = 7;
 export const MIN_SETS = 1;
@@ -84,15 +84,25 @@ const settle = (s: Session): Session =>
   s.done && s.items.length > 0 && s.items.every((i) => !i.extra && i.done === 0)
     ? { ...s, done: false, items: s.items.map((i) => asPlanned(i, i.uid)) }
     : s;
+/**
+ * Una sesión sin marcar en la que ya se marcaron todos los ejercicios queda hecha. Lo completo deja de llevar
+ * `done` (en una sesión hecha, sin `done` es completo); lo que se hizo a medias se queda como excepción.
+ */
+const complete = (s: Session): Session => {
+  const planned = s.items.filter((i) => !i.extra);
+  if (s.done || planned.length === 0 || !planned.every((i) => i.done != null)) return s;
+  return { ...s, done: true, items: s.items.map((i) => (i.extra || i.done !== i.sets ? i : asPlanned(i, i.uid))) };
+};
 
 export function planReducer(plan: Plan, action: PlanAction): Plan {
   switch (action.type) {
     case 'move': {
       const item = plan.sessions.flatMap((s) => s.items).find((i) => i.uid === action.uid);
       if (!item || action.uid === action.beforeUid) return plan;
-      // Lo hecho es historia: no sale de su sesión, y a una sesión hecha no llega nada arrastrado.
+      // Lo hecho es historia: se reordena dentro de su sesión pero no sale de ella, y a una sesión hecha
+      // no llega nada arrastrado.
       const from = sessionOf(plan, action.uid);
-      if (from?.done && from.id !== action.toSessionId) return plan;
+      if (from && isMarked(from, item) && from.id !== action.toSessionId) return plan;
       if (isDoneSession(plan, action.toSessionId) && from?.id !== action.toSessionId) return plan;
       const without = mapSessions(plan, (s) => ({ ...s, items: s.items.filter((i) => i.uid !== action.uid) }));
       return mapSessions(without, (s) => {
@@ -176,7 +186,14 @@ export function planReducer(plan: Plan, action: PlanAction): Plan {
       });
     case 'setDone':
       return mapSessions(plan, (s) => {
-        if (!s.done || !s.items.some((i) => i.uid === action.uid)) return s;
+        const it = s.items.find((i) => i.uid === action.uid);
+        if (!it) return s;
+        if (!s.done) {
+          // Un ejercicio marcado de una sesión en curso: sus flechas cuentan lo hecho; en 0 vuelve a estar en plan.
+          if (it.done == null) return s;
+          const n = Math.min(MAX_DONE, it.done + action.delta);
+          return { ...s, items: s.items.map((i) => (i.uid !== it.uid ? i : n <= 0 ? asPlanned(i, i.uid) : { ...i, done: n })) };
+        }
         return settle({
           ...s,
           items: s.items.map((i) => {
@@ -190,7 +207,11 @@ export function planReducer(plan: Plan, action: PlanAction): Plan {
     case 'toggleDone':
       return mapSessions(plan, (s) => {
         const it = s.items.find((i) => i.uid === action.uid);
-        if (!s.done || !it || it.extra) return s;
+        if (!it || it.extra) return s;
+        if (!s.done) {
+          // Sesión sin marcar: el ejercicio se marca hecho entero o vuelve a estar en plan. Si ya están todos, la sesión queda hecha.
+          return complete({ ...s, items: s.items.map((i) => (i.uid !== it.uid ? i : i.done != null ? asPlanned(i, i.uid) : { ...asPlanned(i, i.uid), done: i.sets })) });
+        }
         const full = (it.done ?? it.sets) >= it.sets;
         return settle({
           ...s,
@@ -206,11 +227,13 @@ export function planReducer(plan: Plan, action: PlanAction): Plan {
       return mapSessions(plan, (s) => {
         if (s.id === from.id) {
           // Lo programado aquí pasa a ser lo que se hizo; si no se hizo nada, el ejercicio se va entero.
+          // En una sesión sin marcar, el ejercicio sigue marcado con lo que se hizo.
           const done = item.done ?? 0;
-          return {
+          const kept = (i: PlanItem): PlanItem => (s.done ? asPlanned({ ...i, sets: done }, i.uid) : { ...asPlanned({ ...i, sets: done }, i.uid), done });
+          return complete({
             ...s,
-            items: done === 0 ? s.items.filter((i) => i.uid !== item.uid) : s.items.map((i) => (i.uid === item.uid ? asPlanned({ ...i, sets: done }, i.uid) : i)),
-          };
+            items: done === 0 ? s.items.filter((i) => i.uid !== item.uid) : s.items.map((i) => (i.uid === item.uid ? kept(i) : i)),
+          });
         }
         if (s.id !== action.toSessionId) return s;
         const same = s.items.find((i) => i.exerciseId === item.exerciseId);
