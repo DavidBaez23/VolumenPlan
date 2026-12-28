@@ -52,6 +52,7 @@ Además:
 - Eliminar cualquier sesión desde su cabecera (o la última con "−"). Si tiene ejercicios, una ventana pide confirmación; vacía, se quita directo. Siempre queda al menos una.
 - En el teléfono: pestañas por sesión; los ejercicios se ordenan dentro de la sesión arrastrándolos desde el asa ⠿ (la lista se desplaza sola cerca de los bordes, y con teclado se usan las flechas sobre el asa); "Mover a" y "Duplicar en" para pasarlos a otra sesión; y una hoja inferior con el volumen y las metas que se arrastra entre tres alturas (oculta, corta y completa). Sube sola al tocar un ejercicio y se aparta mientras buscas uno para añadir.
 - El plan, lo hecho y la semana tipo se guardan en el navegador; "Restablecer ejemplo" vuelve a la semana de muestra.
+- Copia de seguridad: descarga un archivo `.json` con todo lo guardado en el navegador (esta semana, lo hecho, la semana tipo, las metas, el modo de core, los créditos ajustados, los nombres de Lyfta aprendidos y el resumen de la semana anterior) y lo carga de nuevo aquí o en otro dispositivo. Antes de cargar muestra qué trae la copia; un archivo que no es una copia de VolumenPlan se rechaza sin tocar nada.
 
 ### Mapa
 
@@ -116,6 +117,7 @@ Cada push a `main` despliega en GitHub Pages con el workflow `.github/workflows/
 | `src/lib/weekMap.ts` | Colores del mapa de la semana, qué músculo pinta cada región y dónde va cada etiqueta |
 | `src/data/bodyAnchors.ts` | Cajas de las regiones del dibujo y el punto al que apunta cada etiqueta |
 | `src/lib/plan.ts` | Edición del plan (mover, duplicar, añadir, quitar, series, metas, marcar hecha, pasar lo que faltó, registrar desde Lyfta) |
+| `src/lib/backup.ts` | Copia de seguridad: qué guarda el archivo y cómo se valida al cargarlo |
 | `src/lib/week.ts` | Hecho y en plan: qué cuenta en cada sesión, cómo se cruza un registro con lo programado, semana tipo y resumen |
 
 ## Stack

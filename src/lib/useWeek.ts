@@ -32,6 +32,10 @@ export interface Week {
   /** Al restablecer el ejemplo: la semana tipo pasa a ser el ejemplo. */
   resetTo: (plan: Plan) => void;
   translate: (from: Lang, to: Lang) => void;
+  /** La semana tipo y el resumen de una copia cargada. */
+  restore: (tpl: WeekTemplate, summary: WeekSummary | null) => void;
+  /** Para la copia: la semana tipo vigente. */
+  template: WeekTemplate;
 }
 
 const EPS = 0.05;
@@ -72,6 +76,11 @@ export function useWeek(plan: Plan, dispatch: Dispatch<PlanAction>, volume: Reco
       setTemplate(toTemplate(p.sessions));
       setSummary(null);
     },
+    restore: (tpl, s) => {
+      setTemplate(tpl);
+      setSummary(s);
+    },
+    template,
     translate: (from, to) =>
       setTemplate((tpl) => toTemplate(translatePlanNames({ version: 1, title: '', sessions: tpl.sessions }, from, to).sessions)),
   };

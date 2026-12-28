@@ -1,4 +1,4 @@
-import { EXERCISES } from '../data/exercises';
+import { EXERCISES, EXERCISE_BY_ID } from '../data/exercises';
 
 /** Cómo se encontró el ejercicio del catálogo para un nombre de Lyfta. */
 export type MatchHow = 'aprendido' | 'exacto' | 'parecido';
@@ -40,6 +40,24 @@ export function loadLearned(): Record<string, string> {
     return raw && typeof raw === 'object' ? raw : {};
   } catch {
     return {};
+  }
+}
+
+/** Solo pares nombre de Lyfta → ejercicio que exista en el catálogo. */
+export function cleanLearned(raw: unknown): Record<string, string> {
+  if (!raw || typeof raw !== 'object') return {};
+  return Object.fromEntries(
+    Object.entries(raw as Record<string, unknown>).filter(([k, v]) => typeof k === 'string' && typeof v === 'string' && !!EXERCISE_BY_ID[v]),
+  ) as Record<string, string>;
+}
+
+/** Reemplaza todo lo aprendido (al cargar una copia). */
+export function replaceLearned(pairs: Record<string, string>) {
+  try {
+    if (Object.keys(pairs).length) localStorage.setItem(KEY, JSON.stringify(pairs));
+    else localStorage.removeItem(KEY);
+  } catch {
+    // Sin almacenamiento.
   }
 }
 

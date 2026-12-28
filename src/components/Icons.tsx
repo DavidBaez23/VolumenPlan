@@ -53,3 +53,6 @@ export const ArrowRight = (p: IconProps) => <Icon strokeWidth={2.4} {...p}><path
 export const DoneMark = (p: IconProps) => <Icon strokeWidth={2.6} {...p}><circle className="donemark__ring" cx="12" cy="12" r="9.5" /><path className="donemark__tick" d="M7.8 12.4l2.9 2.9 5.6-5.8" /></Icon>;
 /** Casilla "hecha en parte": el círculo con una raya (estado intermedio). */
 export const PartialMark = (p: IconProps) => <Icon strokeWidth={2.6} {...p}><circle className="donemark__ring" cx="12" cy="12" r="9.5" /><path className="donemark__dash" d="M8 12h8" /></Icon>;
+export const Download = (p: IconProps) => <Icon {...p}><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" /></Icon>;
+export const Upload = (p: IconProps) => <Icon {...p}><path d="M12 15.5V4.5M7 9l5-5 5 5M5 19.5h14" /></Icon>;
+export const Backup = (p: IconProps) => <Icon {...p}><path d="M6 19.5h12a2 2 0 0 0 2-2V8.5l-4-4H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2Z" /><path d="M8 4.5v4h7v-4M8 19.5v-6h8v6" /></Icon>;

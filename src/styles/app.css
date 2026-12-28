@@ -931,3 +931,21 @@ button, input, select { font: inherit; color: inherit; }
 .col__state.is-part, .tab__part { color: var(--falta); }
 .tab__part { margin: 0 -3px 0 -2px; }
 .col__state.is-part .donemark__ring, .tab__part .donemark__ring { fill: currentColor; }
+
+/* Copia de seguridad */
+.confirm.backup { max-width: min(500px, calc(100vw - 32px)); }
+.backup__card { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.backup__card .primary-btn, .backup__card .ghost-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 38px; }
+.backup__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--ink-3); line-height: 1.4; }
+.backup__text strong { font-size: 14.5px; color: var(--ink); }
+.backup__note { font-size: 12.5px; }
+.backup__note.is-ok { color: var(--zona); font-weight: 600; }
+.backup__preview { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; padding: 12px; border-radius: 10px; background: #e8f0fd; font-size: 13px; color: var(--ink-2); }
+.backup__preview strong { font-size: 14px; color: var(--ink); }
+.backup__previewActions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.backup__msg { display: flex; align-items: flex-start; gap: 6px; margin: 10px 0 0; font-size: 13.5px; font-weight: 600; line-height: 1.35; }
+.backup__msg svg { flex: none; margin-top: 2px; }
+.backup__msg.is-error { color: #b42318; }
+.backup__msg.is-ok { color: var(--zona); }
+.phone .backup__card { flex-wrap: wrap; }
+.phone .backup__card .primary-btn, .phone .backup__card .ghost-btn { flex: 1 1 100%; justify-content: center; height: 44px; }

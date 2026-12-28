@@ -12,8 +12,9 @@ import type { Week } from '../lib/useWeek';
 import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
-import { Check, ChevronDown, ChevronUp, Clipboard, Copy, DoneMark, Info, Minus, PartialMark, Plus, Reset, Trash } from './Icons';
+import { Backup, Check, ChevronDown, ChevronUp, Clipboard, Copy, DoneMark, Info, Minus, PartialMark, Plus, Reset, Trash } from './Icons';
 import { LastWeek, useNewWeek, WeekBar } from './WeekBar';
+import { useBackup } from './BackupDialog';
 import { DoneState, ItemTick, sessionMark } from './DoneState';
 import { AlsoIn } from './AlsoIn';
 import { useFicha } from './FichaContext';
@@ -52,6 +53,7 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang, view, pag
   const removal = useRemoveSession(plan, dispatch);
   const importer = useImportLyfta(plan, dispatch);
   const newWeek = useNewWeek(week);
+  const backup = useBackup(plan, dispatch, week);
   const total = plan.sessions.reduce((a, s) => a + sessionSets(s), 0);
 
   // Cada pestaña empieza arriba. (scrollTo devuelve una promesa en los navegadores nuevos: no se devuelve al efecto.)
@@ -119,6 +121,9 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang, view, pag
             <Clipboard size={13} /> {t.importLyfta}
           </button>
         )}
+        <button type="button" className="shell-link" onClick={backup.open}>
+          <Backup size={13} /> {t.backup}
+        </button>
         <button type="button" className="shell-link" onClick={onReset}>
           <Reset size={13} /> {t.resetExample}
         </button>
@@ -164,6 +169,7 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang, view, pag
       {removal.dialog}
       {importer.dialog}
       {newWeek.dialog}
+      {backup.dialog}
     </div>
   );
 }

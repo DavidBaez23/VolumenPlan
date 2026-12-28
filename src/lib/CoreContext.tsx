@@ -17,6 +17,8 @@ interface Core {
   setExerciseCredit: (exerciseId: string, muscle: MuscleId, value: number) => void;
   resetExercise: (exerciseId: string) => void;
   resetAllCredits: () => void;
+  /** Al cargar una copia: modo de core y créditos ajustados de la copia. */
+  replaceRules: (mode: CoreMode, custom: CustomCredits) => void;
 }
 
 const Ctx = createContext<Core | null>(null);
@@ -37,6 +39,10 @@ export function CoreProvider({ children }: { children: ReactNode }) {
       setExerciseCredit: (id, muscle, v) => setCustom((c) => setCredit(c, id, muscle, v)),
       resetExercise: (id) => setCustom((c) => resetCredits(c, id)),
       resetAllCredits: () => setCustom({}),
+      replaceRules: (m, c) => {
+        setMode(m);
+        setCustom(c);
+      },
     }),
     [mode, custom],
   );

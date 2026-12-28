@@ -12,9 +12,10 @@ import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
 import { useBottomSheet, type SheetState } from '../lib/useBottomSheet';
-import { Check, ChevronDown, ChevronUp, Clipboard, DoneMark, Grip, Info, Minus, PartialMark, Plus, Reset, Trash } from './Icons';
+import { Backup, Check, ChevronDown, ChevronUp, Clipboard, DoneMark, Grip, Info, Minus, PartialMark, Plus, Reset, Trash } from './Icons';
 import { DoneState, ItemTick, sessionMark } from './DoneState';
 import { LastWeek, PhoneWeek, PhoneWeekActions, useNewWeek } from './WeekBar';
+import { useBackup } from './BackupDialog';
 import { useSortable } from '../lib/useSortable';
 import { useFicha } from './FichaContext';
 import { AlsoIn } from './AlsoIn';
@@ -131,6 +132,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page,
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const importer = useImportLyfta(plan, dispatch, { currentSessionId: cur.id, onImported: (i) => setOpenIndex(i) });
   const newWeek = useNewWeek(week);
+  const backup = useBackup(plan, dispatch, week);
   const curCode = sessionCode(curIndex);
   const curPlanned = cur.items.reduce((a, i) => a + (i.extra ? 0 : i.sets), 0);
   const curMark = sessionMark(cur);
@@ -411,6 +413,9 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page,
             <Clipboard size={14} /> {t.importLyfta}
           </button>
           <PhoneWeekActions week={week} onNewWeek={newWeek.open} />
+          <button type="button" className="ghost-btn" onClick={backup.open}>
+            <Backup size={14} /> {t.backup}
+          </button>
           <button type="button" className="ghost-btn" onClick={onReset}>
             <Reset size={13} /> {t.resetExample}
           </button>
@@ -555,6 +560,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page,
       {removal.dialog}
       {importer.dialog}
       {newWeek.dialog}
+      {backup.dialog}
     </div>
   );
 }

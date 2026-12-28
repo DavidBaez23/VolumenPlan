@@ -174,6 +174,32 @@ const es = {
     a === 0 ? 'Lo que falta ya está programado' : `${a} ${a === 1 ? 'meta no llega' : 'metas no llegan'} con lo programado`,
   doneLocked: 'Lo hecho no se mueve. Desmarca la sesión para cambiarla.',
 
+  // Copia de seguridad
+  backup: 'Copia de seguridad',
+  backupLead: 'Tu semana, tu semana tipo, tus metas y tus ajustes se guardan solo en este navegador. Descarga una copia para no perderlos o para pasarlos a otro dispositivo.',
+  backupSave: 'Descargar una copia',
+  backupSaveBtn: 'Descargar',
+  backupWhat: (sessions: number, done: number, sets: number, targets: number, credits: number) =>
+    [
+      `${sessions} ${sessions === 1 ? 'sesión' : 'sesiones'}${done ? ` (${done} ${done === 1 ? 'hecha' : 'hechas'})` : ''}`,
+      `${sets} series`,
+      `${targets} ${targets === 1 ? 'meta propia' : 'metas propias'}`,
+      `${credits} ${credits === 1 ? 'crédito ajustado' : 'créditos ajustados'}`,
+    ].join(' · '),
+  backupLast: (date: string) => `Última copia: ${date}.`,
+  backupNever: 'Aún no has descargado ninguna copia en este navegador.',
+  backupSavedNow: 'Copia descargada. Guárdala donde no se pierda (correo, nube, el otro dispositivo).',
+  backupLoad: 'Cargar una copia',
+  backupLoadNote: 'Reemplaza lo que hay ahora en este navegador.',
+  backupPick: 'Elegir archivo',
+  backupFrom: (date: string) => `Copia del ${date}`,
+  backupNoDate: 'Copia sin fecha',
+  backupConfirm: 'Cargar esta copia',
+  backupLoaded: 'Copia cargada: ya ves la semana, la semana tipo, las metas y los ajustes de la copia.',
+  backupErrJson: 'No se puede leer este archivo: no es un .json válido.',
+  backupErrApp: 'Este archivo no es una copia de VolumenPlan.',
+  backupErrPlan: 'La copia no trae una semana válida.',
+
   // Frecuencia
   freqSummary: (count: number, target: number | null, codes: string) =>
     `Frecuencia: ${count} ${count === 1 ? 'sesión' : 'sesiones'}${target != null ? ` de ${target}` : ''}${codes ? ` (${codes})` : ''}`,
@@ -459,6 +485,31 @@ const en: Strings = {
   maxDown: (muscle) => `Lower ${muscle} maximum target`,
   freq: 'freq',
   freqOf: (muscle) => `${muscle} minimum frequency, in sessions per week`,
+
+  backup: 'Backup',
+  backupLead: 'Your week, your typical week, your targets and your adjustments live only in this browser. Download a copy so you don’t lose them, or to move them to another device.',
+  backupSave: 'Download a copy',
+  backupSaveBtn: 'Download',
+  backupWhat: (sessions, done, sets, targets, credits) =>
+    [
+      `${sessions} ${sessions === 1 ? 'session' : 'sessions'}${done ? ` (${done} done)` : ''}`,
+      `${sets} sets`,
+      `${targets} own ${targets === 1 ? 'target' : 'targets'}`,
+      `${credits} adjusted ${credits === 1 ? 'credit' : 'credits'}`,
+    ].join(' · '),
+  backupLast: (date) => `Last copy: ${date}.`,
+  backupNever: 'You haven’t downloaded a copy in this browser yet.',
+  backupSavedNow: 'Copy downloaded. Keep it somewhere safe (email, cloud, your other device).',
+  backupLoad: 'Load a copy',
+  backupLoadNote: 'It replaces what’s in this browser now.',
+  backupPick: 'Choose file',
+  backupFrom: (date) => `Copy from ${date}`,
+  backupNoDate: 'Undated copy',
+  backupConfirm: 'Load this copy',
+  backupLoaded: 'Copy loaded: you now see its week, typical week, targets and adjustments.',
+  backupErrJson: 'This file can’t be read: it isn’t a valid .json.',
+  backupErrApp: 'This file isn’t a VolumenPlan backup.',
+  backupErrPlan: 'The copy has no valid week.',
 
   thisWeek: 'This week',
   weekDone: (done, total) => `${done} of ${total} sets done`,
