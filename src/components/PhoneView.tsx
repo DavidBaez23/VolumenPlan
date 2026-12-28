@@ -22,7 +22,7 @@ import type { View } from '../lib/view';
 import { MuscleRow } from './MuscleRow';
 import { Sources } from './Sources';
 import { TargetEditor } from './TargetEditor';
-import { FreqLegend, SortToggle, TargetsToolbar, useSortedGroups, type SortMode } from './VolumePanel';
+import { FreqLegend, SortToggle, TargetsButton, TargetsEditBar, useSortedGroups, type SortMode } from './VolumePanel';
 import { CreditMark } from './CreditMark';
 
 interface Props {
@@ -184,7 +184,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page 
       style={{ '--sheet-space': adding ? '60dvh' : `${(sheet === 'hidden' ? bs.dims.bar : bs.dims.peek) + 12}px` } as CSSProperties}
     >
       <header className="phone__head">
-        <h1>{plan.title}</h1>
+        <h1 className="brand">VolumenPlan</h1>
         <LangToggle onChange={onLang} variant="phone" />
         <div className="phone__total">
           <strong>{total}</strong>
@@ -433,19 +433,21 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page 
             </div>
             <div className="sheet__tools">
               <SortToggle sort={sort} onChange={setSort} />
-              {!editing && <span>{t.tapMuscleHint}</span>}
-            </div>
-            <div className="sheet__targets">
-              <TargetsToolbar
+              <TargetsButton
                 editing={editing}
                 setEditing={(v) => {
                   setEditing(v);
                   setSelM(null);
                 }}
                 volume={volume}
-                dispatch={dispatch}
-                onReset={() => setRev((r) => r + 1)}
               />
+            </div>
+            <div className="sheet__targets">
+              {editing ? (
+                <TargetsEditBar volume={volume} dispatch={dispatch} onReset={() => setRev((r) => r + 1)} />
+              ) : (
+                <p className="sheet__hint">{t.tapMuscleHint}</p>
+              )}
             </div>
             <div className="sheet__scroll">
               {!editing && <FreqLegend />}

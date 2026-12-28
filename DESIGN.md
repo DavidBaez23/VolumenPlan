@@ -33,7 +33,8 @@ Barlow para toda la interfaz y Barlow Semi Condensed para las cifras, con númer
 - Meta mínima: línea vertical discontinua de 1.5 px.
 - Rango (mínimo a máximo): banda gris dentro de la pista.
 - Separación entre segmentos: 2 px del color de la superficie.
-- Meta cambiada por el usuario: el número de la meta en azul de foco, y el conteo ("1 meta cambiada") junto a "Editar metas", así el estado no depende solo del color.
+- Meta cambiada por el usuario: el número de la meta en azul de foco, y un contador en el botón "Editar metas" (con el texto "1 meta cambiada" al pasar el cursor y para lectores de pantalla), así el estado no depende solo del color. El botón va en la misma fila que "Por grupo / Lo que falta" para no empujar la lista hacia abajo; la nota de qué significa un campo vacío solo aparece mientras se editan.
+- Editor de metas en el computador: − y + a los lados de cada número dentro de una sola pieza (no las flechas verticales de las series). El número entra rodando desde abajo al subir y desde arriba al bajar (170 ms; nada con movimiento reducido). "—" = sin meta, "∞" = sin techo.
 - Crédito estimado: la palabra *estimado* en cursiva tras los créditos, nunca un color solo.
 - Frecuencia: bajo la barra, un punto de 8 px por sesión con el color de la sesión. Lleno = cuenta; aro = aporta sin llegar; gris = nada. Al lado "N× / meta" en cifras tabulares; bajo la meta lleva el icono de alerta, igual que el volumen que falta. Va en una segunda línea para no ensanchar la fila.
 
@@ -63,7 +64,7 @@ Las animaciones de StrengthLog son videos reales en un gym, cuadrados; van en un
 
 ## Pestañas
 
-Semana · Mapa · Ejercicios · Reglas. En el computador, una segunda fila de la barra superior, con el subrayado azul claro (`#6AABF1`) en la activa; los controles de sesiones (−, número, +) solo se ven en Semana. En el teléfono, una fila oscura de cuatro pestañas iguales debajo del título: arriba, porque abajo chocaría con la hoja de volumen. Son enlaces (`#mapa`, `#ejercicios`, `#reglas`) con `aria-current`, así funcionan el botón atrás y recargar. La Semana del teléfono sigue montada en las otras pestañas para volver a la misma sesión.
+Semana · Mapa · Ejercicios · Reglas. En el computador, una segunda fila de la barra superior, con el subrayado azul claro (`#6AABF1`) en la activa; los controles de sesiones (−, número, +) e "Importar de Lyfta" solo se ven en Semana. La barra lleva solo el nombre de la app, sin el título del plan. En el teléfono, una fila oscura de cuatro pestañas iguales debajo del título: arriba, porque abajo chocaría con la hoja de volumen. Son enlaces (`#mapa`, `#ejercicios`, `#reglas`) con `aria-current`, así funcionan el botón atrás y recargar. La Semana del teléfono sigue montada en las otras pestañas para volver a la misma sesión.
 
 ## Mapa de la semana
 

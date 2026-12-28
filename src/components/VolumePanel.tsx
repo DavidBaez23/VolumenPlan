@@ -52,37 +52,59 @@ interface Props {
   dispatch: Dispatch<PlanAction>;
 }
 
-/** Botones del modo de edición de metas, compartidos por escritorio y teléfono. */
-export function TargetsToolbar({ editing, setEditing, volume, dispatch, onReset }: {
+/** Cuántas metas difieren de las del sistema (se guardan en este navegador). */
+function useCustomTargets(volume: Record<MuscleId, MuscleVolume>) {
+  const { mode, muscles } = useCore();
+  return muscles.filter((m) => isCustomTarget(volume[m.id].muscle, mode)).length;
+}
+
+/**
+ * "Editar metas" junto al orden de la lista; mientras se edita, "Listo".
+ * El número del botón avisa de que lo que falta se mide contra metas propias y no contra las del sistema.
+ */
+export function TargetsButton({ editing, setEditing, volume }: {
   editing: boolean;
-  onReset: () => void;
   setEditing: (v: boolean) => void;
   volume: Record<MuscleId, MuscleVolume>;
-  dispatch: Dispatch<PlanAction>;
 }) {
   const { t } = useI18n();
-  const { mode, muscles } = useCore();
-  const custom = muscles.filter((m) => isCustomTarget(volume[m.id].muscle, mode)).length;
+  const custom = useCustomTargets(volume);
+  if (editing) {
+    return <button type="button" className="primary-btn targets-btn" onClick={() => setEditing(false)}>{t.done}</button>;
+  }
+  const note = custom > 0 ? t.customCount(custom) : undefined;
+  return (
+    <button
+      type="button"
+      className="ghost-btn ghost-btn--sm targets-btn"
+      onClick={() => setEditing(true)}
+      title={note}
+      aria-label={note ? `${t.editTargets} (${note})` : undefined}
+    >
+      {t.editTargets}
+      {custom > 0 && <span className="targets-btn__n" aria-hidden="true">{custom}</span>}
+    </button>
+  );
+}
+
+/** Solo mientras se editan las metas: qué significa dejar un campo vacío y volver a las del sistema. */
+export function TargetsEditBar({ volume, dispatch, onReset }: {
+  volume: Record<MuscleId, MuscleVolume>;
+  dispatch: Dispatch<PlanAction>;
+  onReset: () => void;
+}) {
+  const { t } = useI18n();
+  const custom = useCustomTargets(volume);
   return (
     <div className="targets-bar">
-      {editing ? (
-        <>
-          <span className="targets-bar__hint">{t.targetsHint}</span>
-          {custom > 0 && (
-            <button type="button" className="link-btn" onClick={() => {
-                dispatch({ type: 'resetTargets' });
-                onReset();
-              }}>
-              <Reset size={12} /> {t.resetTargets}
-            </button>
-          )}
-          <button type="button" className="primary-btn" onClick={() => setEditing(false)}>{t.done}</button>
-        </>
-      ) : (
-        <>
-          {custom > 0 && <span className="targets-bar__hint">{t.customCount(custom)}</span>}
-          <button type="button" className="ghost-btn ghost-btn--sm" onClick={() => setEditing(true)}>{t.editTargets}</button>
-        </>
+      <span className="targets-bar__hint">{t.targetsHint}</span>
+      {custom > 0 && (
+        <button type="button" className="link-btn" onClick={() => {
+            dispatch({ type: 'resetTargets' });
+            onReset();
+          }}>
+          <Reset size={12} /> {t.resetTargets}
+        </button>
       )}
     </div>
   );
@@ -109,11 +131,12 @@ export function VolumePanel({ plan, volume, hover, setHover, dragging, dispatch 
 
   return (
     <aside className="panel" aria-label={t.volumeByMuscle}>
-      <div className="panel__head">
-        <h2>{t.volumeByMuscle}</h2>
+      <h2 className="panel__title">{t.volumeByMuscle}</h2>
+      <div className="panel__ctrl">
         <SortToggle sort={sort} onChange={setSort} />
+        <TargetsButton editing={editing} setEditing={setEditing} volume={volume} />
       </div>
-      <TargetsToolbar editing={editing} setEditing={setEditing} volume={volume} dispatch={dispatch} onReset={() => setRev((r) => r + 1)} />
+      {editing && <TargetsEditBar volume={volume} dispatch={dispatch} onReset={() => setRev((r) => r + 1)} />}
       <div className="legend">
         {plan.sessions.map((s, i) => (
           <span key={s.id} className="legend__item">
@@ -141,6 +164,7 @@ export function VolumePanel({ plan, volume, hover, setHover, dragging, dispatch 
                   <TargetEditor
                     key={`${mv.muscle.id}-${rev}`}
                     muscle={mv.muscle}
+                    stepper
                     onChange={(target) => dispatch({ type: 'setTarget', muscle: mv.muscle.id, target })}
                   />
                 ) : undefined

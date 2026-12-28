@@ -33,7 +33,7 @@ Cuenta con un sistema propio de créditos por ejercicio (100/50/30 %), metas mí
 - Animaciones (27 dic 2026): de StrengthLog, que permite usarlas con enlace a la fuente en proyectos no comerciales; VolumenPlan es gratuito: una herramienta para ver de forma sencilla el volumen semanal y parte del portafolio del autor. Se piden a StrengthLog solo al abrir una ficha. Se descartaron free-exercise-db (sus imágenes no son de dominio público), Lyfta (son de Gymvisual), MuscleWiki y ExRx (no permiten copiarlas).
 - Ficha breve (27 dic 2026): en la Semana, el buscador y el Mapa solo va la animación, con "Ver ficha completa" (lleva a Ejercicios con ese ejercicio abierto); con mapa y claves en el teléfono quedaba muy larga, y en el computador, una cuadrícula recargada. Sin animación, se muestra la ficha completa.
 - Aductores (27 dic 2026): grupo propio de la pierna. Antes la aducción contaba como Glúteo 50 por falta de grupo.
-- Core: abdomen y oblicuos por defecto (página pública); rotación y antirrotación como opción para deportes de giro, que es como lo usa el autor. Se elige en Reglas.
+- Core: abdomen y oblicuos por defecto (página pública); rotación y antirrotación como opción para deportes con giros, lanzamientos o golpes (el autor lo usa para el vóley). Se elige en Reglas.
 - Créditos ajustables (28 dic 2026), en Reglas: solo los 89 ejercicios que reparten entre varios músculos; el principal (100) no se cambia; el resto, 0–60 en los pasos del sistema, y se pueden añadir músculos (no rotación ni antirrotación). El aviso deja claro que los del sistema siguen la técnica estándar y que cambiarlos tiene sentido si la técnica o la carga cambian lo que trabaja, o para una cuenta más estricta. Valen para toda la semana; la frecuencia solo cambia si un crédito cruza el 50.
 - Importar de Lyfta: pegar el texto de entrenamiento, revisar el conteo de series efectivas por ejercicio (reglas del proyecto) y escribirlo en una sesión (reemplazar, añadir o nueva). La importación siempre pasa por una vista previa editable.
 - Frecuencia por músculo: puntos por sesión bajo cada barra; cuenta una sesión con 2+ series efectivas de créditos del 50 % o más. La meta de frecuencia es la de la rutina de agosto 2026 y ya no se edita (28 dic 2026): la cumplen las sesiones donde se reparte cada músculo.
@@ -43,7 +43,7 @@ Cuenta con un sistema propio de créditos por ejercicio (100/50/30 %), metas mí
 - Solo volumen: sin RIR, cargas ni repeticiones.
 - PC: las 4 sesiones caben desde 1280 px; con 5 o más hay desplazamiento horizontal.
 - Teléfono: una pestaña por sesión, "Mover a" y "Duplicar en" en lugar de arrastrar, y volumen en una hoja inferior.
-- Metas semanales editables por músculo (mínimo y techo opcional), guardadas con el plan.
+- Metas semanales editables por músculo (mínimo y techo opcional), guardadas con el plan. En el computador, con − y + a los lados de cada campo (también se puede escribir); el mínimo nunca pasa del máximo, y lo mal escrito vuelve a la meta vigente al salir del campo. En el teléfono se escriben con el teclado numérico.
 - Abierto: edición de créditos por ejercicio y una vista de análisis (volumen por sesión, esfuerzo con RIR), por decidir dónde va o si hace falta.
 
 ## Product Principles

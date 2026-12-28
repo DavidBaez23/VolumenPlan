@@ -80,8 +80,7 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang, view, pag
     <div className="app">
       <header className="shell">
         <div className="shell__title">
-          <span className="brand">VolumenPlan</span>
-          <h1>{plan.title}</h1>
+          <h1 className="brand">VolumenPlan</h1>
         </div>
         {view === 'semana' && (
         <div className="shell__count">
@@ -109,9 +108,11 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang, view, pag
         </div>
         )}
         <span className="shell__total">{t.setsInWeek(total)}</span>
-        <button type="button" className="shell-link" onClick={importer.open}>
-          <Clipboard size={13} /> {t.importLyfta}
-        </button>
+        {view === 'semana' && (
+          <button type="button" className="shell-link" onClick={importer.open}>
+            <Clipboard size={13} /> {t.importLyfta}
+          </button>
+        )}
         <button type="button" className="shell-link" onClick={onReset}>
           <Reset size={13} /> {t.resetExample}
         </button>
