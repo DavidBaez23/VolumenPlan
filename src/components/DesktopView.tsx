@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type Dispatch, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { DAYS } from '../data/defaultPlan';
 import { useFlip } from '../lib/useFlip';
+import { CreditsFoot, useCredits } from './Credits';
 import { DaySelect } from './DaySelect';
 import { useReorder } from './ReorderSessions';
 import { EXERCISE_BY_ID } from '../data/exercises';
@@ -63,6 +64,7 @@ export function DesktopView({ plan, volume, dispatch, onWelcome, onTour, onLang,
   const report = useReport(plan, week);
   const backup = useBackup(plan, dispatch, week);
   const reorder = useReorder(plan, dispatch, 'desktop');
+  const creditsInfo = useCredits();
   // Las columnas siguen el orden de la semana: al cambiar un día, la sesión se desliza a su lugar.
   const rowRef = useRef<HTMLDivElement>(null);
   useFlip(rowRef, plan.sessions.map((s) => s.id));
@@ -192,6 +194,8 @@ export function DesktopView({ plan, volume, dispatch, onWelcome, onTour, onLang,
         <VolumePanel plan={plan} volume={volume} hover={hover} setHover={setHover} dragging={!!dragUid} dispatch={dispatch} />
       </main>
       {page}
+      <CreditsFoot onOpen={creditsInfo.open} />
+      {creditsInfo.dialog}
       {removal.dialog}
       {importer.dialog}
       {newWeek.dialog}

@@ -1167,3 +1167,13 @@ button, input, select { font: inherit; color: inherit; }
 .has-grip .tick--phone { width: 34px; border-radius: 8px; }
 .wmeter__split { display: flex; min-width: 4px; height: 100%; }
 .wmeter__split .wmeter__seg { min-width: 2px; }
+
+/* ---------- Créditos y licencias ---------- */
+.appfoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; padding: 18px 24px 22px; font-size: 13px; color: var(--ink-3); }
+.appfoot--phone { padding: 14px 4px 8px; }
+.confirm.credits { max-width: min(540px, calc(100vw - 32px)); }
+.credits__list { margin: 12px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.credits__list dt { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.credits__list dd { margin: 2px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+.confirm p.credits__links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; }
+.credits__links a { font-size: 13.5px; font-weight: 600; color: var(--focus); }

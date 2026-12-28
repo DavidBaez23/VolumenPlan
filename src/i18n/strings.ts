@@ -487,6 +487,26 @@ const es = {
   tourWeek: 'Aquí ves las fechas y el avance. Al final, descarga el informe y empieza la semana nueva.',
   tourViewsT: 'Mapa, Ejercicios y Reglas',
   tourViews: 'El cuerpo de la semana, las fichas con técnica y cómo cuenta cada ejercicio.',
+  // Créditos y licencias
+  creditsOpen: 'Créditos y licencias',
+  creditsFoot: 'VolumenPlan es gratuito y sin fines comerciales.',
+  aboutTitle: 'Créditos y licencias',
+  creditsLead: 'VolumenPlan es una herramienta gratuita y sin fines comerciales, hecha por David Báez. No tiene anuncios ni cobra por nada, y tus datos se quedan en tu navegador.',
+  creditsCodeT: 'Código',
+  creditsCode: 'Licencia PolyForm Noncommercial 1.0.0: puedes usarlo, estudiarlo y cambiarlo para fines no comerciales, citando al autor.',
+  creditsAnimT: 'Animaciones de los ejercicios',
+  creditsAnim: 'De StrengthLog, que permite usarlas en proyectos no comerciales con enlace a la fuente. No se copian: se cargan desde StrengthLog al abrir una ficha, y cada ficha enlaza su página.',
+  creditsCuesT: 'Claves de técnica',
+  creditsCues: 'Escritas con palabras propias a partir de las guías de StrengthLog, el ACE y REP Fitness. Cada ficha enlaza su fuente.',
+  creditsBodyT: 'Mapa muscular',
+  creditsBody: 'Siluetas adaptadas de react-native-body-highlighter (licencia MIT, © 2022 ELABBASSI Hicham).',
+  creditsFontT: 'Tipografías',
+  creditsFont: 'Barlow y Barlow Semi Condensed (SIL Open Font License 1.1, © 2017 The Barlow Project Authors).',
+  creditsBrandT: 'Marcas',
+  creditsBrand: 'Los nombres de ejercicio en inglés siguen los de Lyfta para facilitar el paso a esa app. VolumenPlan no está afiliado a Lyfta, StrengthLog ni a ninguna otra marca mencionada.',
+  creditsNotices: 'Avisos completos de terceros',
+  creditsLicense: 'Licencia del código',
+  creditsRepo: 'Repositorio',
 };
 
 export type Strings = typeof es;
@@ -954,6 +974,26 @@ const en: Strings = {
   tourWeek: 'Dates and progress live here. At the end, download the report and start the new week.',
   tourViewsT: 'Map, Exercises and Rules',
   tourViews: 'The week on the body, exercise guides with technique and how each exercise counts.',
+  // Credits and licenses
+  creditsOpen: 'Credits and licenses',
+  creditsFoot: 'VolumenPlan is free and non-commercial.',
+  aboutTitle: 'Credits and licenses',
+  creditsLead: 'VolumenPlan is a free, non-commercial tool made by David Báez. It has no ads, charges for nothing, and your data stays in your browser.',
+  creditsCodeT: 'Code',
+  creditsCode: 'PolyForm Noncommercial License 1.0.0: you can use, study and change it for non-commercial purposes, crediting the author.',
+  creditsAnimT: 'Exercise animations',
+  creditsAnim: 'From StrengthLog, which allows them in non-commercial projects that link to the source. They aren’t copied: they load from StrengthLog when a guide opens, and each guide links its page.',
+  creditsCuesT: 'Technique cues',
+  creditsCues: 'Written in our own words from the guides of StrengthLog, ACE and REP Fitness. Each guide links its source.',
+  creditsBodyT: 'Muscle map',
+  creditsBody: 'Silhouettes adapted from react-native-body-highlighter (MIT license, © 2022 ELABBASSI Hicham).',
+  creditsFontT: 'Typefaces',
+  creditsFont: 'Barlow and Barlow Semi Condensed (SIL Open Font License 1.1, © 2017 The Barlow Project Authors).',
+  creditsBrandT: 'Trademarks',
+  creditsBrand: 'English exercise names follow Lyfta’s to make moving to that app easy. VolumenPlan isn’t affiliated with Lyfta, StrengthLog or any other brand mentioned.',
+  creditsNotices: 'Full third-party notices',
+  creditsLicense: 'Code license',
+  creditsRepo: 'Repository',
 };
 
 export const STRINGS: Record<Lang, Strings> = { es, en };

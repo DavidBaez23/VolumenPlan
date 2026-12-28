@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type Dispatch, type Re
 import { DAYS } from '../data/defaultPlan';
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { useFlip } from '../lib/useFlip';
+import { CreditsFoot, useCredits } from './Credits';
 import { DaySelect } from './DaySelect';
 import { useReorder } from './ReorderSessions';
 import type { MuscleId } from '../data/muscles';
@@ -143,6 +144,7 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
   const curDate = plan.weekStart ? sessionDate(plan.weekStart, cur.day) : null;
   const backup = useBackup(plan, dispatch, week);
   const reorder = useReorder(plan, dispatch, 'phone');
+  const creditsInfo = useCredits();
   const tabsRef = useRef<HTMLElement>(null);
   useFlip(tabsRef, plan.sessions.map((s) => s.id));
   const curCode = sessionCode(curIndex);
@@ -453,6 +455,7 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
             <Help size={14} /> {t.tourOpen}
           </button>
         </div>
+        <CreditsFoot onOpen={creditsInfo.open} className="appfoot--phone" />
       </div>
 
       <section
@@ -596,6 +599,7 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
       {backup.dialog}
       {report.dialog}
       {reorder.dialog}
+      {creditsInfo.dialog}
     </div>
   );
 }

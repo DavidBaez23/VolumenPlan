@@ -150,11 +150,19 @@ Cada push a `main` despliega en GitHub Pages con el workflow `.github/workflows/
 
 React 19, TypeScript, Vite y Vitest. El informe PDF usa [@react-pdf/renderer](https://react-pdf.org) (MIT), cargado solo al pedir un informe. Sin librerías de UI: el arrastre usa la API nativa del navegador y los estilos son CSS propio. Tipografía Barlow servida desde el propio build. El diseño siguió las reglas de [Impeccable](https://github.com/pbakaus/impeccable); las decisiones están en `PRODUCT.md` y `DESIGN.md`.
 
+## Licencia
+
+VolumenPlan es gratuito y sin fines comerciales. El código está bajo la [PolyForm Noncommercial License 1.0.0](LICENSE.md): se puede usar, estudiar, cambiar y compartir para cualquier fin no comercial (personal, educativo, investigación, organizaciones sin ánimo de lucro), conservando el aviso de copyright de David Báez. El uso comercial no está permitido. Va en línea con las animaciones de StrengthLog, que solo se permiten en proyectos no comerciales.
+
+En la página, "Créditos y licencias" (al pie) resume todo esto.
+
 ## Fuentes y licencias
 
 - **Animaciones de las fichas:** de [StrengthLog](https://www.strengthlog.com/exercise-directory/). Su directorio de ejercicios permite usar sus descripciones, imágenes y videos en un sitio propio si se enlaza a StrengthLog como fuente y el proyecto no es comercial, como VolumenPlan, que es gratuito; cada ficha enlaza la página de donde sale su animación. No se copian al repositorio: el navegador las pide a StrengthLog solo al abrir una ficha (primero la versión de 600 px de su CDN y, si falla, el archivo original). Sin animación que sirva: Kelso, crunch inverso y Garhammer.
 - **Claves de técnica:** escritas con palabras propias a partir de las guías de ejercicios de [StrengthLog](https://www.strengthlog.com/exercise-directory/) (la del ejercicio o, en las variantes de máquina, polea o agarre, la del ejercicio base), del [ACE](https://www.acefitness.org/resources/everyone/exercise-library/) (kickback con mancuerna y crunch inverso) y de [REP Fitness](https://repfitness.com/blogs/training/medicine-ball-rotational-throw) (lanzamiento rotacional). Cada ficha enlaza la suya.
 - **Siluetas del mapa muscular:** adaptadas de [react-native-body-highlighter](https://www.npmjs.com/package/react-native-body-highlighter) (licencia MIT, © 2022 ELABBASSI Hicham). El aviso completo está en `public/THIRD-PARTY-NOTICES.txt`, que se publica con el sitio.
+- **Tipografías:** Barlow y Barlow Semi Condensed, de [The Barlow Project](https://github.com/jpt/barlow) (SIL Open Font License 1.1), incluidas con @fontsource. Su licencia también va en `public/THIRD-PARTY-NOTICES.txt`.
+- **Nombres de Lyfta:** los nombres de ejercicio en inglés siguen los de [Lyfta](https://lyfta.app) para facilitar el paso a esa app. VolumenPlan no está afiliado a Lyfta ni a StrengthLog.
 
 ## Próximos pasos
 
