@@ -46,3 +46,14 @@ describe('animaciones de StrengthLog', () => {
     expect(isAnimated(IMAGES.sidePlank)).toBe(true);
   });
 });
+
+describe('ficha completa por dirección', () => {
+  it('#ejercicios/<id> abre la pestaña Ejercicios con ese ejercicio', async () => {
+    const { exerciseFromHash, fichaHref, viewFromHash } = await import('./view');
+    expect(fichaHref('prensaHSR')).toBe('#ejercicios/prensaHSR');
+    expect(viewFromHash('#ejercicios/prensaHSR')).toBe('ejercicios');
+    expect(exerciseFromHash('#ejercicios/prensaHSR')).toBe('prensaHSR');
+    expect(exerciseFromHash('#ejercicios')).toBeNull();
+    expect(exerciseFromHash('#mapa')).toBeNull();
+  });
+});

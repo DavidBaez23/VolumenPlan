@@ -11,6 +11,7 @@ import { sessionCode, type PlanAction } from '../lib/plan';
 import { searchCatalog } from '../lib/search';
 import type { Plan } from '../lib/types';
 import { useMediaQuery } from '../lib/useMediaQuery';
+import { exerciseFromHash, viewHref } from '../lib/view';
 import { creditText, fmt, type MuscleVolume } from '../lib/volume';
 import { onlySourceOf, principalMuscle, weekAdds, weekUse, type WeekUse } from '../lib/weekMap';
 import ExerciseFicha from './ExerciseFicha';
@@ -112,6 +113,23 @@ export default function LibraryPage({ plan, volume, dispatch, onShowInMap, varia
     if (wide) setPicked(id);
     else setOpenId(id);
   };
+
+  // "Ver ficha completa" desde la Semana o el Mapa llega como #ejercicios/<id>: se abre esa ficha y la dirección
+  // vuelve a #ejercicios, para que recargar no la abra de nuevo.
+  useEffect(() => {
+    const fromHash = () => {
+      const id = exerciseFromHash(window.location.hash);
+      if (!id) return;
+      history.replaceState(null, '', viewHref('ejercicios'));
+      if (!EXERCISE_BY_ID[id]) return;
+      setAdded(null);
+      if (wide) setPicked(id);
+      else setOpenId(id);
+    };
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+    return () => window.removeEventListener('hashchange', fromHash);
+  }, [wide]);
 
   const add = (exerciseId: string, sessionIndex: number) => {
     const s = plan.sessions[sessionIndex];

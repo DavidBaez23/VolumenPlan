@@ -185,6 +185,7 @@ const es = {
   imageFailed: 'No se pudo cargar la imagen.',
   imageSeeOn: 'Verla en StrengthLog',
   fichaAdd: 'Añadir a la sesión',
+  fichaFull: 'Ver ficha completa',
   reorder: 'Arrastra para ordenar',
   reorderName: (name: string) => `Ordenar ${name}: arrástralo o usa las flechas arriba y abajo`,
 
@@ -423,6 +424,7 @@ const en: Strings = {
   imageFailed: "The image didn't load.",
   imageSeeOn: 'See it on StrengthLog',
   fichaAdd: 'Add to session',
+  fichaFull: 'See full details',
   reorder: 'Drag to reorder',
   reorderName: (name) => `Reorder ${name}: drag it or use the up and down arrows`,
 

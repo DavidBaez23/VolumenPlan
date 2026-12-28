@@ -1,6 +1,9 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { EXERCISE_BY_ID } from '../data/exercises';
+import { IMAGES } from '../data/images';
 import { useI18n } from '../i18n/I18n';
+import { fichaHref } from '../lib/view';
+import { ExerciseImage } from './ExerciseImage';
 import { FichaBody, FichaTitle } from './FichaParts';
 import { Close } from './Icons';
 
@@ -10,11 +13,16 @@ interface Props {
   onAdd?: () => void;
   /** Contenido propio de quien abre la ficha (en la biblioteca: el ejercicio en tu semana). */
   extra?: ReactNode;
+  /**
+   * Versión breve (Semana, buscador, Mapa): solo la animación y un botón a la ficha completa en Ejercicios.
+   * Si el ejercicio no tiene animación, muestra la ficha completa.
+   */
+  brief?: boolean;
 }
 
 /** Ficha de un ejercicio: qué trabaja, con qué equipo y cómo se hace. Se abre como diálogo modal. */
-export default function ExerciseFicha({ exerciseId, onClose, onAdd, extra }: Props) {
-  const { t } = useI18n();
+export default function ExerciseFicha({ exerciseId, onClose, onAdd, extra, brief }: Props) {
+  const { t, ex: exLabel } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const ex = EXERCISE_BY_ID[exerciseId];
@@ -28,11 +36,16 @@ export default function ExerciseFicha({ exerciseId, onClose, onAdd, extra }: Pro
 
   if (!ex) return null;
   const close = () => ref.current?.close();
+  const short = brief && !!IMAGES[exerciseId];
+  const openFull = () => {
+    close();
+    window.location.hash = fichaHref(exerciseId);
+  };
 
   return (
     <dialog
       ref={ref}
-      className="ficha"
+      className={`ficha${short ? ' ficha--brief' : ''}`}
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(e) => {
@@ -47,21 +60,33 @@ export default function ExerciseFicha({ exerciseId, onClose, onAdd, extra }: Pro
         </button>
       </div>
 
-      <FichaBody exerciseId={exerciseId} extra={extra} />
+      {short ? (
+        <div className="ficha__brief">
+          <ExerciseImage key={exerciseId} exerciseId={exerciseId} name={exLabel(ex)} />
+        </div>
+      ) : (
+        <FichaBody exerciseId={exerciseId} extra={extra} />
+      )}
 
-      {onAdd && (
+      {(onAdd || short) && (
         <div className="ficha__foot">
-          <button type="button" className="ghost-btn" onClick={close}>{t.close}</button>
-          <button
-            type="button"
-            className="primary-btn primary-btn--lg"
-            onClick={() => {
-              onAdd();
-              close();
-            }}
-          >
-            {t.fichaAdd}
-          </button>
+          {short ? (
+            <button type="button" className="ghost-btn" onClick={openFull}>{t.fichaFull}</button>
+          ) : (
+            <button type="button" className="ghost-btn" onClick={close}>{t.close}</button>
+          )}
+          {onAdd && (
+            <button
+              type="button"
+              className="primary-btn primary-btn--lg"
+              onClick={() => {
+                onAdd();
+                close();
+              }}
+            >
+              {t.fichaAdd}
+            </button>
+          )}
         </div>
       )}
     </dialog>

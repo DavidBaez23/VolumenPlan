@@ -1,7 +1,8 @@
 import { createContext, lazy, Suspense, useCallback, useContext, useState, type ReactNode } from 'react';
 
-// La ficha (mapa muscular, claves de técnica) se carga aparte la primera vez que se abre:
-// el planificador no paga por ella al arrancar.
+// La ficha se carga aparte la primera vez que se abre: el planificador no paga por ella al arrancar.
+// Fuera de la pestaña Ejercicios (Semana, buscador, Mapa) es la versión breve: solo la animación, con
+// un botón a la ficha completa.
 const ExerciseFicha = lazy(() => import('./ExerciseFicha'));
 
 export interface FichaOptions {
@@ -21,7 +22,7 @@ export function FichaProvider({ children }: { children: ReactNode }) {
       {children}
       {open && (
         <Suspense fallback={null}>
-          <ExerciseFicha key={open.id} exerciseId={open.id} onAdd={open.options.onAdd} onClose={() => setOpen(null)} />
+          <ExerciseFicha key={open.id} exerciseId={open.id} brief onAdd={open.options.onAdd} onClose={() => setOpen(null)} />
         </Suspense>
       )}
     </Ctx.Provider>

@@ -2,8 +2,8 @@ import type { Lang } from '../i18n/strings';
 
 // Animaciones de la ficha, de StrengthLog (https://www.strengthlog.com). Su directorio de ejercicios permite
 // usar sus descripciones, imágenes y videos en un sitio propio si se enlaza a StrengthLog como fuente y el
-// proyecto no es comercial. Cada ficha enlaza la página donde aparece su animación. Si VolumenPlan llegara a
-// cobrar, estas imágenes tendrían que salir.
+// proyecto no es comercial, y VolumenPlan es una herramienta gratuita. Cada ficha enlaza la página donde
+// aparece su animación.
 //
 // No se copian al repositorio: se cargan desde StrengthLog solo cuando se abre una ficha.
 //
