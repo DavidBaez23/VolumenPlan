@@ -24,7 +24,8 @@ Cuatro pestañas, arriba en el computador y en el teléfono: **Semana**, **Mapa*
 
 La pestaña Semana sirve para planificar y para seguir la semana mientras pasa. Cada serie está **programada** o **hecha**:
 
-- **Marcar una sesión como hecha**: el círculo de su cabecera (en el teléfono, "Marcar hecha"). Lo programado pasa a hecho de un toque. Si algo salió distinto, cada ejercicio de la sesión hecha se ajusta con sus flechas ("2 de 4 · faltó 2", "No se hizo"). Se desmarca con el mismo botón.
+- **Marcar una sesión como hecha**: el círculo de su cabecera (en el teléfono, "Marcar hecha"). Lo programado pasa a hecho de un toque.
+- **Marcar qué ejercicios se hicieron**: en una sesión hecha cada ejercicio tiene su casilla. Desmarca lo que no hiciste: queda a la vista como "No se hizo · 0 de 3", sin borrarlo, con la opción de pasarlo a otra sesión. Para un ejercicio a medias, sus flechas ("2 de 4 · faltó 2"). La sesión queda "en parte" (casilla ámbar con una raya): tocarla marca todo como hecho; tocar una sesión completa la vuelve a dejar pendiente. Si desmarcas todos los ejercicios, la sesión vuelve a estar pendiente.
 - **Registrar desde Lyfta**: "Importar de Lyfta" marca la sesión como hecha con las series efectivas reales. Antes de registrar se ve cómo queda: completo, parcial, no hecho y extra (lo que hiciste sin tenerlo programado).
 - **Barras y números**: lo hecho va en color sólido y lo que sigue programado, rayado. El número de cada músculo es lo hecho; debajo dice si lo que falta ya está en plan ("8 en plan", con un reloj) o si ni con el plan llegas ("3 sin plan", con alerta). En la frecuencia, los puntos de sesiones sin hacer van tenues.
 - **Reacomodar**: lo pendiente se sigue arrastrando entre sesiones. Lo hecho no se mueve, y una sesión hecha no recibe ejercicios arrastrados. Lo que faltó en una sesión hecha no cuenta en ningún lado hasta que lo pasas a otra con "Pasarlas a S3 · S4" (si ese ejercicio ya está ahí, se suman las series).

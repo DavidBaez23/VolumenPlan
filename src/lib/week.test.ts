@@ -84,6 +84,37 @@ describe('hecho y programado', () => {
   });
 });
 
+describe('casilla por ejercicio', () => {
+  it('desmarcar un ejercicio lo deja a la vista como no hecho, y volver a marcarlo lo completa', () => {
+    const p0 = run(DEFAULT_PLAN, { type: 'markDone', sessionId: 's2', done: true });
+    const hack = uidOf(p0, 's2', 'hack');
+    const p = run(p0, { type: 'toggleDone', uid: hack });
+    expect(item(p, 's2', 'hack')).toMatchObject({ sets: 4, done: 0 });
+    expect(missingOf(p.sessions[1], item(p, 's2', 'hack')!)).toBe(4);
+    expect(item(run(p, { type: 'toggleDone', uid: hack }), 's2', 'hack')).toEqual({ uid: hack, exerciseId: 'hack', sets: 4 });
+    // Un parcial (2 de 4) pasa a hecho completo.
+    const part = run(p0, { type: 'setDone', uid: hack, delta: -2 }, { type: 'toggleDone', uid: hack });
+    expect(item(part, 's2', 'hack')).toEqual({ uid: hack, exerciseId: 'hack', sets: 4 });
+  });
+
+  it('si no se hizo nada, la sesión vuelve a estar pendiente', () => {
+    let p = run(DEFAULT_PLAN, { type: 'markDone', sessionId: 's4', done: true });
+    for (const i of p.sessions[3].items) p = run(p, { type: 'toggleDone', uid: i.uid });
+    expect(p.sessions[3].done).toBe(false);
+    expect(p.sessions[3].items.every((i) => i.done == null)).toBe(true);
+  });
+
+  it('marcar la sesión desde "hecha en parte" deja todo hecho', () => {
+    const p0 = run(DEFAULT_PLAN, { type: 'markDone', sessionId: 's2', done: true });
+    const p = run(p0, { type: 'toggleDone', uid: uidOf(p0, 's2', 'hack') }, { type: 'markDone', sessionId: 's2', done: true });
+    expect(p.sessions[1].items.every((i) => i.done == null)).toBe(true);
+  });
+
+  it('en una sesión sin hacer no hace nada', () => {
+    expect(run(DEFAULT_PLAN, { type: 'toggleDone', uid: uidOf(DEFAULT_PLAN, 's2', 'hack') })).toEqual(DEFAULT_PLAN);
+  });
+});
+
 describe('registrar una sesión (Lyfta)', () => {
   it('cruza lo programado con lo hecho: completo, parcial, no hecho y extra', () => {
     const items = DEFAULT_PLAN.sessions[1].items; // tibiales 2, abducción 3, hack 4, hipThrust 3, prensaHSR 3, curl 3, pantorrilla 3, lumbar 3

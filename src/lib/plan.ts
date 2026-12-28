@@ -26,6 +26,8 @@ export type PlanAction =
   | { type: 'markDone'; sessionId: string; done: boolean }
   /** Excepción en una sesión hecha: series hechas de un ejercicio. */
   | { type: 'setDone'; uid: string; delta: number }
+  /** Casilla de un ejercicio de una sesión hecha: hecho ↔ no se hizo (un parcial pasa a hecho). */
+  | { type: 'toggleDone'; uid: string }
   /** Lleva lo que faltó de un ejercicio de una sesión hecha a una sesión pendiente. */
   | { type: 'passMissing'; uid: string; toSessionId: string }
   | { type: 'duplicate'; uid: string; toSessionId: string; beforeUid?: string | null }
@@ -43,6 +45,11 @@ const isDoneSession = (plan: Plan, id: string) => !!plan.sessions.find((s) => s.
 /** Copia de un ejercicio como programado, sin nada de lo hecho. */
 const asPlanned = (i: PlanItem, uid: string): PlanItem => ({ uid, exerciseId: i.exerciseId, sets: i.sets });
 const clampSets = (n: number) => Math.min(20, Math.max(1, Math.round(n)));
+/** Una sesión hecha en la que no se hizo nada vuelve a estar pendiente: sigue en plan, con todo programado. */
+const settle = (s: Session): Session =>
+  s.done && s.items.length > 0 && s.items.every((i) => !i.extra && i.done === 0)
+    ? { ...s, done: false, items: s.items.map((i) => asPlanned(i, i.uid)) }
+    : s;
 
 export function planReducer(plan: Plan, action: PlanAction): Plan {
   switch (action.type) {
@@ -128,14 +135,15 @@ export function planReducer(plan: Plan, action: PlanAction): Plan {
     case 'markDone':
       return mapSessions(plan, (s) => {
         if (s.id !== action.sessionId) return s;
-        if (action.done) return { ...s, done: true };
+        // Marcar (también desde "hecha en parte") deja todo lo programado como hecho; lo extra se queda.
+        if (action.done) return { ...s, done: true, items: s.items.map((i) => (i.extra ? i : asPlanned(i, i.uid))) };
         // Al desmarcar todo vuelve a ser programado; lo que se hizo de más deja de serlo.
         return { ...s, done: false, items: s.items.map((i) => asPlanned(i, i.uid)) };
       });
     case 'setDone':
       return mapSessions(plan, (s) => {
         if (!s.done || !s.items.some((i) => i.uid === action.uid)) return s;
-        return {
+        return settle({
           ...s,
           items: s.items.map((i) => {
             if (i.uid !== action.uid) return i;
@@ -143,7 +151,17 @@ export function planReducer(plan: Plan, action: PlanAction): Plan {
             if (i.extra) return { uid: i.uid, exerciseId: i.exerciseId, sets: n, extra: true };
             return n === i.sets ? asPlanned(i, i.uid) : { ...i, done: n };
           }),
-        };
+        });
+      });
+    case 'toggleDone':
+      return mapSessions(plan, (s) => {
+        const it = s.items.find((i) => i.uid === action.uid);
+        if (!s.done || !it || it.extra) return s;
+        const full = (it.done ?? it.sets) >= it.sets;
+        return settle({
+          ...s,
+          items: s.items.map((i) => (i.uid !== it.uid ? i : full ? { ...asPlanned(i, i.uid), done: 0 } : asPlanned(i, i.uid))),
+        });
       });
     case 'passMissing': {
       const from = sessionOf(plan, action.uid);

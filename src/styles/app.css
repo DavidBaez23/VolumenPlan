@@ -844,9 +844,12 @@ button, input, select { font: inherit; color: inherit; }
 
 /* Casilla redonda de "sesión hecha" */
 .donebtn { flex: none; width: 32px; height: 32px; margin-right: -2px; border: 0; padding: 0; border-radius: 50%; background: transparent; display: grid; place-items: center; color: #a3adba; }
-.donebtn:hover { color: var(--zona); background: #e7f4ec; }
+
 .donemark__tick { opacity: 0; transition: opacity 0.15s ease-out; stroke-dasharray: 14; stroke-dashoffset: 0; }
-.donebtn:hover .donemark__tick { opacity: 0.55; }
+@media (hover: hover) {
+  .donebtn:hover { color: var(--zona); background: #e7f4ec; }
+  .donebtn:hover .donemark__tick { opacity: 0.55; }
+}
 .donebtn.is-done { color: var(--zona); }
 .donebtn.is-done:hover { background: #e7f4ec; }
 .donebtn.is-done .donemark__ring, .donepill.is-done .donemark__ring { fill: currentColor; }
@@ -903,3 +906,28 @@ button, input, select { font: inherit; color: inherit; }
 .reg__row--parcial .reg__icon, .reg__row--parcial .reg__val { color: var(--falta); }
 .reg__row--nada .reg__icon, .reg__row--nada .reg__val { color: var(--ink-3); }
 .reg__row--extra .reg__icon, .reg__row--extra .reg__val { color: var(--focus); }
+
+/* Casilla de cada ejercicio en una sesión hecha, y "hecha en parte" */
+.tick { flex: none; width: 24px; height: 24px; margin-left: -4px; border: 0; padding: 0; border-radius: 50%; background: transparent; display: grid; place-items: center; color: #a3adba; }
+.tick .donemark__ring, .tick .donemark__dash { transition: fill 0.15s ease-out, stroke 0.15s ease-out; }
+@media (hover: hover) {
+  .tick--off:hover { color: var(--zona); }
+  .tick--off:hover .donemark__tick { opacity: 0.55; }
+}
+.tick--on, .tick--extra { color: var(--zona); }
+.tick--extra { color: var(--focus); }
+.tick--on .donemark__ring, .tick--extra .donemark__ring, .tick--part .donemark__ring { fill: currentColor; }
+.tick--on .donemark__tick, .tick--extra .donemark__tick { opacity: 1; stroke: #fff; }
+.tick--on .donemark__tick { animation: tick-draw 0.28s var(--ease) both; }
+.tick--part { color: var(--falta); }
+.donemark__dash { stroke: #fff; }
+.tick--phone { align-self: stretch; width: 40px; height: auto; min-height: 44px; margin: 0; border-radius: 10px 0 0 10px; }
+.donebtn.is-part { color: var(--falta); }
+.donebtn.is-part:hover { background: #fff3df; }
+.donebtn.is-part .donemark__ring { fill: currentColor; }
+.donepill.is-part { background: #fff3df; border-color: #e3b469; color: #7a4600; }
+.donepill.is-part svg { color: var(--falta); }
+.donepill.is-part .donemark__ring { fill: currentColor; }
+.col__state.is-part, .tab__part { color: var(--falta); }
+.tab__part { margin: 0 -3px 0 -2px; }
+.col__state.is-part .donemark__ring, .tab__part .donemark__ring { fill: currentColor; }

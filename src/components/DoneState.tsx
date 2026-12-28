@@ -1,6 +1,7 @@
 import { useI18n } from '../i18n/I18n';
 import type { PlanItem } from '../lib/types';
-import { Alert, Check, Close, Plus } from './Icons';
+import type { Session } from '../lib/types';
+import { Alert, Check, Close, DoneMark, PartialMark, Plus } from './Icons';
 
 /** Cómo quedó un ejercicio de una sesión hecha: icono y texto, nunca solo color. */
 export function DoneState({ item, doneSets, missing }: { item: PlanItem; doneSets: number; missing: number }) {
@@ -31,4 +32,39 @@ export function DoneState({ item, doneSets, missing }: { item: PlanItem; doneSet
       <Check size={12} /> {doneSets === item.sets ? t.cardDoneFull : t.cardDoneOf(doneSets, item.sets)}
     </span>
   );
+}
+
+/** Casilla de un ejercicio en una sesión hecha: hecho (verde), en parte (ámbar) o no hecho (vacía). */
+export function ItemTick({ item, name, onToggle, className = '' }: { item: PlanItem; name: string; onToggle: () => void; className?: string }) {
+  const { t } = useI18n();
+  if (item.extra) {
+    return (
+      <span className={`tick tick--extra ${className}`} title={t.cardExtra} aria-hidden="true">
+        <DoneMark size={22} />
+      </span>
+    );
+  }
+  const done = item.done ?? item.sets;
+  const state = done === 0 ? 'off' : done < item.sets ? 'part' : 'on';
+  const label = state === 'on' ? t.tickOff(name) : t.tickOn(name);
+  return (
+    <button
+      type="button"
+      className={`tick tick--${state} ${className}`}
+      aria-pressed={state === 'on' ? true : state === 'part' ? 'mixed' : false}
+      aria-label={label}
+      title={label}
+      onClick={onToggle}
+    >
+      {state === 'part' ? <PartialMark size={22} /> : <DoneMark size={22} />}
+    </button>
+  );
+}
+
+export type SessionMark = 'off' | 'on' | 'part';
+
+/** Estado de la casilla de una sesión: sin hacer, hecha o hecha en parte (algo programado no se hizo). */
+export function sessionMark(s: Session): SessionMark {
+  if (!s.done) return 'off';
+  return s.items.some((i) => !i.extra && (i.done ?? i.sets) < i.sets) ? 'part' : 'on';
 }

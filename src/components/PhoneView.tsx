@@ -12,8 +12,8 @@ import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
 import { useBottomSheet, type SheetState } from '../lib/useBottomSheet';
-import { Check, ChevronDown, ChevronUp, Clipboard, DoneMark, Grip, Info, Minus, Plus, Reset, Trash } from './Icons';
-import { DoneState } from './DoneState';
+import { Check, ChevronDown, ChevronUp, Clipboard, DoneMark, Grip, Info, Minus, PartialMark, Plus, Reset, Trash } from './Icons';
+import { DoneState, ItemTick, sessionMark } from './DoneState';
 import { LastWeek, PhoneWeek, PhoneWeekActions, useNewWeek } from './WeekBar';
 import { useSortable } from '../lib/useSortable';
 import { useFicha } from './FichaContext';
@@ -133,6 +133,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page,
   const newWeek = useNewWeek(week);
   const curCode = sessionCode(curIndex);
   const curPlanned = cur.items.reduce((a, i) => a + (i.extra ? 0 : i.sets), 0);
+  const curMark = sessionMark(cur);
   // Sesiones que aún pueden recibir ejercicios: las que no están hechas.
   const openSessions = plan.sessions.map((s, i) => ({ s, i })).filter(({ s }) => !s.done);
   useEffect(() => {
@@ -217,7 +218,8 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page,
               onClick={() => pickTab(s.id)}
             >
               <span className="chip" style={{ background: c.fill, color: c.ink }}>{sessionCode(i)}</span>
-              {s.done && <Check size={13} className="tab__done" />}
+              {sessionMark(s) === 'on' && <Check size={13} className="tab__done" />}
+              {sessionMark(s) === 'part' && <PartialMark size={13} className="tab__part" />}
               {sessionSets(s)}
             </button>
           );
@@ -239,12 +241,13 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page,
           />
           <button
             type="button"
-            className={`donepill${cur.done ? ' is-done' : ''}`}
-            aria-pressed={!!cur.done}
-            aria-label={cur.done ? t.unmarkDone(curCode) : t.markDone(curCode)}
-            onClick={() => dispatch({ type: 'markDone', sessionId: cur.id, done: !cur.done })}
+            className={`donepill${curMark === 'on' ? ' is-done' : curMark === 'part' ? ' is-part' : ''}`}
+            aria-pressed={curMark === 'on' ? true : curMark === 'part' ? 'mixed' : false}
+            aria-label={curMark === 'on' ? t.unmarkDone(curCode) : curMark === 'part' ? t.markPartial(curCode, sessionDone(cur), curPlanned) : t.markDone(curCode)}
+            onClick={() => dispatch({ type: 'markDone', sessionId: cur.id, done: curMark !== 'on' })}
           >
-            <DoneMark size={18} /> {cur.done ? t.doneShort : t.markDoneShort}
+            {curMark === 'part' ? <PartialMark size={18} /> : <DoneMark size={18} />}
+            {curMark === 'on' ? t.doneShort : curMark === 'part' ? t.partShort : t.markDoneShort}
           </button>
           {removal.canRemove && (
             <button type="button" className="icon-btn icon-btn--soft phone__del" onClick={() => removal.ask(cur.id)} aria-label={t.deleteSession(curCode)}>
@@ -269,8 +272,9 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page,
               className={`pcard${selected ? ' is-selected' : ''}${dragging ? ' is-dragging' : ''}${cur.done ? ' is-done' : ''}`}
               style={{ ...(selected ? { borderColor: color.fill, boxShadow: `0 0 0 1px ${color.fill}` } : undefined), ...sortable.itemStyle(item.uid) }}
             >
-              <div className={`pcard__main${cur.items.length > 1 ? ' has-grip' : ''}`}>
-                {cur.items.length > 1 && (
+              <div className={`pcard__main${cur.done || cur.items.length > 1 ? ' has-grip' : ''}`}>
+                {cur.done && <ItemTick item={item} name={exLabel(ex)} className="tick--phone" onToggle={() => dispatch({ type: 'toggleDone', uid: item.uid })} />}
+                {!cur.done && cur.items.length > 1 && (
                   <button
                     type="button"
                     className="pcard__grip"

@@ -12,9 +12,9 @@ import type { Week } from '../lib/useWeek';
 import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
-import { Check, ChevronDown, ChevronUp, Clipboard, Copy, DoneMark, Info, Minus, Plus, Reset, Trash } from './Icons';
+import { Check, ChevronDown, ChevronUp, Clipboard, Copy, DoneMark, Info, Minus, PartialMark, Plus, Reset, Trash } from './Icons';
 import { LastWeek, useNewWeek, WeekBar } from './WeekBar';
-import { DoneState } from './DoneState';
+import { DoneState, ItemTick, sessionMark } from './DoneState';
 import { AlsoIn } from './AlsoIn';
 import { useFicha } from './FichaContext';
 import { useImportLyfta } from './ImportLyfta';
@@ -215,6 +215,8 @@ function SessionColumn(props: ColumnProps) {
     }
   };
   const planned = s.items.reduce((a, i) => a + (i.extra ? 0 : i.sets), 0);
+  const mark = sessionMark(s);
+  const markLabel = mark === 'on' ? t.unmarkDone(code) : mark === 'part' ? t.markPartial(code, sessionDone(s), planned) : t.markDone(code);
 
   return (
     <div
@@ -254,8 +256,8 @@ function SessionColumn(props: ColumnProps) {
                 · {t.toMuscle(fromThis > 0 ? `+${fmt(fromThis)}` : '0', muscleLabel(muscle.id))}
               </span>
             ) : s.done ? (
-              <span className="col__state">
-                · <Check size={12} /> {t.sessionDoneSub(sessionDone(s), planned)}
+              <span className={mark === 'part' ? 'col__state is-part' : 'col__state'}>
+                · {mark === 'part' ? <PartialMark size={12} /> : <Check size={12} />} {t.sessionDoneSub(sessionDone(s), planned)}
               </span>
             ) : (
               <span>· {t.nSets(sessionSets(s))}</span>
@@ -269,13 +271,14 @@ function SessionColumn(props: ColumnProps) {
         )}
         <button
           type="button"
-          className={`donebtn${s.done ? ' is-done' : ''}`}
-          aria-pressed={!!s.done}
-          aria-label={s.done ? t.unmarkDone(code) : t.markDone(code)}
-          title={s.done ? t.unmarkDone(code) : t.markDone(code)}
-          onClick={() => dispatch({ type: 'markDone', sessionId: s.id, done: !s.done })}
+          className={`donebtn${mark === 'on' ? ' is-done' : mark === 'part' ? ' is-part' : ''}`}
+          aria-pressed={mark === 'on' ? true : mark === 'part' ? 'mixed' : false}
+          aria-label={markLabel}
+          title={markLabel}
+          // Casilla de tres estados: sin hacer → hecha; en parte → hecha; hecha → sin hacer.
+          onClick={() => dispatch({ type: 'markDone', sessionId: s.id, done: mark !== 'on' })}
         >
-          <DoneMark size={24} />
+          {mark === 'part' ? <PartialMark size={24} /> : <DoneMark size={24} />}
         </button>
       </div>
 
@@ -298,6 +301,7 @@ function SessionColumn(props: ColumnProps) {
           }}
           onSets={(d) => dispatch(s.done ? { type: 'setDone', uid: item.uid, delta: d } : { type: 'setSets', uid: item.uid, delta: d })}
           onPass={(toSessionId) => dispatch({ type: 'passMissing', uid: item.uid, toSessionId })}
+          onToggle={() => dispatch({ type: 'toggleDone', uid: item.uid })}
           onDuplicate={(toSessionId) => dispatch({ type: 'duplicate', uid: item.uid, toSessionId })}
           onRemove={() => {
             dispatch({ type: 'remove', uid: item.uid });
@@ -342,6 +346,7 @@ interface CardProps {
   onDragOverCard: () => void;
   onSets: (delta: number) => void;
   onPass: (toSessionId: string) => void;
+  onToggle: () => void;
   onDuplicate: (toSessionId: string) => void;
   onRemove: () => void;
   onMoveBy: (step: number) => void;
@@ -403,6 +408,7 @@ function ExerciseCard(p: CardProps) {
         onMouseEnter={() => p.onHover(true)}
         onMouseLeave={() => p.onHover(false)}
       >
+        {done && <ItemTick item={p.item} name={exLabel(ex)} onToggle={p.onToggle} />}
         <div className="card__body">
           <div className="card__name" lang={lang}>{exLabel(ex)}</div>
           {muscle && value != null && credit != null ? (

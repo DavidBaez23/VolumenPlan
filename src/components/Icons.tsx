@@ -51,3 +51,5 @@ export const Calendar = (p: IconProps) => <Icon {...p}><rect x="4" y="5.5" width
 export const ArrowRight = (p: IconProps) => <Icon strokeWidth={2.4} {...p}><path d="M5 12h14M13 6l6 6-6 6" /></Icon>;
 /** Casilla redonda de "sesión hecha": el círculo siempre, la palomita cuando está hecha (o al pasar el cursor). */
 export const DoneMark = (p: IconProps) => <Icon strokeWidth={2.6} {...p}><circle className="donemark__ring" cx="12" cy="12" r="9.5" /><path className="donemark__tick" d="M7.8 12.4l2.9 2.9 5.6-5.8" /></Icon>;
+/** Casilla "hecha en parte": el círculo con una raya (estado intermedio). */
+export const PartialMark = (p: IconProps) => <Icon strokeWidth={2.6} {...p}><circle className="donemark__ring" cx="12" cy="12" r="9.5" /><path className="donemark__dash" d="M8 12h8" /></Icon>;
