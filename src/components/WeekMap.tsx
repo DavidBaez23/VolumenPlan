@@ -2,9 +2,9 @@ import { BODY_BACK, BODY_FRONT, OUTLINE_BACK, OUTLINE_FRONT, type BodyRegion } f
 import type { MuscleId } from '../data/muscles';
 import { useI18n } from '../i18n/I18n';
 import { BODY_HAIR, BODY_OFF, BODY_SKIN, REGIONS, SKIN, type BodyView } from '../lib/bodyRegions';
-import type { StatusKind } from '../lib/volume';
-import { FIG_CENTER, FIG_TRANSFORM, LABEL_BOX, MAP_H, MAP_W, placeLabels, type MapFills } from '../lib/weekMap';
-import { Alert, ArrowUp, Check } from './Icons';
+import type { WeekKind } from '../lib/volume';
+import { FIG_CENTER, FIG_TRANSFORM, LABEL_BOX, MAP_H, MAP_W, PLAN_ONLY_FILL, placeLabels, type MapFills } from '../lib/weekMap';
+import { Alert, ArrowUp, Check, Clock } from './Icons';
 
 /** Lo que dice la etiqueta de un grupo. `kind` decide el icono del estado; 'pct' (vista de una sesión) no lleva. */
 export interface MuscleLabel {
@@ -12,7 +12,7 @@ export interface MuscleLabel {
   name: string;
   value: string;
   status: string;
-  kind: StatusKind | 'pct';
+  kind: WeekKind | 'pct';
   color: string;
 }
 
@@ -20,6 +20,7 @@ export function StatusIcon({ kind, size = 12 }: { kind: MuscleLabel['kind']; siz
   if (kind === 'falta') return <Alert size={size} className="ico-falta" />;
   if (kind === 'zona') return <Check size={size} className="ico-zona" />;
   if (kind === 'pasa') return <ArrowUp size={size} className="ico-pasa" />;
+  if (kind === 'plan') return <Clock size={size} className="ico-plan" />;
   return null;
 }
 
@@ -30,6 +31,18 @@ interface FigureProps {
   selected: MuscleId | null;
   hovered: MuscleId | null;
   onPick: (view: BodyView, region: BodyRegion) => void;
+}
+
+/** Rayado de lo que solo está en plan: gris del cuerpo con franjas azul claro (lo usa PLAN_ONLY_FILL). */
+function PlanPattern() {
+  return (
+    <defs>
+      <pattern id="vp-map-plan" patternUnits="userSpaceOnUse" width="18" height="18" patternTransform="rotate(45)">
+        <rect width="18" height="18" fill={BODY_OFF} />
+        <rect width="8" height="18" fill="#9cc4f6" />
+      </pattern>
+    </defs>
+  );
 }
 
 /** Una figura del dibujo con las regiones pintadas. Tocar una región elige su músculo; el elegido va contorneado. */
@@ -77,6 +90,7 @@ export function LabeledMap({ fills, labels, selected, hovered, onHover, onSelect
   return (
     <div className="wmap">
       <svg className="wmap__svg" viewBox={`0 0 ${MAP_W} ${MAP_H}`} aria-hidden="true" focusable="false">
+        <PlanPattern />
         <g transform={FIG_TRANSFORM.front}>
           <Figure view="front" fills={fills} titles={titles.front} selected={selected} hovered={hovered} onPick={onPick} />
         </g>
@@ -113,7 +127,11 @@ export function LabeledMap({ fills, labels, selected, hovered, onHover, onSelect
             onBlur={() => onHover(null)}
           >
             <span className="wlabel__name">
-              <i className="wlabel__sw" style={{ background: l.color }} aria-hidden="true" />
+              <i
+                className={l.color === PLAN_ONLY_FILL ? 'wlabel__sw is-plan' : 'wlabel__sw'}
+                style={l.color === PLAN_ONLY_FILL ? undefined : { background: l.color }}
+                aria-hidden="true"
+              />
               {l.name}
             </span>
             <span className="wlabel__val">
@@ -133,6 +151,7 @@ export function CompactMap({ fills, selected, hovered, onPick, titles }: Omit<Ma
   return (
     <div className="wmap wmap--compact">
       <svg className="wmap__svg" viewBox="40 90 1368 1265" aria-hidden="true" focusable="false">
+        <PlanPattern />
         <Figure view="front" fills={fills} titles={titles.front} selected={selected} hovered={hovered} onPick={onPick} />
         <Figure view="back" fills={fills} titles={titles.back} selected={selected} hovered={hovered} onPick={onPick} />
       </svg>

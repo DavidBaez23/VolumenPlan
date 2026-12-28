@@ -18,8 +18,10 @@ import {
   MAP_W,
   mapFills,
   mapRows,
+  metCount,
   mostMissing,
   NO_TARGET_FILL,
+  PLAN_ONLY_FILL,
   onlySourceOf,
   placeLabels,
   principalMuscle,
@@ -190,5 +192,52 @@ describe('pestañas y búsqueda', () => {
     const found = [...r.common, ...r.more].map((e) => e.id);
     expect(found.every((id) => only.has(id))).toBe(true);
     expect(found.slice(0, 2).sort()).toEqual(['gironda', 'jalon']);
+  });
+});
+
+describe('el mapa cuenta lo hecho, como la Semana', () => {
+  // S1 hecha; S3 hecha en parte (solo 1 de 3 series del primer ejercicio); el resto pendiente.
+  const sessions = DEFAULT_PLAN.sessions.map((s, i) =>
+    i === 0 ? { ...s, done: true } : i === 2 ? { ...s, done: true, items: s.items.map((it, j) => (j === 0 ? { ...it, done: 1 } : { ...it, done: 0 })) } : s,
+  );
+  const volume = computeVolume(sessions, undefined, 'simple');
+  const all = ids('simple');
+
+  it('con lo hecho solo suman las sesiones hechas, y lo que faltó no cuenta', () => {
+    const done = mapRows(volume, all, null, 'hecho');
+    const plan = mapRows(volume, all, null, 'plan');
+    for (const id of all) {
+      expect(done[id].total).toBeCloseTo(volume[id].done, 5);
+      expect(plan[id].total).toBeCloseTo(volume[id].total, 5);
+      expect(done[id].parts.every((p) => p.done)).toBe(true);
+      // La barra de la columna lleva todo: lo hecho y lo que sigue en plan.
+      expect(done[id].all).toEqual(plan[id].all);
+    }
+    expect(metCount(done, all).met).toBeLessThan(metCount(plan, all).met);
+  });
+
+  it('con lo hecho, lo que aún no se toca pero está en plan va rayado, no gris', () => {
+    const done = mapRows(volume, all, null, 'hecho');
+    const fills = mapFills(done, all, true);
+    const onlyPlan = all.filter((id) => volume[id].done === 0 && volume[id].pending > 0);
+    expect(onlyPlan.length).toBeGreaterThan(0);
+    for (const id of onlyPlan) expect(fills.muscle[id]).toBe(PLAN_ONLY_FILL);
+    // Sin la opción (el informe PDF), gris como siempre.
+    for (const id of onlyPlan) expect(mapFills(done, all).muscle[id]).not.toBe(PLAN_ONLY_FILL);
+  });
+
+  it('una sesión pendiente no pinta nada con lo hecho; con lo programado, lo que aportará', () => {
+    const pending = sessions.findIndex((s) => !s.done);
+    const done = mapRows(volume, all, pending, 'hecho');
+    const plan = mapRows(volume, all, pending, 'plan');
+    expect(all.every((id) => done[id].total === 0)).toBe(true);
+    expect(all.some((id) => plan[id].total > 0)).toBe(true);
+  });
+
+  it('lo que falta con lo hecho: primero lo que ni con el plan llega, luego lo que falta hacer de lo programado', () => {
+    const list = mostMissing(volume, all, 30, 'hecho');
+    const kinds = list.map((r) => r.kind);
+    expect(kinds.indexOf('plan')).toBeGreaterThan(kinds.lastIndexOf('falta'));
+    expect(list.filter((r) => r.kind === 'falta').map((r) => r.id)).toEqual(mostMissing(volume, all, 30, 'plan').map((r) => r.id));
   });
 });

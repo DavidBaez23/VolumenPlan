@@ -8,7 +8,7 @@ import { addDays, dayIndex, dayShort, todayIso, weekRangeLong, weekWhen } from '
 import type { Plan, Session } from './types';
 import { computeVolume } from './volume';
 import { doneOf, missingOf } from './week';
-import { mapFills, type MapFills, type MapRow } from './weekMap';
+import { mapFills, mapRows, type MapFills } from './weekMap';
 
 /** Lo que muestra el informe de una semana: todo calculado sobre lo hecho, no sobre lo programado. */
 
@@ -127,8 +127,8 @@ export function buildReport({ weekStart, sessions, targets, mode, custom, recomm
 
   const withMin = muscles.filter((m) => m.min != null);
   const withFreq = visible.filter((m) => volume[m.id].muscle.freq != null);
-  const doneRows: Record<MuscleId, MapRow> = {} as Record<MuscleId, MapRow>;
-  for (const id of ids) doneRows[id] = { muscle: volume[id].muscle, parts: volume[id].parts.filter((p) => p.done), total: volume[id].done };
+  // El mapa del informe cuenta lo hecho, igual que la pestaña Mapa en su modo por defecto.
+  const doneRows = mapRows(volume, ids, null, 'hecho');
 
   const scale = Math.max(12, ...muscles.map((m) => m.done + m.pending + 1), ...muscles.map((m) => (m.max ?? m.min ?? 0) + 1));
 

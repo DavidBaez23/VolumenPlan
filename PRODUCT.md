@@ -25,6 +25,7 @@ Cuenta con un sistema propio de créditos por ejercicio (100/50/30 %), metas mí
 ## Capabilities and Constraints
 - Cuatro pestañas: Semana (planificar), Mapa (cómo queda el cuerpo trabajado en la semana), Ejercicios (el catálogo con sus fichas) y Reglas (cómo se cuenta, modo de core y créditos ajustables). En el teléfono van arriba, debajo del título: abajo chocarían con la hoja de volumen de la Semana.
 - Mapa: cuerpo de frente y espalda pintado por la meta mínima cubierta (cuatro tonos, sin meta y sin series aparte), con etiquetas y líneas al dibujo en pantallas anchas; músculo elegido con sus aportes y "Falta trabajo" a su lado, y filtro por sesión. El hombro lateral no tiene zona propia en el dibujo: su color va en la etiqueta.
+- Mapa con lo hecho (28 dic 2026): por defecto cuenta lo hecho, como el número de la Semana; "Con lo programado" muestra cómo quedará. Con lo hecho, lo que solo está en plan va rayado, y etiquetas, panel y "Falta trabajo" usan los estados de la Semana (en plan, sin plan, en zona).
 - Ejercicios: tarjetas con el mapa muscular pequeño, equipo, series en tu semana y técnica exigente; búsqueda, filtros y "Solo mi semana"; la ficha muestra además el papel del ejercicio en tu semana, y desde ella se añade a una sesión o se ve en el mapa.
 - Selector de cuántas sesiones tiene la semana (1 a 7).
 - Ejercicios con número de series dentro de cada sesión; se mueven o se duplican entre sesiones.

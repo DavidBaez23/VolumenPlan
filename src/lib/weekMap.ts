@@ -4,7 +4,7 @@ import type { Credits } from '../data/exercises';
 import { MUSCLES, type Muscle, type MuscleId } from '../data/muscles';
 import { BODY_OFF, type BodyView } from './bodyRegions';
 import type { Session } from './types';
-import { round1, statusOf, type Contribution, type MuscleVolume } from './volume';
+import { round1, statusOf, weekStatus, weekUrgency, type Contribution, type MuscleVolume } from './volume';
 
 const EPS = 0.05;
 
@@ -14,6 +14,8 @@ const EPS = 0.05;
 export const COVER_STEPS = ['#6aabf1', '#3d88e0', '#1f5fb4', '#0e3d7e'] as const;
 /** Grupo trabajado que no tiene meta mínima. */
 export const NO_TARGET_FILL = '#b7c0cc';
+/** Con lo hecho: grupo sin nada hecho que sí tiene series en plan. Rayado (patrón del SVG del mapa). */
+export const PLAN_ONLY_FILL = 'url(#vp-map-plan)';
 
 /** 'none' = no recibe series; 'sin' = recibe pero no tiene meta; 0–3 = paso de la meta cubierta. */
 export type Cover = 'none' | 'sin' | 0 | 1 | 2 | 3;
@@ -84,21 +86,39 @@ export function regionOwner(
   return c.find((id) => muscleOf(id).min != null) ?? c[0] ?? null;
 }
 
+/**
+ * Qué cuenta el mapa: 'hecho' (lo de las sesiones marcadas hechas, igual que el número de la Semana) o 'plan'
+ * (lo hecho más lo que sigue programado: cómo quedará la semana).
+ */
+export type MapMode = 'hecho' | 'plan';
+
 /** Lo que el mapa muestra de cada grupo: la semana entera o solo lo que aporta una sesión. */
 export interface MapRow {
   muscle: Muscle;
+  /** Lo que pinta el mapa: según el modo, lo hecho o lo hecho más lo programado. */
   total: number;
+  /** Los aportes que suman a `total`. */
   parts: Contribution[];
+  /** Todos los aportes (hechos y en plan) de la semana o de la sesión, para la barra partida. */
+  all: Contribution[];
 }
 
-export function mapRows(volume: Record<MuscleId, MuscleVolume>, ids: MuscleId[], session: number | null): Record<MuscleId, MapRow> {
+export function mapRows(volume: Record<MuscleId, MuscleVolume>, ids: MuscleId[], session: number | null, mode: MapMode = 'plan'): Record<MuscleId, MapRow> {
   const out = {} as Record<MuscleId, MapRow>;
   for (const id of ids) {
     const mv = volume[id];
-    const parts = session == null ? mv.parts : mv.parts.filter((p) => p.sessionIndex === session);
-    out[id] = { muscle: mv.muscle, parts, total: session == null ? mv.total : parts.reduce((a, p) => a + p.value, 0) };
+    const all = session == null ? mv.parts : mv.parts.filter((p) => p.sessionIndex === session);
+    const parts = mode === 'hecho' ? all.filter((p) => p.done) : all;
+    const total = session == null ? (mode === 'hecho' ? mv.done : mv.total) : parts.reduce((a, p) => a + p.value, 0);
+    out[id] = { muscle: mv.muscle, parts, all, total };
   }
   return out;
+}
+
+/** Cuántos grupos con meta mínima la cubren con lo que cuenta el mapa. */
+export function metCount(rows: Record<MuscleId, MapRow>, ids: MuscleId[]): { met: number; of: number } {
+  const withTarget = ids.filter((id) => rows[id].muscle.min != null);
+  return { met: withTarget.filter((id) => rows[id].total >= rows[id].muscle.min! - EPS).length, of: withTarget.length };
 }
 
 export interface MapFills {
@@ -108,10 +128,18 @@ export interface MapFills {
   muscle: Partial<Record<MuscleId, string>>;
 }
 
-export function mapFills(rows: Record<MuscleId, MapRow>, ids: MuscleId[]): MapFills {
+/**
+ * Color de cada región y de cada grupo. Con `planOnly`, un grupo sin nada que contar pero con series en plan
+ * va rayado en lugar de gris: se ve que viene, sin confundirlo con lo que no se trabaja.
+ */
+export function mapFills(rows: Record<MuscleId, MapRow>, ids: MuscleId[], planOnly = false): MapFills {
   const visible = new Set(ids);
   const muscle: Partial<Record<MuscleId, string>> = {};
-  for (const id of ids) muscle[id] = coverFill(coverOf(rows[id].total, rows[id].muscle.min));
+  for (const id of ids) {
+    const r = rows[id];
+    const cover = coverOf(r.total, r.muscle.min);
+    muscle[id] = planOnly && cover === 'none' && r.all.some((p) => p.value > EPS) ? PLAN_ONLY_FILL : coverFill(cover);
+  }
   const paint = (view: BodyView) => {
     const m = new Map<BodyRegion, string>();
     for (const region of Object.keys(REGION_MUSCLES[view]) as BodyRegion[]) {
@@ -199,19 +227,38 @@ export function placeLabels(ids: MuscleId[]): PlacedLabel[] {
 
 // ---------- Listas ----------
 
-/** Los grupos con más series por debajo de su meta mínima, de mayor a menor faltante. */
-export function mostMissing(volume: Record<MuscleId, MuscleVolume>, ids: MuscleId[], n = 5): { id: MuscleId; gap: number }[] {
+export interface MissingRow {
+  id: MuscleId;
+  gap: number;
+  /** 'falta' = ni con lo programado llega; 'plan' = lo que falta ya está programado (solo con lo hecho). */
+  kind: 'falta' | 'plan';
+}
+
+/**
+ * Lo que falta trabajar. Con lo programado: los grupos que no llegan a su meta mínima, de mayor a menor faltante.
+ * Con lo hecho, como "Lo que más falta" de la Semana: primero lo que ni con el plan llega, luego lo que falta
+ * hacer de lo programado.
+ */
+export function mostMissing(volume: Record<MuscleId, MuscleVolume>, ids: MuscleId[], n = 5, mode: MapMode = 'plan'): MissingRow[] {
+  if (mode === 'hecho') {
+    return ids
+      .map((id) => ({ id, st: weekStatus(volume[id]) }))
+      .filter((r) => r.st.kind === 'falta' || r.st.kind === 'plan')
+      .sort((a, b) => weekUrgency(b.st) - weekUrgency(a.st) || MUSCLES.findIndex((m) => m.id === a.id) - MUSCLES.findIndex((m) => m.id === b.id))
+      .slice(0, n)
+      .map((r) => ({ id: r.id, gap: r.st.gap, kind: r.st.kind as 'falta' | 'plan' }));
+  }
   return ids
     .map((id) => ({ id, status: statusOf(volume[id].muscle, volume[id].total) }))
     .filter((r) => r.status.kind === 'falta')
     .sort((a, b) => b.status.gap - a.status.gap || MUSCLES.findIndex((m) => m.id === a.id) - MUSCLES.findIndex((m) => m.id === b.id))
     .slice(0, n)
-    .map((r) => ({ id: r.id, gap: r.status.gap }));
+    .map((r) => ({ id: r.id, gap: r.status.gap, kind: 'falta' as const }));
 }
 
 /** Músculo que se muestra al abrir el mapa: el que más falta; si no falta nada, el primero con series. */
-export function defaultMuscle(volume: Record<MuscleId, MuscleVolume>, ids: MuscleId[]): MuscleId {
-  return mostMissing(volume, ids, 1)[0]?.id ?? ids.find((id) => volume[id].total > EPS) ?? ids[0];
+export function defaultMuscle(volume: Record<MuscleId, MuscleVolume>, ids: MuscleId[], mode: MapMode = 'plan'): MuscleId {
+  return mostMissing(volume, ids, 1, mode)[0]?.id ?? ids.find((id) => volume[id].total > EPS) ?? ids[0];
 }
 
 // ---------- Ejercicios en la semana ----------

@@ -74,11 +74,13 @@ Además:
 
 ![Pestaña Mapa: el cuerpo de frente y de espalda pintado por la meta cubierta, con una etiqueta por músculo](docs/mapa.png)
 
-- El cuerpo de frente y de espalda pintado según cuánto de su meta mínima cubre la semana cada músculo, en cuatro tonos de azul (menos del 50 %, 50–79 %, 80–99 % y cumplida), gris para los grupos sin meta y gris claro para los que no reciben series.
+- El cuerpo de frente y de espalda pintado según cuánto de su meta mínima cubre cada músculo, en cuatro tonos de azul (menos del 50 %, 50–79 %, 80–99 % y cumplida), gris para los grupos sin meta y gris claro para los que no reciben series.
+- **Hecho o con lo programado**: por defecto el mapa cuenta lo hecho, igual que el número de la Semana: solo las sesiones marcadas hechas, y lo que faltó en ellas no cuenta. Un músculo sin nada hecho pero con series en plan va rayado. "Con lo programado" muestra cómo quedará la semana. Arriba del dibujo, una línea dice cuántas metas mínimas se cubren ("Lo hecho cubre 6 de 16 metas mínimas"). La elección se recuerda en el navegador.
+- Con lo hecho, las etiquetas, el músculo elegido y "Falta trabajo" usan los estados de la Semana ("3 en plan", "7 sin plan", "en zona"); la barra del músculo es la de la Semana (hecho sólido, en plan rayado), la frecuencia separa sesiones hechas y en plan, y en "De dónde sale" lo programado lleva el chip rayado y un reloj.
 - En el computador, cada músculo lleva su etiqueta con una línea al dibujo: nombre, series frente a la meta y estado ("faltan 5.1", "en zona", "sin meta"). El dibujo y las etiquetas crecen y se encogen juntos con el ancho; en ventanas angostas y en el teléfono queda el dibujo solo, con un selector de músculo.
 - Tocar un músculo (en el dibujo o en su etiqueta) muestra de qué ejercicios y sesiones sale su volumen, con su frecuencia; el nombre de cada ejercicio abre su ficha. Los hombros comparten zona en el dibujo: tocar uno otra vez pasa del anterior (o posterior) al lateral.
-- Filtro por sesión: con una sesión elegida, el mapa muestra lo que esa sesión aporta a la meta semanal de cada músculo.
-- "Falta trabajo", a la derecha bajo el músculo elegido, lista los cinco músculos más lejos de su meta mínima.
+- Filtro por sesión: con una sesión elegida, el mapa muestra lo que esa sesión aporta a la meta semanal de cada músculo. Con lo hecho, una sesión pendiente se ve rayada y el mapa lo avisa.
+- "Falta trabajo", a la derecha bajo el músculo elegido, lista cinco músculos: con lo hecho, primero los que ni con el plan llegan y luego lo que falta hacer de lo programado; con lo programado, los más lejos de su meta mínima.
 
 ### Ejercicios
 
