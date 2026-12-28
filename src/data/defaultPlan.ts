@@ -1,5 +1,6 @@
 import type { Lang } from '../i18n/strings';
 import { mondayOf } from '../lib/dates';
+import { translateSessionName } from '../lib/onboarding';
 import type { Plan, Session } from '../lib/types';
 
 // Semana de ejemplo: Bloque Leicester (diciembre 2026), solo las series que cuentan para el volumen.
@@ -76,6 +77,7 @@ export function translatePlanNames(plan: Plan, from: Lang, to: Lang): Plan {
       if (k >= 0) name = b.sessions[k][0];
       const m = s.name.match(NEW_SESSION[from]);
       if (m) name = newSession(to, m[1]);
+      if (k < 0 && !m) name = translateSessionName(s.name, from, to) ?? name;
       const d = DAYS[from].indexOf(s.day);
       return { ...s, name, day: d >= 0 ? DAYS[to][d] : s.day };
     }),

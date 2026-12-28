@@ -107,6 +107,8 @@ export interface HistoryWeek {
   weekStart: string;
   sessions: Session[];
   targets: Plan['targets'];
+  /** Las metas recomendadas que regían esa semana (si venía de la bienvenida). */
+  recommended?: Plan['recommended'];
   summary: WeekSummary;
 }
 

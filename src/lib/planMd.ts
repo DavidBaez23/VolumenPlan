@@ -33,6 +33,8 @@ const T = {
     week: (range: string) => `Esta semana, ${range}`,
     template: 'Semana tipo',
     targets: 'Metas propias',
+    recommended: 'Metas recomendadas',
+    headFreq: '| Músculo | Mínimo | Máximo | Sesiones |',
     settings: 'Ajustes',
     lyfta: 'Nombres de Lyfta aprendidos',
     history: 'Semanas anteriores',
@@ -56,6 +58,8 @@ const T = {
     week: (range: string) => `This week, ${range}`,
     template: 'Typical week',
     targets: 'Own targets',
+    recommended: 'Recommended targets',
+    headFreq: '| Muscle | Minimum | Maximum | Sessions |',
     settings: 'Settings',
     lyfta: 'Learned Lyfta names',
     history: 'Previous weeks',
@@ -110,6 +114,16 @@ export function planToMd(data: SavedPlan, lang: Lang, now = new Date()): string 
     out.push('');
   }
 
+  const rec = Object.entries(data.plan.recommended ?? {}) as [MuscleId, Target][];
+  if (rec.length) {
+    out.push(`## ${w.recommended}`);
+    const p = data.plan.profile;
+    if (p) out.push(`<!-- perfil zonas=${p.zones.join(',')} dias=${p.days.join(',')} rutina=${p.split} -->`);
+    out.push('', w.headFreq, '|---|---|---|---|');
+    for (const [id, t] of rec) out.push(`| ${muscleName(id, lang)} | ${t.min ?? w.noTarget} | ${t.min == null ? '' : t.max ?? w.noCap} | ${t.freq ?? ''} |`);
+    out.push('');
+  }
+
   out.push(`## ${w.settings}`, '', `- ${w.core(data.core)}`);
   for (const [id, c] of Object.entries(data.credits)) {
     const list = (Object.entries(c) as [MuscleId, number][])
@@ -154,9 +168,10 @@ const muscleIndex = new Map<string, MuscleId>();
 for (const m of MUSCLES) for (const n of [m.name, m.short, MUSCLE_EN[m.id].name, MUSCLE_EN[m.id].short]) muscleIndex.set(norm(n), m.id);
 const muscleIdFor = (name: string) => muscleIndex.get(norm(name)) ?? null;
 
-type Section = 'week' | 'template' | 'targets' | 'settings' | 'lyfta' | 'history' | null;
+type Section = 'week' | 'template' | 'targets' | 'recommended' | 'settings' | 'lyfta' | 'history' | null;
 function sectionOf(title: string): Section {
   const t = norm(title);
+  if (t.startsWith('metas recomendadas') || t.startsWith('recommended targets')) return 'recommended';
   if (t.startsWith('esta semana') || t.startsWith('this week')) return 'week';
   if (t.startsWith('semana tipo') || t.startsWith('typical week')) return 'template';
   if (t.startsWith('metas') || t.includes('targets')) return 'targets';
@@ -180,6 +195,8 @@ export function mdToPlan(text: string): MdRead {
   const template: Session[] = [];
   const history: { weekStart: string | null; summary: WeekSummary | null; sessions: Session[] }[] = [];
   const targets: Partial<Record<MuscleId, Target>> = {};
+  const recommended: Partial<Record<MuscleId, Target>> = {};
+  let profile: Plan['profile'] | undefined;
   const credits: Record<string, Record<string, number>> = {};
   const lyftaNames: Record<string, string> = {};
   let core: CoreMode = 'simple';
@@ -205,6 +222,11 @@ export function mdToPlan(text: string): MdRead {
     if (date) {
       if (section === 'week') weekStart = date[1];
       else if (section === 'history' && history.length) history[history.length - 1].weekStart = date[1];
+      continue;
+    }
+    const prof = line.match(/^<!--\s*(?:perfil|profile)\s+(?:zonas|zones)=([\w,]*)\s+(?:dias|days)=([\d,]*)\s+(?:rutina|split)=(\w+)\s*-->$/i);
+    if (prof) {
+      profile = { zones: prof[1].split(',').filter(Boolean), days: prof[2].split(',').filter(Boolean).map(Number), split: prof[3] };
       continue;
     }
     if (line.startsWith('<!--')) continue;
@@ -264,13 +286,18 @@ export function mdToPlan(text: string): MdRead {
       continue;
     }
 
-    if (section === 'targets' && line.startsWith('|')) {
+    if ((section === 'targets' || section === 'recommended') && line.startsWith('|')) {
       const cells = line.split('|').slice(1, -1).map((c) => c.trim());
       const id = cells[0] ? muscleIdFor(cells[0]) : null;
       if (!id) continue;
       const min = NO_VALUE.has(norm(cells[1] ?? '')) ? null : num(cells[1]);
       const maxRaw = NO_VALUE.has(norm(cells[2] ?? '')) ? null : num(cells[2] ?? '');
-      targets[id] = { min, max: min == null || maxRaw == null || maxRaw < min ? null : maxRaw };
+      const t: Target = { min, max: min == null || maxRaw == null || maxRaw < min ? null : maxRaw };
+      if (section === 'recommended') {
+        const f = NO_VALUE.has(norm(cells[3] ?? '')) ? null : num(cells[3] ?? '');
+        t.freq = f != null && Number.isInteger(f) && f <= 7 ? f : null;
+        recommended[id] = t;
+      } else targets[id] = t;
       continue;
     }
 
@@ -309,6 +336,8 @@ export function mdToPlan(text: string): MdRead {
   if (sessions.length === 0) return { ok: false, error: 'plan' };
   const start = weekStart && isIsoDate(weekStart) ? mondayOf(parseIso(weekStart)) : mondayOf(new Date());
   const plan: Plan = { version: 1, title: '', weekStart: start, sessions, targets };
+  if (Object.keys(recommended).length) plan.recommended = recommended;
+  if (profile) plan.profile = profile;
   const hist: HistoryWeek[] = history
     .filter((h): h is { weekStart: string; summary: WeekSummary; sessions: Session[] } => !!h.weekStart && isIsoDate(h.weekStart) && !!h.summary)
     // Las metas de cada semana anterior no van en el archivo: se toman las de ahora.

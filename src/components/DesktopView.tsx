@@ -12,7 +12,7 @@ import type { Week } from '../lib/useWeek';
 import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
-import { Backup, Check, ChevronDown, ChevronUp, Clipboard, Copy, DoneMark, Info, Minus, PartialMark, Plus, Reset, Trash } from './Icons';
+import { Backup, Check, ChevronDown, ChevronUp, Clipboard, Copy, DoneMark, Info, Minus, PartialMark, Plus, Help, NewPlan, Trash } from './Icons';
 import { LastWeek, StaleWeek, useNewWeek, WeekBar } from './WeekBar';
 import { useReport } from './ReportDialog';
 import { sessionDate, shortDate, todayIso } from '../lib/dates';
@@ -33,7 +33,8 @@ interface Props {
   plan: Plan;
   volume: Record<MuscleId, MuscleVolume>;
   dispatch: Dispatch<PlanAction>;
-  onReset: () => void;
+  onWelcome: () => void;
+  onTour: () => void;
   onLang: (l: Lang) => void;
   view: View;
   /** Pestaña Mapa o Ejercicios; con null se ve la Semana. */
@@ -43,7 +44,7 @@ interface Props {
 
 type Over = { sessionId: string; beforeUid: string | null } | null;
 
-export function DesktopView({ plan, volume, dispatch, onReset, onLang, view, page, week }: Props) {
+export function DesktopView({ plan, volume, dispatch, onWelcome, onTour, onLang, view, page, week }: Props) {
   const { t } = useI18n();
   const [hover, setHover] = useState<Hover>(null);
   const [dragUid, setDragUid] = useState<string | null>(null);
@@ -127,8 +128,11 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang, view, pag
         <button type="button" className="shell-link" onClick={backup.open}>
           <Backup size={13} /> {t.backup}
         </button>
-        <button type="button" className="shell-link" onClick={onReset}>
-          <Reset size={13} /> {t.resetExample}
+        <button type="button" className="shell-link" onClick={onWelcome}>
+          <NewPlan size={13} /> {t.welcomeOpen}
+        </button>
+        <button type="button" className="shell-link" onClick={onTour}>
+          <Help size={13} /> {t.tourOpen}
         </button>
         <LangToggle onChange={onLang} />
         <ViewNav view={view} variant="shell" />

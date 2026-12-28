@@ -36,6 +36,10 @@ export interface Plan {
   /** Lunes de la semana en curso ('AAAA-MM-DD'). */
   weekStart?: string;
   sessions: Session[];
-  /** Metas cambiadas por el usuario; los grupos que no aparecen usan la meta del sistema. */
+  /** Metas cambiadas por el usuario; los grupos que no aparecen usan la meta recomendada (o la del sistema). */
   targets?: Partial<Record<MuscleId, Target>>;
+  /** Metas recomendadas por la bienvenida (con su frecuencia): reemplazan a las del sistema como punto de partida. */
+  recommended?: Partial<Record<MuscleId, Target>>;
+  /** Lo que se eligió en la bienvenida, para volver a abrirla con esas respuestas. */
+  profile?: { zones: string[]; days: number[]; split: string };
 }

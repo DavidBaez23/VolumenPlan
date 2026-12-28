@@ -84,7 +84,7 @@ function ReportDialog({ plan, week, onClose }: { plan: Plan; week: Week; onClose
         <p>{t.reportLead}</p>
         <ul className="rep__list">
           {row(week.weekStart, t.reportThis, weekRangeShort(week.weekStart, lang), () =>
-            download({ weekStart: week.weekStart, sessions: plan.sessions, targets: plan.targets }),
+            download({ weekStart: week.weekStart, sessions: plan.sessions, targets: plan.targets, recommended: plan.recommended }),
           )}
         </ul>
         {week.history.length > 0 && (
@@ -93,7 +93,7 @@ function ReportDialog({ plan, week, onClose }: { plan: Plan; week: Week; onClose
             <ul className="rep__list">
               {week.history.map((h) =>
                 row(h.weekStart, weekRangeShort(h.weekStart, lang), t.reportMet(h.summary.met, h.summary.targets), () =>
-                  download({ weekStart: h.weekStart, sessions: h.sessions, targets: h.targets }),
+                  download({ weekStart: h.weekStart, sessions: h.sessions, targets: h.targets, recommended: h.recommended ?? plan.recommended }),
                 ),
               )}
             </ul>

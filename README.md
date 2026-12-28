@@ -18,6 +18,19 @@ Así, 4 series de press inclinado con mancuernas suman 4 a Pecho, 2 a Hombro ant
 
 ## Funciones
 
+### Bienvenida
+
+La primera vez, dos preguntas arman una semana completa:
+
+1. **¿Qué quieres priorizar?** Cuatro objetivos con su mapa del cuerpo (equilibrado, salto y potencia, tren superior, tren inferior) o las zonas sueltas (pierna, glúteo, pantorrilla, espalda, pecho, hombro, brazos, core). Lo prioritario sube su meta unas 4 series por semana (en los grupos grandes, de 8 a 12); lo demás se queda en un mínimo que se sostiene con pocos días.
+2. **¿Qué días puedes entrenar?** Con los días elegidos (hasta 6) se propone la rutina: cuerpo completo con 1 a 3 días, torso y pierna con 4, torso y pierna más empuje, tirón y pierna con 5, empuje, tirón y pierna dos veces con 6, cada una con sus alternativas. Debajo, cómo queda la semana (sesión y series por día) y en cuántos músculos se llega a la meta mínima; si no se llega en todos, lo dice y sugiere un día más.
+
+"Crear mi semana" pone las sesiones con ejercicios básicos de cualquier gym y sube series (hasta 5 por ejercicio y 28 por sesión) hasta acercar cada músculo a su meta. Esas metas pasan a ser las **recomendadas**: "Volver a las metas recomendadas" regresa a ellas. "Ver un ejemplo" carga la semana de muestra en su lugar. Después, "Crear rutina" vuelve a abrir la bienvenida con lo elegido la última vez; reemplaza esta semana y la semana tipo, y el historial se conserva.
+
+Luego un recorrido de cinco pasos señala las sesiones, el volumen por músculo, cómo marcar lo hecho, la barra de la semana y las demás pestañas. Se puede saltar, y "Cómo se usa" lo repite.
+
+### Pestañas
+
 Cuatro pestañas, arriba en el computador y en el teléfono: **Semana**, **Mapa**, **Ejercicios** y **Reglas**. La pestaña abierta queda en la dirección (`#mapa`, `#ejercicios`, `#reglas`), así que el botón atrás y recargar la página funcionan.
 
 ### Semana
@@ -47,15 +60,15 @@ Además:
 - Aductores como grupo propio de la pierna (meta de partida: 6 series y 1 sesión). La aducción en máquina o en polea y el Copenhague dinámico les dan 100 %; las sentadillas profundas y la prensa, lo mismo que al glúteo (en la sentadilla completa crecen casi igual, Kubo 2019); bisagras y zancadas, 30 %.
 - Core en dos modos, en la pestaña Reglas: por defecto, abdomen y oblicuos (la rotación y la antirrotación cuentan como oblicuos); para deportes con giros, lanzamientos o golpes, core rotacional y core antirrotación como grupos propios. El modo se recuerda en el navegador.
 - Español e inglés con un botón ES / EN. En español (el idioma por defecto) los ejercicios tienen nombre en español, como "Press Banca Plano con Mancuernas". En inglés llevan el nombre exacto de [Lyfta](https://lyfta.app), para armar aquí el volumen y luego la rutina en esa app. El buscador encuentra en los dos idiomas.
-- Metas semanales editables por músculo (mínimo y techo opcional): "Editar metas" está junto al orden de la lista; en el computador se suben y bajan con − y + (el mínimo nunca pasa del máximo) y en el teléfono se escriben. "Volver a las metas del sistema" las restablece. La meta de frecuencia no se edita: es la del sistema, y la semana la cumple según en cuántas sesiones repartes cada músculo.
+- Metas semanales editables por músculo (mínimo y techo opcional): "Editar metas" está junto al orden de la lista; en el computador se suben y bajan con − y + (el mínimo nunca pasa del máximo) y en el teléfono se escriben. "Volver a las metas recomendadas" las restablece (las de la bienvenida o, si no se pasó por ella, las del sistema). La meta de frecuencia no se edita: es la del sistema, y la semana la cumple según en cuántas sesiones repartes cada músculo.
 - Frecuencia por músculo: un punto por sesión bajo cada barra. Una sesión cuenta si le da al grupo 2 o más series efectivas sumando solo los créditos del 50 % o más; si aporta menos, el punto queda como aro. Al lado, cuántas sesiones cuentan frente a la meta (por defecto, la de la tabla de frecuencias de la rutina de agosto 2026).
 - Quitar un ejercicio en el computador: la X aparece en la esquina izquierda de la tarjeta, lejos de las flechas de series, y se llena de rojo al pasar el cursor.
 - Las tarjetas de un ejercicio repetido muestran en qué otras sesiones está ("También en S3").
 - Importar de Lyfta: se pega el texto de entrenamiento que comparte la app y se ve, ejercicio por ejercicio, cuántas series efectivas cuenta y por qué. No cuentan el calentamiento, las feeder ni las series vacías; izquierda + derecha = 1 y una serie de un lado sin pareja no cuenta; Myo Reps (rest-pause), drop set y las demás técnicas cuentan 1. Cada número y cada emparejamiento con el catálogo se puede corregir antes de registrar la sesión como hecha (o crear una nueva ya hecha), y los emparejamientos corregidos se recuerdan.
 - Eliminar cualquier sesión desde su cabecera (o la última con "−"). Si tiene ejercicios, una ventana pide confirmación; vacía, se quita directo. Siempre queda al menos una.
 - En el teléfono: pestañas por sesión; los ejercicios se ordenan dentro de la sesión arrastrándolos desde el asa ⠿ (la lista se desplaza sola cerca de los bordes, y con teclado se usan las flechas sobre el asa); "Mover a" y "Duplicar en" para pasarlos a otra sesión; y una hoja inferior con el volumen y las metas que se arrastra entre tres alturas (oculta, corta y completa). Sube sola al tocar un ejercicio y se aparta mientras buscas uno para añadir.
-- El plan, lo hecho y la semana tipo se guardan en el navegador; "Restablecer ejemplo" vuelve a la semana de muestra.
-- Copia de seguridad ("Mi plan"): un archivo `.md` que se lee como un documento y se puede editar a mano, con esta semana y lo hecho, la semana tipo, las metas propias, el modo de core, los créditos ajustados, los nombres de Lyfta aprendidos y las semanas anteriores. Se carga aquí o en otro dispositivo; los nombres de ejercicio valen en español o en inglés (Lyfta), y antes de cargar se ve qué trae el archivo y qué ejercicios no se reconocen. También se acepta el `.json` de la primera versión.
+- El plan, lo hecho y la semana tipo se guardan en el navegador; "Crear rutina" arma otra semana desde la bienvenida, que también ofrece la de muestra.
+- Copia de seguridad ("Mi plan"): un archivo `.md` que se lee como un documento y se puede editar a mano, con esta semana y lo hecho, la semana tipo, las metas propias y las recomendadas (con lo elegido en la bienvenida), el modo de core, los créditos ajustados, los nombres de Lyfta aprendidos y las semanas anteriores. Se carga aquí o en otro dispositivo; los nombres de ejercicio valen en español o en inglés (Lyfta), y antes de cargar se ve qué trae el archivo y qué ejercicios no se reconocen. También se acepta el `.json` de la primera versión.
 
 ### Mapa
 
@@ -116,6 +129,7 @@ Cada push a `main` despliega en GitHub Pages con el workflow `.github/workflows/
 | `src/lib/credits.ts` | Créditos ajustados: qué ejercicios se ajustan, el principal fijo, los pasos y cómo se guardan |
 | `src/i18n/strings.ts` | Textos de la interfaz en español e inglés |
 | `src/data/defaultPlan.ts` | Semana de ejemplo |
+| `src/lib/onboarding.ts` | Bienvenida: zonas y objetivos, metas recomendadas (normal y prioridad), rutinas por número de días, sus ejercicios de partida y cómo se suben las series |
 | `src/lib/volume.ts` | Cálculo de volumen (hecho y en plan) y estado frente a la meta |
 | `src/lib/weekMap.ts` | Colores del mapa de la semana, qué músculo pinta cada región y dónde va cada etiqueta |
 | `src/data/bodyAnchors.ts` | Cajas de las regiones del dibujo y el punto al que apunta cada etiqueta |
@@ -141,4 +155,4 @@ React 19, TypeScript, Vite y Vitest. El informe PDF usa [@react-pdf/renderer](ht
 
 - Una vista de análisis (volumen por sesión, esfuerzo real con el RIR de las sesiones importadas): pendiente de decidir dónde va y si hace falta.
 - Cuentas de usuario y planes en la nube (backend desplegado en Heroku).
-- Exportar e importar planes.
+- Más plantillas en la bienvenida (con poco equipo, en casa).

@@ -1,8 +1,7 @@
 import type { MouseEventHandler, ReactNode } from 'react';
 import { sessionColor } from '../lib/colors';
-import { useCore } from '../lib/CoreContext';
 import { sessionCode } from '../lib/plan';
-import { fmt, freqLow, isCustomTarget, targetLabel, weekStatus, type MuscleVolume } from '../lib/volume';
+import { fmt, freqLow, targetLabel, weekStatus, type MuscleVolume } from '../lib/volume';
 import { useI18n } from '../i18n/I18n';
 import { Alert, ArrowUp, Check, Clock } from './Icons';
 
@@ -36,7 +35,6 @@ const pct = (v: number, scale: number) => `${(v / scale) * 100}%`;
 
 export function MuscleRow({ mv, scale, highlight = {}, as = 'div', expanded, onClick, onEnter, onLeave, onPartEnter, onPartLeave, editor }: Props) {
   const { lang, t, ex, muscle } = useI18n();
-  const { mode } = useCore();
   const { muscle: m, done, parts } = mv;
   const status = weekStatus(mv, lang);
   // Lo hecho primero, sólido; lo que sigue en plan después, rayado: la barra se lee como un avance.
@@ -89,7 +87,7 @@ export function MuscleRow({ mv, scale, highlight = {}, as = 'div', expanded, onC
         <span className="mrow__num">
           {fmt(done)}
           {m.min != null && (
-            <span className={isCustomTarget(m, mode) ? 'mrow__target is-custom' : 'mrow__target'} title={isCustomTarget(m, mode) ? t.customTarget : undefined}>
+            <span className={mv.customTarget ? 'mrow__target is-custom' : 'mrow__target'} title={mv.customTarget ? t.customTarget : undefined}>
               {' '}{targetLabel(m)}
             </span>
           )}

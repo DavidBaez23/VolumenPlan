@@ -56,6 +56,8 @@ export interface MuscleVolume {
   done: number;
   /** Lo que sigue programado en sesiones sin hacer. */
   pending: number;
+  /** La meta es distinta de la recomendada (o de la del sistema). */
+  customTarget: boolean;
   parts: Contribution[];
   freq: Frequency;
 }
@@ -78,15 +80,23 @@ export const fmt = (v: number) => String(round1(v));
 
 /** Grupos con la meta vigente: la del usuario si la cambió, si no la del sistema para este modo de core.
  * Devuelve los 20 grupos; los que el modo no muestra quedan en cero porque sus créditos pasan a otro grupo. */
-export function effectiveMuscles(targets: Plan['targets'] | undefined, mode: CoreMode): Muscle[] {
+export function effectiveMuscles(targets: Plan['targets'] | undefined, mode: CoreMode, recommended?: Plan['recommended']): Muscle[] {
   return MUSCLES.map(({ id }) => {
-    const m = baseMuscle(id, mode);
+    const m = recommendedMuscle(id, mode, recommended);
     const t = targets?.[m.id];
     if (!t) return m;
     // La frecuencia es siempre la del sistema: depende de cómo se reparten los ejercicios en las sesiones,
     // no de una meta que se edite (una meta de frecuencia guardada antes se ignora).
     return { ...m, min: t.min, max: t.min == null ? null : t.max };
   });
+}
+
+/** La meta de partida de un grupo: la recomendada por la bienvenida (con su frecuencia) o, sin ella, la del sistema. */
+export function recommendedMuscle(id: MuscleId, mode: CoreMode, recommended?: Plan['recommended']): Muscle {
+  const m = baseMuscle(id, mode);
+  const r = recommended?.[m.id];
+  if (!r) return m;
+  return { ...m, min: r.min, max: r.min == null ? null : r.max, freq: r.freq !== undefined ? r.freq : m.freq };
 }
 
 export function frequencyOf(parts: Contribution[], sessionCount: number, doneSessions: boolean[] = []): Frequency {
@@ -113,11 +123,20 @@ export function computeVolume(
   targets: Plan['targets'] | undefined,
   mode: CoreMode,
   custom?: CustomCredits,
+  recommended?: Plan['recommended'],
 ): Record<MuscleId, MuscleVolume> {
   const out = Object.fromEntries(
-    effectiveMuscles(targets, mode).map((m) => [
+    effectiveMuscles(targets, mode, recommended).map((m) => [
       m.id,
-      { muscle: m, total: 0, done: 0, pending: 0, parts: [] as Contribution[], freq: { count: 0, countDone: 0, sessions: [] as SessionFreq[] } },
+      {
+        muscle: m,
+        total: 0,
+        done: 0,
+        pending: 0,
+        customTarget: isCustomTarget(m, mode, recommended),
+        parts: [] as Contribution[],
+        freq: { count: 0, countDone: 0, sessions: [] as SessionFreq[] },
+      },
     ]),
   ) as Record<MuscleId, MuscleVolume>;
 
@@ -242,8 +261,8 @@ export function barScale(volume: Record<MuscleId, MuscleVolume>, mode: CoreMode)
   return Math.max(16, ...rows.map((r) => r.total + 1), ...rows.map((r) => (r.muscle.max ?? r.muscle.min ?? 0) + 1));
 }
 
-/** ¿La meta de este grupo es distinta de la del sistema en este modo? */
-export function isCustomTarget(m: Muscle, mode: CoreMode): boolean {
-  const base = baseMuscle(m.id, mode);
+/** ¿La meta de este grupo es distinta de la recomendada (o de la del sistema) en este modo? */
+export function isCustomTarget(m: Muscle, mode: CoreMode, recommended?: Plan['recommended']): boolean {
+  const base = recommendedMuscle(m.id, mode, recommended);
   return base.min !== m.min || base.max !== m.max;
 }

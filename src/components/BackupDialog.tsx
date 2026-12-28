@@ -179,7 +179,7 @@ function BackupDialog({ plan, dispatch, week, onClose }: { plan: Plan; dispatch:
             type="button"
             className="ghost-btn"
             disabled={report.busy != null}
-            onClick={() => report.download({ weekStart: week.weekStart, sessions: plan.sessions, targets: plan.targets })}
+            onClick={() => report.download({ weekStart: week.weekStart, sessions: plan.sessions, targets: plan.targets, recommended: plan.recommended })}
           >
             <ReportIcon size={14} /> {report.busy ? t.reportBusy : t.reportGo}
           </button>

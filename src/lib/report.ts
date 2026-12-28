@@ -72,10 +72,12 @@ export interface ReportInput {
   targets: Plan['targets'];
   mode: CoreMode;
   custom: CustomCredits;
+  /** Metas recomendadas de la persona (si pasó por la bienvenida). */
+  recommended?: Plan['recommended'];
 }
 
-export function buildReport({ weekStart, sessions, targets, mode, custom }: ReportInput, lang: Lang, now = new Date()): Report {
-  const volume = computeVolume(sessions, targets, mode, custom);
+export function buildReport({ weekStart, sessions, targets, mode, custom, recommended }: ReportInput, lang: Lang, now = new Date()): Report {
+  const volume = computeVolume(sessions, targets, mode, custom, recommended);
   const visible = musclesFor(mode);
   const ids = visible.map((m) => m.id);
 

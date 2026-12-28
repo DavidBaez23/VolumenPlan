@@ -57,3 +57,6 @@ export const Download = (p: IconProps) => <Icon {...p}><path d="M12 4v11M7 10.5l
 export const Upload = (p: IconProps) => <Icon {...p}><path d="M12 15.5V4.5M7 9l5-5 5 5M5 19.5h14" /></Icon>;
 export const Backup = (p: IconProps) => <Icon {...p}><path d="M6 19.5h12a2 2 0 0 0 2-2V8.5l-4-4H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2Z" /><path d="M8 4.5v4h7v-4M8 19.5v-6h8v6" /></Icon>;
 export const Report = (p: IconProps) => <Icon {...p}><path d="M7 3.5h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1Z" /><path d="M14 3.5v4h4M9 17v-3M12 17v-5M15 17v-2" /></Icon>;
+export const Tick = (p: IconProps) => <Icon strokeWidth={2.6} {...p}><path d="M5 12.5l4.5 4.5L19 7.5" /></Icon>;
+export const Help = (p: IconProps) => <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.6M12 16.8v.01" /></Icon>;
+export const NewPlan = (p: IconProps) => <Icon {...p}><rect x="4" y="5.5" width="16" height="14.5" rx="2" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M12 12.5v5M9.5 15h5" /></Icon>;

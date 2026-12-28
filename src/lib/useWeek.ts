@@ -90,7 +90,7 @@ export function useWeek(plan: Plan, dispatch: Dispatch<PlanAction>, volume: Reco
       setSummary(current);
       // Al historial va la semana tal como quedó, si se hizo algo en ella.
       if (progress.sessionsDone > 0) {
-        setHistory((h) => addToHistory(h, { weekStart, sessions: plan.sessions, targets: plan.targets, summary: current }, MAX_HISTORY));
+        setHistory((h) => addToHistory(h, { weekStart, sessions: plan.sessions, targets: plan.targets, recommended: plan.recommended, summary: current }, MAX_HISTORY));
       }
       dispatch({ type: 'reset', plan: startFromTemplate(plan, tpl, nextWeekStart(weekStart)) });
     },

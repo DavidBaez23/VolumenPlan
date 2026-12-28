@@ -92,6 +92,14 @@ Rejilla de tarjetas (190 px mínimo; dos columnas en el teléfono): mapa pequeñ
 
 Dos columnas en el computador: a la izquierda, fijas, "Cómo se cuenta" (los tres niveles con sus muestras de color, un ejemplo en un recuadro gris y la regla de frecuencia) y el modo de core; a la derecha, los créditos por ejercicio. Por debajo de 1100 px, una columna. El aviso sobre cuándo ajustar va en texto gris, y la nota de frecuencia ("desde 50 también cuenta para la frecuencia") en un recuadro azul claro con borde izquierdo. La lista se agrupa por la zona del músculo principal; cada fila se abre y muestra un renglón por músculo: el principal con candado y "100" en gris, y los demás con un control segmentado 0 · 20 · 30 · 50 · 60 y, si cambió, "Sistema: 30". La muestra de color sigue el nivel del valor (vacía en 0). "Ajustado" va en azul después del reparto, en las filas y en las tarjetas de la Semana y de Ejercicios. En el teléfono, el control segmentado ocupa todo el ancho, bajo el nombre del músculo.
 
+## Bienvenida y recorrido
+
+Diálogo de 760 × 720 px (pantalla completa en el teléfono, con el pie fijo y botones de 48 px). Arriba, dos rayas de progreso y "Paso 1 de 2"; la X solo cuando se vuelve a abrir (la primera vez la salida es "Ver un ejemplo", un enlace azul subrayado). Cada pregunta es un título de 24 px y una línea de ayuda; el paso entra con 220 ms de deslizamiento corto y el foco va al título.
+
+- Paso 1: cuatro tarjetas con el mapa del cuerpo pequeño (prioridad en el azul más oscuro `#0E3D7E`, lo demás en el claro `#6AABF1`); la elegida lleva borde y anillo azul de foco y fondo `#F3F7FE`. Debajo, ocho pastillas de zona (llenas en azul noche cuando están activas) y "Personalizado" si la mezcla no es un objetivo. Cierra con dos barras, Normal 8 y Prioridad 12.
+- Paso 2: siete botones de día de 52 × 48 px, el conteo y, justo debajo, la línea de cobertura (check verde si llega a todas, alerta ámbar si no, con la sugerencia). La rutina recomendada es una tarjeta más alta con la pastilla verde "Recomendada para N días"; las demás, más bajas, bajo "Otras opciones". "Tu semana" muestra una celda gris por día con el día, la sesión y sus series.
+- Recorrido: el resto de la página se oscurece con una sombra de 9999 px alrededor de un hueco redondeado con borde blanco, que se mueve de paso a paso en 300 ms. La tarjeta (320 px) va debajo, arriba o al lado del elemento, la primera que quepa; en el teléfono ocupa el ancho en la mitad de la pantalla donde no está el elemento. Puntos de avance (el actual, una raya de 16 px), "Saltar", "Anterior" y "Siguiente" o "Listo". Esc cierra, las flechas avanzan.
+
 ## Lo que se evita
 
 Anillos de progreso, cifras gigantes con etiqueta pequeña, tarjetas dentro de tarjetas, barras de color en un solo borde, emojis como iconos, etiquetas encima de los títulos.

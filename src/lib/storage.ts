@@ -50,6 +50,18 @@ function cleanSession(s: Session): Session {
   return done ? { id: s.id, name: s.name, day: s.day, items, done } : { id: s.id, name: s.name, day: s.day, items };
 }
 
+const ZONE_IDS = new Set(['pierna', 'gluteo', 'pantorrilla', 'espalda', 'pecho', 'hombro', 'brazos', 'core']);
+/** Lo elegido en la bienvenida, si tiene sentido. */
+function cleanProfile(raw: unknown): Plan['profile'] | null {
+  const p = raw as Plan['profile'];
+  if (!p || !Array.isArray(p.zones) || !Array.isArray(p.days) || typeof p.split !== 'string') return null;
+  return {
+    zones: p.zones.filter((z) => typeof z === 'string' && ZONE_IDS.has(z)),
+    days: p.days.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6),
+    split: p.split,
+  };
+}
+
 /** Un plan leído de fuera (el navegador o una copia), ya limpio; null si no es un plan. */
 export function planFrom(parsed: unknown): Plan | null {
   if (!isPlan(parsed)) return null;
@@ -59,6 +71,8 @@ export function planFrom(parsed: unknown): Plan | null {
     // Siempre un lunes; los planes guardados antes de las fechas empiezan en la semana de hoy.
     weekStart: isIsoDate(parsed.weekStart) ? mondayOf(parseIso(parsed.weekStart)) : mondayOf(new Date()),
     targets: cleanTargets(parsed.targets),
+    ...(parsed.recommended ? { recommended: cleanTargets(parsed.recommended) } : {}),
+    ...(cleanProfile(parsed.profile) ? { profile: cleanProfile(parsed.profile)! } : {}),
     sessions: parsed.sessions.slice(0, 7).map((s) => cleanSession({ ...s, name: String(s.name ?? ''), day: String(s.day ?? '') })),
   };
 }
@@ -157,7 +171,13 @@ export function historyWeekFrom(raw: unknown): HistoryWeek | null {
     .filter((s) => s && typeof s.id === 'string' && Array.isArray(s.items))
     .slice(0, 7)
     .map((s) => cleanSession({ ...s, name: String(s.name ?? ''), day: String(s.day ?? '') }));
-  return { weekStart: mondayOf(parseIso(h.weekStart)), sessions, targets: cleanTargets(h.targets), summary };
+  return {
+    weekStart: mondayOf(parseIso(h.weekStart)),
+    sessions,
+    targets: cleanTargets(h.targets),
+    ...(h.recommended ? { recommended: cleanTargets(h.recommended) } : {}),
+    summary,
+  };
 }
 
 /** Semanas anteriores, la más reciente primero. */
@@ -184,6 +204,44 @@ export function saveHistory(h: HistoryWeek[]): void {
   try {
     if (h.length) localStorage.setItem(HISTORY_KEY, JSON.stringify(h));
     else localStorage.removeItem(HISTORY_KEY);
+  } catch {
+    // En memoria.
+  }
+}
+
+// ---------- Bienvenida y recorrido ----------
+
+const WELCOME_KEY = 'volumenplan:bienvenida:v1';
+const TOUR_KEY = 'volumenplan:recorrido:v1';
+
+/** Primera visita: no hay plan guardado y la bienvenida no se ha cerrado nunca. */
+export function isFirstVisit(): boolean {
+  try {
+    return localStorage.getItem(KEY) == null && localStorage.getItem(WELCOME_KEY) == null;
+  } catch {
+    return false;
+  }
+}
+
+export function markWelcomeSeen(): void {
+  try {
+    localStorage.setItem(WELCOME_KEY, '1');
+  } catch {
+    // En memoria.
+  }
+}
+
+export function tourSeen(): boolean {
+  try {
+    return localStorage.getItem(TOUR_KEY) != null;
+  } catch {
+    return true;
+  }
+}
+
+export function markTourSeen(): void {
+  try {
+    localStorage.setItem(TOUR_KEY, '1');
   } catch {
     // En memoria.
   }

@@ -5,7 +5,7 @@ import { sessionColor } from '../lib/colors';
 import { contribution, plusLabel, type Hover } from '../lib/hover';
 import { sessionCode, type PlanAction } from '../lib/plan';
 import type { Plan } from '../lib/types';
-import { barScale, fmt, freqLow, isCustomTarget, weekStatus, weekUrgency, type MuscleVolume } from '../lib/volume';
+import { barScale, fmt, freqLow, weekStatus, weekUrgency, type MuscleVolume } from '../lib/volume';
 import { useI18n } from '../i18n/I18n';
 import { Reset } from './Icons';
 import { MuscleRow, type RowHighlight } from './MuscleRow';
@@ -54,8 +54,8 @@ interface Props {
 
 /** Cuántas metas difieren de las del sistema (se guardan en este navegador). */
 function useCustomTargets(volume: Record<MuscleId, MuscleVolume>) {
-  const { mode, muscles } = useCore();
-  return muscles.filter((m) => isCustomTarget(volume[m.id].muscle, mode)).length;
+  const { muscles } = useCore();
+  return muscles.filter((m) => volume[m.id].customTarget).length;
 }
 
 /**

@@ -1,13 +1,16 @@
 import { lazy, Suspense, useEffect, useMemo, useReducer, useState } from 'react';
+import { Tour } from './components/Tour';
+import { Welcome } from './components/Welcome';
 import { DesktopView } from './components/DesktopView';
 import { PhoneView } from './components/PhoneView';
-import { defaultPlan, translatePlanNames } from './data/defaultPlan';
+import { translatePlanNames } from './data/defaultPlan';
 import type { MuscleId } from './data/muscles';
 import { useI18n } from './i18n/I18n';
 import { useCore } from './lib/CoreContext';
 import type { Lang } from './i18n/strings';
+import type { Plan } from './lib/types';
 import { planReducer } from './lib/plan';
-import { loadPlan, savePlan } from './lib/storage';
+import { isFirstVisit, loadPlan, markTourSeen, markWelcomeSeen, savePlan, tourSeen } from './lib/storage';
 import { useMediaQuery } from './lib/useMediaQuery';
 import { useView } from './lib/view';
 import { useWeek } from './lib/useWeek';
@@ -23,7 +26,10 @@ export default function App() {
   const [plan, dispatch] = useReducer(planReducer, lang, loadPlan);
   const { mode, custom } = useCore();
   const isPhone = useMediaQuery('(max-width: 760px)');
-  const volume = useMemo(() => computeVolume(plan.sessions, plan.targets, mode, custom), [plan.sessions, plan.targets, mode, custom]);
+  const volume = useMemo(
+    () => computeVolume(plan.sessions, plan.targets, mode, custom, plan.recommended),
+    [plan.sessions, plan.targets, mode, custom, plan.recommended],
+  );
   const [view, setView] = useView();
   // Músculo elegido en el mapa: lo guarda la app para que "Ver en el mapa" lo traiga desde Ejercicios.
   const [mapMuscle, setMapMuscle] = useState<MuscleId | null>(null);
@@ -32,12 +38,26 @@ export default function App() {
 
   useEffect(() => savePlan(plan), [plan]);
 
-  const onReset = () => {
-    if (window.confirm(t.confirmReset)) {
-      const next = defaultPlan(lang);
+  // Bienvenida: sola la primera vez; después, desde "Crear rutina". El recorrido sigue a la primera semana creada.
+  const [welcome, setWelcome] = useState<'first' | 'again' | null>(() => (isFirstVisit() ? 'first' : null));
+  const [touring, setTouring] = useState(false);
+  const closeWelcome = (next?: Plan) => {
+    if (next) {
       dispatch({ type: 'reset', plan: next });
       week.resetTo(next);
+      setView('semana');
+      if (!tourSeen()) setTouring(true);
     }
+    markWelcomeSeen();
+    setWelcome(null);
+  };
+  const startTour = () => {
+    setView('semana');
+    setTouring(true);
+  };
+  const endTour = () => {
+    markTourSeen();
+    setTouring(false);
   };
 
   // Cambiar de idioma traduce también los nombres que escribió la app (los del ejemplo, los días, "Sesión N").
@@ -71,6 +91,21 @@ export default function App() {
       </Suspense>
     );
 
-  const props = { plan, volume, dispatch, onReset, onLang, view, page, week };
-  return isPhone ? <PhoneView {...props} /> : <DesktopView {...props} />;
+  const props = { plan, volume, dispatch, onWelcome: () => setWelcome('again'), onTour: startTour, onLang, view, page, week };
+  return (
+    <>
+      {isPhone ? <PhoneView {...props} /> : <DesktopView {...props} />}
+      {welcome && (
+        <Welcome
+          plan={plan}
+          first={welcome === 'first'}
+          variant={variant}
+          onCreate={closeWelcome}
+          onExample={closeWelcome}
+          onClose={() => closeWelcome()}
+        />
+      )}
+      {touring && !welcome && view === 'semana' && <Tour key={variant} variant={variant} onEnd={endTour} />}
+    </>
+  );
 }

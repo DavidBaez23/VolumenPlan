@@ -12,7 +12,7 @@ import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
 import { useBottomSheet, type SheetState } from '../lib/useBottomSheet';
-import { Backup, Check, ChevronDown, ChevronUp, Clipboard, DoneMark, Grip, Info, Minus, PartialMark, Plus, Reset, Trash } from './Icons';
+import { Backup, Check, ChevronDown, ChevronUp, Clipboard, DoneMark, Grip, Info, Minus, PartialMark, Plus, Help, NewPlan, Trash } from './Icons';
 import { DoneState, ItemTick, sessionMark } from './DoneState';
 import { LastWeek, PhoneWeek, PhoneWeekActions, StaleWeek, useNewWeek } from './WeekBar';
 import { useReport } from './ReportDialog';
@@ -36,7 +36,8 @@ interface Props {
   plan: Plan;
   volume: Record<MuscleId, MuscleVolume>;
   dispatch: Dispatch<PlanAction>;
-  onReset: () => void;
+  onWelcome: () => void;
+  onTour: () => void;
   onLang: (l: Lang) => void;
   view: View;
   /** Pestaña Mapa o Ejercicios; con null se ve la Semana. */
@@ -44,7 +45,7 @@ interface Props {
   week: Week;
 }
 
-export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page, week }: Props) {
+export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, view, page, week }: Props) {
   const { t, lang, ex: exLabel } = useI18n();
   const { mode, muscles, credits, custom } = useCore();
   const openFicha = useFicha();
@@ -424,8 +425,11 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page,
           <button type="button" className="ghost-btn" onClick={backup.open}>
             <Backup size={14} /> {t.backup}
           </button>
-          <button type="button" className="ghost-btn" onClick={onReset}>
-            <Reset size={13} /> {t.resetExample}
+          <button type="button" className="ghost-btn" onClick={onWelcome}>
+            <NewPlan size={14} /> {t.welcomeOpen}
+          </button>
+          <button type="button" className="ghost-btn" onClick={onTour}>
+            <Help size={14} /> {t.tourOpen}
           </button>
         </div>
       </div>
