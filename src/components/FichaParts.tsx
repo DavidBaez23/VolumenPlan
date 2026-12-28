@@ -9,6 +9,8 @@ import { useCore } from '../lib/CoreContext';
 import { BodyMap } from './BodyMap';
 import { ExerciseImage } from './ExerciseImage';
 import { Alert } from './Icons';
+import { isEditable } from '../lib/credits';
+import { rulesHref } from '../lib/view';
 
 const LEVELS: Level[] = [3, 2, 1];
 
@@ -34,7 +36,7 @@ export function FichaTitle({ ex, titleId }: { ex: Exercise; titleId: string }) {
  */
 export function FichaBody({ exerciseId, extra, stacked }: { exerciseId: string; extra?: ReactNode; stacked?: boolean }) {
   const { t, lang, muscle, ex: exLabel } = useI18n();
-  const { credits } = useCore();
+  const { credits, custom } = useCore();
   const ex = EXERCISE_BY_ID[exerciseId];
   if (!ex) return null;
   const info = FICHAS[exerciseId];
@@ -85,6 +87,16 @@ export function FichaBody({ exerciseId, extra, stacked }: { exerciseId: string; 
               </li>
             ))}
           </ul>
+          {isEditable(ex) && (
+            <a
+              className="ficha__adjust"
+              href={rulesHref(ex.id)}
+              // Desde un diálogo, se cierra al ir a Reglas.
+              onClick={(e) => e.currentTarget.closest('dialog')?.close()}
+            >
+              {custom[ex.id] ? t.fichaAdjusted : t.fichaAdjust}
+            </a>
+          )}
         </section>
 
         {extra}

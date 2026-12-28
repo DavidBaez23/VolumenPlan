@@ -55,21 +55,19 @@ describe('metas de frecuencia', () => {
     expect([MUSCLE_BY_ID.bic.freq, MUSCLE_BY_ID.abd.freq, MUSCLE_BY_ID.obl.freq]).toEqual([null, null, null]);
   });
 
-  it('se pueden cambiar o quitar, y las metas viejas sin freq usan la del sistema', () => {
+  it('no se editan: una meta de frecuencia guardada antes se ignora y vale la del sistema', () => {
     let p = planReducer(DEFAULT_PLAN, { type: 'setTarget', muscle: 'glu', target: { min: 14, max: null, freq: 1 } });
     let v = computeVolume(p.sessions, p.targets, 'detallado');
-    expect(v.glu.muscle.freq).toBe(1);
-    expect(freqLow(v.glu)).toBe(false);
-    expect(isCustomTarget(v.glu.muscle, 'detallado')).toBe(true);
+    expect(v.glu.muscle.freq).toBe(MUSCLE_BY_ID.glu.freq);
+    expect(v.glu.muscle.min).toBe(14);
 
-    p = planReducer(p, { type: 'setTarget', muscle: 'pec', target: { min: 10, max: 12, freq: null } });
+    p = planReducer(DEFAULT_PLAN, { type: 'setTarget', muscle: 'pec', target: { min: 10, max: 12, freq: null } });
     v = computeVolume(p.sessions, p.targets, 'detallado');
-    expect(v.pec.muscle.freq).toBeNull();
-    expect(freqLow(v.pec)).toBe(false);
-
-    // Meta guardada antes de que existiera la frecuencia: solo min y max.
-    p = planReducer(DEFAULT_PLAN, { type: 'setTarget', muscle: 'dor', target: { min: 8, max: null } });
+    expect(v.pec.muscle.freq).toBe(2);
+    // Solo la frecuencia distinta ya no hace que la meta cuente como cambiada.
+    p = planReducer(DEFAULT_PLAN, { type: 'setTarget', muscle: 'dor', target: { min: MUSCLE_BY_ID.dor.min, max: MUSCLE_BY_ID.dor.max, freq: 1 } });
     v = computeVolume(p.sessions, p.targets, 'detallado');
+    expect(isCustomTarget(v.dor.muscle, 'detallado')).toBe(false);
     expect(v.dor.muscle.freq).toBe(3);
   });
 });

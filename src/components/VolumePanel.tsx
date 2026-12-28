@@ -1,5 +1,4 @@
-import { useId, useMemo, useState, type Dispatch } from 'react';
-import { CORE_MODES } from '../lib/core';
+import { useMemo, useState, type Dispatch } from 'react';
 import { GROUPS, type MuscleId } from '../data/muscles';
 import { useCore } from '../lib/CoreContext';
 import { sessionColor } from '../lib/colors';
@@ -62,24 +61,12 @@ export function TargetsToolbar({ editing, setEditing, volume, dispatch, onReset 
   dispatch: Dispatch<PlanAction>;
 }) {
   const { t } = useI18n();
-  const { mode, setMode, muscles } = useCore();
-  const coreId = useId();
+  const { mode, muscles } = useCore();
   const custom = muscles.filter((m) => isCustomTarget(volume[m.id].muscle, mode)).length;
   return (
     <div className="targets-bar">
       {editing ? (
         <>
-          <div className="core-mode">
-            <span className="core-mode__label" id={coreId}>{t.coreLabel}</span>
-            <div className="seg-toggle" role="group" aria-labelledby={coreId}>
-              {CORE_MODES.map((m) => (
-                <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>
-                  {m === 'simple' ? t.coreSimple : t.coreDetail}
-                </button>
-              ))}
-            </div>
-            <span className="core-mode__hint">{t.coreHint}</span>
-          </div>
           <span className="targets-bar__hint">{t.targetsHint}</span>
           {custom > 0 && (
             <button type="button" className="link-btn" onClick={() => {
@@ -107,13 +94,13 @@ export function VolumePanel({ plan, volume, hover, setHover, dragging, dispatch 
   const [editing, setEditing] = useState(false);
   // Cambia al restablecer: obliga a los editores a releer las metas del sistema.
   const [rev, setRev] = useState(0);
-  const { mode } = useCore();
+  const { mode, custom } = useCore();
   const groups = useSortedGroups(volume, sort);
   const scale = barScale(volume, mode);
 
   const highlightFor = (id: MuscleId): RowHighlight => {
     if (hover?.kind === 'exercise') {
-      const value = contribution(plan.sessions, hover.uid, id, mode);
+      const value = contribution(plan.sessions, hover.uid, id, mode, custom);
       return value == null ? { dim: true } : { focusUid: hover.uid, note: t.fromThis(plusLabel(value)) };
     }
     if (hover?.kind === 'muscle' && hover.id === id) return { active: true, focusUid: hover.uid ?? null };

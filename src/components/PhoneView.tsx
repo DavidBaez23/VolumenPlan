@@ -23,6 +23,7 @@ import { MuscleRow } from './MuscleRow';
 import { Sources } from './Sources';
 import { TargetEditor } from './TargetEditor';
 import { FreqLegend, SortToggle, TargetsToolbar, useSortedGroups, type SortMode } from './VolumePanel';
+import { CreditMark } from './CreditMark';
 
 interface Props {
   plan: Plan;
@@ -37,7 +38,7 @@ interface Props {
 
 export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page }: Props) {
   const { t, lang, ex: exLabel } = useI18n();
-  const { mode, muscles, credits } = useCore();
+  const { mode, muscles, credits, custom } = useCore();
   const openFicha = useFicha();
   const [tab, setTab] = useState(plan.sessions[0].id);
   const [selUid, setSelUid] = useState<string | null>(null);
@@ -261,8 +262,8 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page 
                 <button type="button" className="pcard__info" aria-expanded={selected} onClick={() => selectItem(selected ? null : item.uid)}>
                   <span className="pcard__name" lang={lang}>{exLabel(ex)}</span>
                   <span className="pcard__credits">
-                    {creditText(ex.id, lang, mode)}
-                    {ex.status === 'estimado' && <span className="est"> · {t.estimated}</span>}
+                    {creditText(ex.id, lang, mode, custom)}
+                    <CreditMark ex={ex} />
                   </span>
                   <AlsoIn plan={plan} item={item} />
                 </button>

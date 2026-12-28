@@ -20,6 +20,7 @@ import { LangToggle } from './LangToggle';
 import { ViewNav } from './ViewNav';
 import { VolumePanel } from './VolumePanel';
 import type { View } from '../lib/view';
+import { CreditMark } from './CreditMark';
 
 interface Props {
   plan: Plan;
@@ -184,12 +185,12 @@ interface ColumnProps {
 function SessionColumn(props: ColumnProps) {
   const { session: s, index, plan, targets, onRemove, hover, setHover, dragUid, over, adding, onAddToggle, dispatch, setOver, onDrop } = props;
   const { t, muscle: muscleLabel } = useI18n();
-  const { mode } = useCore();
+  const { mode, custom } = useCore();
   const color = sessionColor(index);
   const isOver = over?.sessionId === s.id;
   const muscle = hover?.kind === 'muscle' ? MUSCLE_BY_ID[hover.id] : null;
   const fromThis = muscle
-    ? s.items.reduce((a, it) => a + (contribution(plan.sessions, it.uid, muscle.id, mode) ?? 0), 0)
+    ? s.items.reduce((a, it) => a + (contribution(plan.sessions, it.uid, muscle.id, mode, custom) ?? 0), 0)
     : 0;
 
   const moveBy = (item: PlanItem, step: number) => {
@@ -310,12 +311,12 @@ interface CardProps {
 
 function ExerciseCard(p: CardProps) {
   const { t, lang, ex: exLabel, short } = useI18n();
-  const { mode, credits } = useCore();
+  const { mode, credits, custom } = useCore();
   const openFicha = useFicha();
   const [dupOpen, setDupOpen] = useState(false);
   const ex = EXERCISE_BY_ID[p.item.exerciseId];
   const muscle = p.hover?.kind === 'muscle' ? MUSCLE_BY_ID[p.hover.id] : null;
-  const value = muscle ? contribution(p.plan.sessions, p.item.uid, muscle.id, mode) : null;
+  const value = muscle ? contribution(p.plan.sessions, p.item.uid, muscle.id, mode, custom) : null;
   const credit = muscle ? credits(ex)[muscle.id] : undefined;
   const isHovered = p.hover?.kind === 'exercise' && p.hover.uid === p.item.uid;
   const isPart = p.hover?.kind === 'muscle' && p.hover.uid === p.item.uid;
@@ -368,8 +369,8 @@ function ExerciseCard(p: CardProps) {
             </div>
           ) : (
             <div className="card__credits">
-              {creditText(ex.id, lang, mode)}
-              {ex.status === 'estimado' && <span className="est"> · {t.estimated}</span>}
+              {creditText(ex.id, lang, mode, custom)}
+              <CreditMark ex={ex} />
             </div>
           )}
           <AlsoIn plan={p.plan} item={p.item} />

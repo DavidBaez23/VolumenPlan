@@ -12,16 +12,17 @@ import { useMediaQuery } from './lib/useMediaQuery';
 import { useView } from './lib/view';
 import { computeVolume } from './lib/volume';
 
-// Las pestañas Mapa y Ejercicios se cargan aparte la primera vez que se abren: la Semana no paga por ellas.
+// Las pestañas Mapa, Ejercicios y Reglas se cargan aparte la primera vez que se abren: la Semana no paga por ellas.
 const MapPage = lazy(() => import('./components/MapPage'));
 const LibraryPage = lazy(() => import('./components/LibraryPage'));
+const RulesPage = lazy(() => import('./components/RulesPage'));
 
 export default function App() {
   const { lang, setLang, t } = useI18n();
   const [plan, dispatch] = useReducer(planReducer, lang, loadPlan);
-  const { mode } = useCore();
+  const { mode, custom } = useCore();
   const isPhone = useMediaQuery('(max-width: 760px)');
-  const volume = useMemo(() => computeVolume(plan.sessions, plan.targets, mode), [plan.sessions, plan.targets, mode]);
+  const volume = useMemo(() => computeVolume(plan.sessions, plan.targets, mode, custom), [plan.sessions, plan.targets, mode, custom]);
   const [view, setView] = useView();
   // Músculo elegido en el mapa: lo guarda la app para que "Ver en el mapa" lo traiga desde Ejercicios.
   const [mapMuscle, setMapMuscle] = useState<MuscleId | null>(null);
@@ -47,6 +48,8 @@ export default function App() {
       <Suspense fallback={<div className={isPhone ? 'phone__page' : 'page-loading'}><p className="page-loading__text">{t.loading}</p></div>}>
         {view === 'mapa' ? (
           <MapPage plan={plan} volume={volume} muscle={mapMuscle} onMuscle={setMapMuscle} variant={variant} />
+        ) : view === 'reglas' ? (
+          <RulesPage plan={plan} variant={variant} />
         ) : (
           <LibraryPage
             plan={plan}

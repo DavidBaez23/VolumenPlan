@@ -63,7 +63,7 @@ Las animaciones de StrengthLog son videos reales en un gym, cuadrados; van en un
 
 ## Pestañas
 
-Semana · Mapa · Ejercicios. En el computador, una segunda fila de la barra superior, con el subrayado azul claro (`#6AABF1`) en la activa; los controles de sesiones (−, número, +) solo se ven en Semana. En el teléfono, una fila oscura de tres pestañas iguales debajo del título: arriba, porque abajo chocaría con la hoja de volumen. Son enlaces (`#mapa`, `#ejercicios`) con `aria-current`, así funcionan el botón atrás y recargar. La Semana del teléfono sigue montada en las otras pestañas para volver a la misma sesión.
+Semana · Mapa · Ejercicios · Reglas. En el computador, una segunda fila de la barra superior, con el subrayado azul claro (`#6AABF1`) en la activa; los controles de sesiones (−, número, +) solo se ven en Semana. En el teléfono, una fila oscura de cuatro pestañas iguales debajo del título: arriba, porque abajo chocaría con la hoja de volumen. Son enlaces (`#mapa`, `#ejercicios`, `#reglas`) con `aria-current`, así funcionan el botón atrás y recargar. La Semana del teléfono sigue montada en las otras pestañas para volver a la misma sesión.
 
 ## Mapa de la semana
 
@@ -77,6 +77,10 @@ Semana · Mapa · Ejercicios. En el computador, una segunda fila de la barra sup
 ## Ejercicios
 
 Rejilla de tarjetas (190 px mínimo; dos columnas en el teléfono): mapa pequeño, nombre, créditos, equipo, las sesiones donde está con el color de cada una y el aviso de técnica exigente con icono. Los mapas pequeños reutilizan una sola copia del dibujo con `<use>` y variables de color, para no repetir las siluetas en cada tarjeta; se muestran de 48 en 48. La ficha va al lado y fija en pantallas de 1100 px o más, y como diálogo en las demás; suma "En tu semana" (sesiones, lo que suma, si es la única fuente de un músculo), añadir a una sesión y ver en el mapa.
+
+## Reglas
+
+Dos columnas en el computador: a la izquierda, fijas, "Cómo se cuenta" (los tres niveles con sus muestras de color, un ejemplo en un recuadro gris y la regla de frecuencia) y el modo de core; a la derecha, los créditos por ejercicio. Por debajo de 1100 px, una columna. El aviso sobre cuándo ajustar va en texto gris, y la nota de frecuencia ("desde 50 también cuenta para la frecuencia") en un recuadro azul claro con borde izquierdo. La lista se agrupa por la zona del músculo principal; cada fila se abre y muestra un renglón por músculo: el principal con candado y "100" en gris, y los demás con un control segmentado 0 · 20 · 30 · 50 · 60 y, si cambió, "Sistema: 30". La muestra de color sigue el nivel del valor (vacía en 0). "Ajustado" va en azul después del reparto, en las filas y en las tarjetas de la Semana y de Ejercicios. En el teléfono, el control segmentado ocupa todo el ancho, bajo el nombre del músculo.
 
 ## Lo que se evita
 

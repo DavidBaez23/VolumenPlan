@@ -18,7 +18,7 @@ Así, 4 series de press inclinado con mancuernas suman 4 a Pecho, 2 a Hombro ant
 
 ## Funciones
 
-Tres pestañas, arriba en el computador y en el teléfono: **Semana**, **Mapa** y **Ejercicios**. La pestaña abierta queda en la dirección (`#mapa`, `#ejercicios`), así que el botón atrás y recargar la página funcionan.
+Cuatro pestañas, arriba en el computador y en el teléfono: **Semana**, **Mapa**, **Ejercicios** y **Reglas**. La pestaña abierta queda en la dirección (`#mapa`, `#ejercicios`, `#reglas`), así que el botón atrás y recargar la página funcionan.
 
 ### Semana
 
@@ -30,9 +30,9 @@ Tres pestañas, arriba en el computador y en el teléfono: **Semana**, **Mapa** 
 - Catálogo de 182 ejercicios, filtrable por grupo muscular y por equipo (barra, mancuernas, kettlebell, polea, máquina, peso corporal u otro) y ordenado por cuánto le acredita cada uno. Primero aparecen los más comunes (los básicos que tiene casi cualquier gym) y debajo el resto.
 - Ficha de cada ejercicio, completa en la pestaña Ejercicios: la animación de [StrengthLog](https://www.strengthlog.com/exercise-directory/) con un botón de pausa, un mapa muscular de frente y de espalda con lo que trabaja en tres tonos (principal, secundario y asistencia), el equipo que necesita, tres claves de técnica y un error común con la fuente enlazada y, en los ejercicios de técnica exigente (sentadilla, peso muerto, rumano, búlgara, hack, cosaca, Copenhague…), el aviso de empezar liviano. Los 182 ejercicios tienen claves; 179 tienen animación. Las variantes usan la del ejercicio base y lo avisan (la Prensa HSR, por ejemplo, la de la prensa, y sus claves explican el tempo de 3 s y 3 s). Con "reducir movimiento" activado en el sistema, la animación empieza en pausa. En la Semana (botón ⓘ de la tarjeta, "Ver ficha" en el teléfono o ⓘ del buscador, que permite añadir el ejercicio) y en el Mapa se abre una versión breve, solo con la animación y el botón "Ver ficha completa"; los ejercicios sin animación muestran ahí la ficha completa.
 - Aductores como grupo propio de la pierna (meta de partida: 6 series y 1 sesión). La aducción en máquina o en polea y el Copenhague dinámico les dan 100 %; las sentadillas profundas y la prensa, lo mismo que al glúteo (en la sentadilla completa crecen casi igual, Kubo 2019); bisagras y zancadas, 30 %.
-- Core en dos modos, dentro de "Editar metas": por defecto, abdomen y oblicuos (la rotación y la antirrotación cuentan como oblicuos); para deportes de giro, core rotacional y core antirrotación como grupos propios. El modo se recuerda en el navegador.
+- Core en dos modos, en la pestaña Reglas: por defecto, abdomen y oblicuos (la rotación y la antirrotación cuentan como oblicuos); para deportes de giro, core rotacional y core antirrotación como grupos propios. El modo se recuerda en el navegador.
 - Español e inglés con un botón ES / EN. En español (el idioma por defecto) los ejercicios tienen nombre en español, como "Press Banca Plano con Mancuernas". En inglés llevan el nombre exacto de [Lyfta](https://lyfta.app), para armar aquí el volumen y luego la rutina en esa app. El buscador encuentra en los dos idiomas.
-- Metas semanales editables por músculo (mínimo, techo opcional y frecuencia); "Volver a las metas del sistema" las restablece.
+- Metas semanales editables por músculo (mínimo y techo opcional); "Volver a las metas del sistema" las restablece. La meta de frecuencia no se edita: es la del sistema, y la semana la cumple según en cuántas sesiones repartes cada músculo.
 - Frecuencia por músculo: un punto por sesión bajo cada barra. Una sesión cuenta si le da al grupo 2 o más series efectivas sumando solo los créditos del 50 % o más; si aporta menos, el punto queda como aro. Al lado, cuántas sesiones cuentan frente a la meta (por defecto, la de la tabla de frecuencias de la rutina de agosto 2026).
 - Quitar un ejercicio en el computador: la X aparece en la esquina izquierda de la tarjeta, lejos de las flechas de series, y se llena de rojo al pasar el cursor.
 - Las tarjetas de un ejercicio repetido muestran en qué otras sesiones está ("También en S3").
@@ -57,6 +57,14 @@ Tres pestañas, arriba en el computador y en el teléfono: **Semana**, **Mapa** 
 - Al elegir una tarjeta se ve su ficha (al lado en pantallas anchas, en una ventana en el teléfono) con lo que el ejercicio hace en tu semana: en qué sesiones está, cuánto suma a cada músculo y si es tu única fuente de alguno. Desde ahí se añade a cualquier sesión o se abre el mapa en su músculo principal.
 
 <img src="docs/telefono.png" alt="VolumenPlan en el teléfono: ejercicio seleccionado y su aporte por músculo" width="300">
+
+### Reglas
+
+- Cómo se cuentan las series: principal 100, secundario 50–60, asistencia 20–30; de dónde sale el reparto; unilateral = 1 serie; la regla de frecuencia, y qué significan "estimado" y "ajustado".
+- El modo de core (abdomen y oblicuos, o rotación y antirrotación).
+- Créditos por ejercicio: se pueden ajustar los 89 ejercicios que reparten entre varios músculos; los 93 de un solo músculo (como la elevación de talones) no. El principal va con candado. Los demás van en pasos de 0, 20, 30, 50 y 60 (más sería un segundo principal), y se pueden añadir músculos, salvo rotación y antirrotación. El aviso explica cuándo tiene sentido cambiarlos: si la técnica o la carga cambian lo que trabaja (los pies más lejos en el Hip Thrust), o para llevar una cuenta más estricta.
+- Un ajuste vale para el ejercicio en toda la semana y se guarda en el navegador. Mueve el volumen, el mapa, los tonos de la ficha y la importación de Lyfta; la frecuencia solo cambia si el crédito cruza el 50 (por ejemplo, Isquios 30 → 50 en un Hip Thrust de 4 series hace que esa sesión cuente para isquios). El principal siempre cuenta igual.
+- Los ejercicios ajustados llevan la marca *ajustado* en las tarjetas, y la ficha completa enlaza a sus créditos (`#reglas/<id>`). Se restablecen uno por uno o todos a la vez.
 
 ## Créditos confirmados y estimados
 
@@ -89,6 +97,7 @@ Cada push a `main` despliega en GitHub Pages con el workflow `.github/workflows/
 | `src/data/images.ts` | Animación de StrengthLog de cada ejercicio, la página que la enlaza y si es de una variante cercana |
 | `src/data/bodyMap.ts` | Siluetas del mapa muscular (generado; ver la licencia abajo) |
 | `src/lib/core.ts` | Modos de core: qué grupos se muestran y cómo se pliegan sus créditos |
+| `src/lib/credits.ts` | Créditos ajustados: qué ejercicios se ajustan, el principal fijo, los pasos y cómo se guardan |
 | `src/i18n/strings.ts` | Textos de la interfaz en español e inglés |
 | `src/data/defaultPlan.ts` | Semana de ejemplo |
 | `src/lib/volume.ts` | Cálculo de volumen y estado frente a la meta |
@@ -108,7 +117,6 @@ React 19, TypeScript, Vite y Vitest. Sin librerías de UI: el arrastre usa la AP
 
 ## Próximos pasos
 
-- Editar los créditos de cada ejercicio desde la interfaz.
 - Una vista de análisis (volumen por sesión, esfuerzo real con el RIR de las sesiones importadas): pendiente de decidir dónde va y si hace falta.
 - Cuentas de usuario y planes en la nube (backend desplegado en Heroku).
 - Exportar e importar planes.

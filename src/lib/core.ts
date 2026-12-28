@@ -1,5 +1,6 @@
 import { EXERCISE_BY_ID, type Credits, type Exercise } from '../data/exercises';
 import { MUSCLES, type Muscle, type MuscleId } from '../data/muscles';
+import type { CustomCredits } from './credits';
 
 /**
  * Cómo se mide el core.
@@ -42,19 +43,27 @@ export const baseMuscle = (id: MuscleId, mode: CoreMode): Muscle => BASE[mode][i
 
 const folded = new Map<string, Credits>();
 
-/** Créditos del ejercicio en este modo. En el simple, rotación y antirrotación pasan a oblicuos
- * (si ya acreditaba oblicuos, queda el mayor de los dos: una serie no cuenta doble). */
-export function creditsOf(ex: Exercise | string, mode: CoreMode): Credits {
-  const e = typeof ex === 'string' ? EXERCISE_BY_ID[ex] : ex;
-  if (!e) return {};
-  if (mode === 'detallado') return e.credits;
-  const hit = folded.get(e.id);
-  if (hit) return hit;
+function fold(credits: Credits): Credits {
   const out: Credits = {};
-  for (const [id, c] of Object.entries(e.credits) as [MuscleId, number][]) {
+  for (const [id, c] of Object.entries(credits) as [MuscleId, number][]) {
     const to = FOLD[id] ?? id;
     out[to] = Math.max(out[to] ?? 0, c);
   }
+  return out;
+}
+
+/** Créditos del ejercicio en este modo: los del usuario si los ajustó en Reglas, si no los del sistema.
+ * En el simple, rotación y antirrotación pasan a oblicuos (si ya acreditaba oblicuos, queda el mayor de
+ * los dos: una serie no cuenta doble). */
+export function creditsOf(ex: Exercise | string, mode: CoreMode, custom?: CustomCredits): Credits {
+  const e = typeof ex === 'string' ? EXERCISE_BY_ID[ex] : ex;
+  if (!e) return {};
+  const own = custom?.[e.id];
+  if (own) return mode === 'detallado' ? own : fold(own);
+  if (mode === 'detallado') return e.credits;
+  const hit = folded.get(e.id);
+  if (hit) return hit;
+  const out = fold(e.credits);
   folded.set(e.id, out);
   return out;
 }

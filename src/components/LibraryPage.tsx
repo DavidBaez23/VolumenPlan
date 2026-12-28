@@ -18,6 +18,7 @@ import ExerciseFicha from './ExerciseFicha';
 import { FichaBody, FichaTitle } from './FichaParts';
 import { Alert, Search } from './Icons';
 import { BodySprite, MiniBody } from './MiniBody';
+import { CreditMark } from './CreditMark';
 
 /** Tarjetas que se muestran de una vez; el resto, con "Mostrar más". */
 const PAGE = 48;
@@ -258,7 +259,7 @@ function Card({ ex, uses, selected, opensDialog, onChoose }: {
   onChoose: () => void;
 }) {
   const { t, lang, ex: exLabel } = useI18n();
-  const { mode, credits } = useCore();
+  const { mode, credits, custom } = useCore();
   const equip = equipmentText(ex.id, lang);
   const demanding = DEMANDING.has(ex.id);
   return (
@@ -272,7 +273,10 @@ function Card({ ex, uses, selected, opensDialog, onChoose }: {
       >
         <MiniBody credits={credits(ex)} />
         <span className="lcard__name" lang={lang}>{exLabel(ex)}</span>
-        <span className="lcard__cr">{creditText(ex.id, lang, mode)}</span>
+        <span className="lcard__cr">
+          {creditText(ex.id, lang, mode, custom)}
+          <CreditMark ex={ex} />
+        </span>
         {equip && <span className="lcard__eq">{equip}</span>}
         {(uses || demanding) && (
           <span className="lcard__tags">

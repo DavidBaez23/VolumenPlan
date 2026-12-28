@@ -2,6 +2,7 @@ import { EXERCISE_BY_ID } from '../data/exercises';
 import { MUSCLES, type Muscle, type MuscleId } from '../data/muscles';
 import { muscleShort } from '../i18n/names';
 import { STRINGS, type Lang } from '../i18n/strings';
+import type { CustomCredits } from './credits';
 import { baseMuscle, creditsOf, musclesFor, type CoreMode } from './core';
 import type { Plan, Session } from './types';
 
@@ -66,7 +67,9 @@ export function effectiveMuscles(targets: Plan['targets'] | undefined, mode: Cor
     const m = baseMuscle(id, mode);
     const t = targets?.[m.id];
     if (!t) return m;
-    return { ...m, min: t.min, max: t.min == null ? null : t.max, freq: t.freq === undefined ? m.freq : t.freq };
+    // La frecuencia es siempre la del sistema: depende de cómo se reparten los ejercicios en las sesiones,
+    // no de una meta que se edite (una meta de frecuencia guardada antes se ignora).
+    return { ...m, min: t.min, max: t.min == null ? null : t.max };
   });
 }
 
@@ -88,7 +91,12 @@ export function frequencyOf(parts: Contribution[], sessionCount: number): Freque
 /** La frecuencia del grupo está por debajo de su meta. */
 export const freqLow = (mv: MuscleVolume) => mv.muscle.freq != null && mv.freq.count < mv.muscle.freq;
 
-export function computeVolume(sessions: Session[], targets: Plan['targets'] | undefined, mode: CoreMode): Record<MuscleId, MuscleVolume> {
+export function computeVolume(
+  sessions: Session[],
+  targets: Plan['targets'] | undefined,
+  mode: CoreMode,
+  custom?: CustomCredits,
+): Record<MuscleId, MuscleVolume> {
   const out = Object.fromEntries(
     effectiveMuscles(targets, mode).map((m) => [m.id, { muscle: m, total: 0, parts: [] as Contribution[], freq: { count: 0, sessions: [] as SessionFreq[] } }]),
   ) as Record<MuscleId, MuscleVolume>;
@@ -97,7 +105,7 @@ export function computeVolume(sessions: Session[], targets: Plan['targets'] | un
     for (const item of s.items) {
       const ex = EXERCISE_BY_ID[item.exerciseId];
       if (!ex) continue;
-      for (const [id, credit] of Object.entries(creditsOf(ex, mode)) as [MuscleId, number][]) {
+      for (const [id, credit] of Object.entries(creditsOf(ex, mode, custom)) as [MuscleId, number][]) {
         const value = item.sets * credit;
         out[id].total += value;
         out[id].parts.push({
@@ -146,10 +154,10 @@ export function targetLabel(m: Muscle): string {
 }
 
 /** "Pecho · H. ant. 50 · Tríceps 50": el motor principal sin número, el resto con su porcentaje. */
-export function creditText(exerciseId: string, lang: Lang, mode: CoreMode): string {
+export function creditText(exerciseId: string, lang: Lang, mode: CoreMode, custom?: CustomCredits): string {
   const ex = EXERCISE_BY_ID[exerciseId];
   if (!ex) return '';
-  return (Object.entries(creditsOf(ex, mode)) as [MuscleId, number][])
+  return (Object.entries(creditsOf(ex, mode, custom)) as [MuscleId, number][])
     .sort((a, b) => b[1] - a[1])
     .map(([id, c]) => (c >= 1 ? muscleShort(id, lang) : `${muscleShort(id, lang)} ${Math.round(c * 100)}`))
     .join(' · ');
@@ -168,5 +176,5 @@ export function barScale(volume: Record<MuscleId, MuscleVolume>, mode: CoreMode)
 /** ¿La meta de este grupo es distinta de la del sistema en este modo? */
 export function isCustomTarget(m: Muscle, mode: CoreMode): boolean {
   const base = baseMuscle(m.id, mode);
-  return base.min !== m.min || base.max !== m.max || base.freq !== m.freq;
+  return base.min !== m.min || base.max !== m.max;
 }

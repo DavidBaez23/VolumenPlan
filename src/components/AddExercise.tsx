@@ -8,6 +8,7 @@ import { searchCatalog } from '../lib/search';
 import { creditText } from '../lib/volume';
 import { useFicha } from './FichaContext';
 import { Close, Info, Search } from './Icons';
+import { CreditMark } from './CreditMark';
 
 interface Props {
   onAdd: (exerciseId: string) => void;
@@ -17,7 +18,7 @@ interface Props {
 /** Buscador del catálogo. Primero los básicos de cualquier gym, luego el resto. Enter añade el primero; Escape cierra. */
 export function AddExercise({ onAdd, onClose }: Props) {
   const { t, lang, ex: exLabel, muscle: muscleLabel, group } = useI18n();
-  const { mode, muscles, credits } = useCore();
+  const { mode, muscles, credits, custom } = useCore();
   const openFicha = useFicha();
   const [q, setQ] = useState('');
   const [muscle, setMuscle] = useState<MuscleId | ''>('');
@@ -58,8 +59,8 @@ export function AddExercise({ onAdd, onClose }: Props) {
             )}
           </span>
           <span className="add__cr">
-            {creditText(ex.id, lang, mode)}
-            {ex.status === 'estimado' && <span className="est"> · {t.estimated}</span>}
+            {creditText(ex.id, lang, mode, custom)}
+            <CreditMark ex={ex} />
           </span>
         </button>
         <button

@@ -23,7 +23,7 @@ Cuenta con un sistema propio de créditos por ejercicio (100/50/30 %), metas mí
 - Las reglas vienen del documento "Nomenclatura y porcentajes de series" del autor.
 
 ## Capabilities and Constraints
-- Tres pestañas: Semana (planificar), Mapa (cómo queda el cuerpo trabajado en la semana) y Ejercicios (el catálogo con sus fichas). En el teléfono van arriba, debajo del título: abajo chocarían con la hoja de volumen de la Semana.
+- Cuatro pestañas: Semana (planificar), Mapa (cómo queda el cuerpo trabajado en la semana), Ejercicios (el catálogo con sus fichas) y Reglas (cómo se cuenta, modo de core y créditos ajustables). En el teléfono van arriba, debajo del título: abajo chocarían con la hoja de volumen de la Semana.
 - Mapa: cuerpo de frente y espalda pintado por la meta mínima cubierta (cuatro tonos, sin meta y sin series aparte), con etiquetas y líneas al dibujo en pantallas anchas; músculo elegido con sus aportes y "Falta trabajo" a su lado, y filtro por sesión. El hombro lateral no tiene zona propia en el dibujo: su color va en la etiqueta.
 - Ejercicios: tarjetas con el mapa muscular pequeño, equipo, series en tu semana y técnica exigente; búsqueda, filtros y "Solo mi semana"; la ficha muestra además el papel del ejercicio en tu semana, y desde ella se añade a una sesión o se ve en el mapa.
 - Selector de cuántas sesiones tiene la semana (1 a 7).
@@ -33,9 +33,10 @@ Cuenta con un sistema propio de créditos por ejercicio (100/50/30 %), metas mí
 - Animaciones (27 dic 2026): de StrengthLog, que permite usarlas con enlace a la fuente en proyectos no comerciales; VolumenPlan es gratuito: una herramienta para ver de forma sencilla el volumen semanal y parte del portafolio del autor. Se piden a StrengthLog solo al abrir una ficha. Se descartaron free-exercise-db (sus imágenes no son de dominio público), Lyfta (son de Gymvisual), MuscleWiki y ExRx (no permiten copiarlas).
 - Ficha breve (27 dic 2026): en la Semana, el buscador y el Mapa solo va la animación, con "Ver ficha completa" (lleva a Ejercicios con ese ejercicio abierto); con mapa y claves en el teléfono quedaba muy larga, y en el computador, una cuadrícula recargada. Sin animación, se muestra la ficha completa.
 - Aductores (27 dic 2026): grupo propio de la pierna. Antes la aducción contaba como Glúteo 50 por falta de grupo.
-- Core: abdomen y oblicuos por defecto (página pública); rotación y antirrotación como opción para deportes de giro, que es como lo usa el autor.
+- Core: abdomen y oblicuos por defecto (página pública); rotación y antirrotación como opción para deportes de giro, que es como lo usa el autor. Se elige en Reglas.
+- Créditos ajustables (28 dic 2026), en Reglas: solo los 89 ejercicios que reparten entre varios músculos; el principal (100) no se cambia; el resto, 0–60 en los pasos del sistema, y se pueden añadir músculos (no rotación ni antirrotación). El aviso deja claro que los del sistema siguen la técnica estándar y que cambiarlos tiene sentido si la técnica o la carga cambian lo que trabaja, o para una cuenta más estricta. Valen para toda la semana; la frecuencia solo cambia si un crédito cruza el 50.
 - Importar de Lyfta: pegar el texto de entrenamiento, revisar el conteo de series efectivas por ejercicio (reglas del proyecto) y escribirlo en una sesión (reemplazar, añadir o nueva). La importación siempre pasa por una vista previa editable.
-- Frecuencia por músculo: puntos por sesión bajo cada barra; cuenta una sesión con 2+ series efectivas de créditos del 50 % o más. Meta de frecuencia editable, por defecto la de la rutina de agosto 2026.
+- Frecuencia por músculo: puntos por sesión bajo cada barra; cuenta una sesión con 2+ series efectivas de créditos del 50 % o más. La meta de frecuencia es la de la rutina de agosto 2026 y ya no se edita (28 dic 2026): la cumplen las sesiones donde se reparte cada músculo.
 - Español por defecto, con nombres de ejercicio en español; inglés con los nombres exactos de Lyfta, para quien arma luego la rutina en esa app.
 - Barra por grupo muscular, con la meta marcada, que se actualiza al agregar, quitar o mover ejercicios.
 - El aporte se ve en los dos sentidos: ejercicio → músculos, y músculo → ejercicios y sesiones.

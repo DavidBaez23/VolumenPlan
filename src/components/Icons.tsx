@@ -45,3 +45,4 @@ export const Play = (p: IconProps) => (
   <Icon {...p} stroke="none" fill="currentColor"><path d="M8.5 5.6c0-.8.9-1.3 1.5-.9l8.6 5.6c.6.4.6 1.3 0 1.7L10 17.6c-.6.4-1.5-.1-1.5-.9z" /></Icon>
 );
 export const External = (p: IconProps) => <Icon {...p}><path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4" /></Icon>;
+export const Lock = (p: IconProps) => <Icon {...p}><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></Icon>;
