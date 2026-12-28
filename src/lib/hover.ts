@@ -3,6 +3,7 @@ import { creditsOf, type CoreMode } from './core';
 import type { CustomCredits } from './credits';
 import type { Session } from './types';
 import { fmt } from './volume';
+import { effectiveSets } from './week';
 
 /** Lo que el cursor señala: un ejercicio (aporte hacia los músculos) o un músculo (de dónde sale su volumen). */
 export type Hover =
@@ -18,12 +19,15 @@ export function findItem(sessions: Session[], uid: string) {
   return null;
 }
 
-/** Aporte de un ejercicio de la semana a un músculo, o null si no le aporta. */
+/** Aporte de un ejercicio de la semana a un músculo (lo hecho si su sesión está hecha), o null si no le aporta. */
 export function contribution(sessions: Session[], uid: string, muscle: MuscleId, mode: CoreMode, custom?: CustomCredits): number | null {
-  const item = findItem(sessions, uid);
-  if (!item) return null;
-  const credit = creditsOf(item.exerciseId, mode, custom)[muscle];
-  return credit == null ? null : item.sets * credit;
+  for (const s of sessions) {
+    const item = s.items.find((i) => i.uid === uid);
+    if (!item) continue;
+    const credit = creditsOf(item.exerciseId, mode, custom)[muscle];
+    return credit == null ? null : effectiveSets(s, item) * credit;
+  }
+  return null;
 }
 
 export const plusLabel = (value: number) => `+${fmt(value)}`;

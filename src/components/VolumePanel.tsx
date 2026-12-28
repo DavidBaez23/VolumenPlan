@@ -5,7 +5,7 @@ import { sessionColor } from '../lib/colors';
 import { contribution, plusLabel, type Hover } from '../lib/hover';
 import { sessionCode, type PlanAction } from '../lib/plan';
 import type { Plan } from '../lib/types';
-import { barScale, fmt, freqLow, isCustomTarget, statusOf, urgency, type MuscleVolume } from '../lib/volume';
+import { barScale, fmt, freqLow, isCustomTarget, weekStatus, weekUrgency, type MuscleVolume } from '../lib/volume';
 import { useI18n } from '../i18n/I18n';
 import { Reset } from './Icons';
 import { MuscleRow, type RowHighlight } from './MuscleRow';
@@ -13,8 +13,8 @@ import { TargetEditor } from './TargetEditor';
 
 export type SortMode = 'grupo' | 'falta';
 
-/** Orden de "Lo que falta": primero el volumen que falta; una frecuencia bajo la meta pesa menos que eso. */
-const rank = (mv: MuscleVolume) => urgency(statusOf(mv.muscle, mv.total)) + (freqLow(mv) ? 50 : 0);
+/** Orden de "Lo que falta": primero lo que ni con lo programado llega; una frecuencia corta pesa menos que eso. */
+const rank = (mv: MuscleVolume) => weekUrgency(weekStatus(mv)) + (freqLow(mv) ? 50 : 0);
 
 export function useSortedGroups(volume: Record<MuscleId, MuscleVolume>, sort: SortMode) {
   const { t, group } = useI18n();
@@ -144,8 +144,8 @@ export function VolumePanel({ plan, volume, hover, setHover, dragging, dispatch 
             {sessionCode(i)} {s.name}
           </span>
         ))}
-        <span className="legend__item"><span className="legend__min" />{t.minTarget}</span>
       </div>
+      <StateLegend />
       <FreqLegend />
       {groups.map((g) => (
         <section key={g.key} className="mgroup">
@@ -178,6 +178,18 @@ export function VolumePanel({ plan, volume, hover, setHover, dragging, dispatch 
         </section>
       ))}
     </aside>
+  );
+}
+
+/** Sólido = hecho, rayado = en plan, y la línea de la meta. */
+export function StateLegend() {
+  const { t } = useI18n();
+  return (
+    <div className="legend legend--state">
+      <span className="legend__item"><span className="legend__swatch legend__swatch--done" />{t.legendDone}</span>
+      <span className="legend__item"><span className="legend__swatch legend__swatch--plan seg--plan" />{t.legendPlan}</span>
+      <span className="legend__item"><span className="legend__min" />{t.minTarget}</span>
+    </div>
   );
 }
 

@@ -46,3 +46,8 @@ export const Play = (p: IconProps) => (
 );
 export const External = (p: IconProps) => <Icon {...p}><path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4" /></Icon>;
 export const Lock = (p: IconProps) => <Icon {...p}><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></Icon>;
+export const Clock = (p: IconProps) => <Icon strokeWidth={2.4} {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7.5V12l3 2" /></Icon>;
+export const Calendar = (p: IconProps) => <Icon {...p}><rect x="4" y="5.5" width="16" height="14.5" rx="2" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" /></Icon>;
+export const ArrowRight = (p: IconProps) => <Icon strokeWidth={2.4} {...p}><path d="M5 12h14M13 6l6 6-6 6" /></Icon>;
+/** Casilla redonda de "sesión hecha": el círculo siempre, la palomita cuando está hecha (o al pasar el cursor). */
+export const DoneMark = (p: IconProps) => <Icon strokeWidth={2.6} {...p}><circle className="donemark__ring" cx="12" cy="12" r="9.5" /><path className="donemark__tick" d="M7.8 12.4l2.9 2.9 5.6-5.8" /></Icon>;

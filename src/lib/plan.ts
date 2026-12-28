@@ -1,5 +1,6 @@
 import type { MuscleId } from '../data/muscles';
-import type { Plan, Session, Target } from './types';
+import type { Plan, PlanItem, Session, Target } from './types';
+import { MAX_DONE, missingOf, registerRows } from './week';
 
 export const MAX_SESSIONS = 7;
 export const MIN_SETS = 1;
@@ -13,15 +14,20 @@ export type PlanAction =
   | { type: 'addSession'; name?: string; day?: string }
   | { type: 'removeLastSession' }
   | { type: 'removeSession'; sessionId: string }
-  /** Escribe una sesión real importada: reemplaza o añade a una sesión, o crea una nueva (sessionId null). */
+  /** Registra lo que se hizo (p. ej. desde Lyfta) en una sesión, o en una nueva (sessionId null), y la marca hecha. */
   | {
-      type: 'importSession';
+      type: 'registerSession';
       sessionId: string | null;
-      mode: 'replace' | 'append';
       items: { exerciseId: string; sets: number }[];
       name?: string;
       day?: string;
     }
+  /** Marca o desmarca una sesión entera como hecha. */
+  | { type: 'markDone'; sessionId: string; done: boolean }
+  /** Excepción en una sesión hecha: series hechas de un ejercicio. */
+  | { type: 'setDone'; uid: string; delta: number }
+  /** Lleva lo que faltó de un ejercicio de una sesión hecha a una sesión pendiente. */
+  | { type: 'passMissing'; uid: string; toSessionId: string }
   | { type: 'duplicate'; uid: string; toSessionId: string; beforeUid?: string | null }
   | { type: 'renameSession'; sessionId: string; name?: string; day?: string }
   | { type: 'setTarget'; muscle: MuscleId; target: Target | null }
@@ -32,12 +38,21 @@ let counter = 0;
 export const newUid = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${(counter++).toString(36)}`;
 
 const mapSessions = (plan: Plan, fn: (s: Session) => Session): Plan => ({ ...plan, sessions: plan.sessions.map(fn) });
+const sessionOf = (plan: Plan, uid: string) => plan.sessions.find((s) => s.items.some((i) => i.uid === uid));
+const isDoneSession = (plan: Plan, id: string) => !!plan.sessions.find((s) => s.id === id)?.done;
+/** Copia de un ejercicio como programado, sin nada de lo hecho. */
+const asPlanned = (i: PlanItem, uid: string): PlanItem => ({ uid, exerciseId: i.exerciseId, sets: i.sets });
+const clampSets = (n: number) => Math.min(20, Math.max(1, Math.round(n)));
 
 export function planReducer(plan: Plan, action: PlanAction): Plan {
   switch (action.type) {
     case 'move': {
       const item = plan.sessions.flatMap((s) => s.items).find((i) => i.uid === action.uid);
       if (!item || action.uid === action.beforeUid) return plan;
+      // Lo hecho es historia: no sale de su sesión, y a una sesión hecha no llega nada arrastrado.
+      const from = sessionOf(plan, action.uid);
+      if (from?.done && from.id !== action.toSessionId) return plan;
+      if (isDoneSession(plan, action.toSessionId) && from?.id !== action.toSessionId) return plan;
       const without = mapSessions(plan, (s) => ({ ...s, items: s.items.filter((i) => i.uid !== action.uid) }));
       return mapSessions(without, (s) => {
         if (s.id !== action.toSessionId) return s;
@@ -48,6 +63,7 @@ export function planReducer(plan: Plan, action: PlanAction): Plan {
       });
     }
     case 'setSets':
+      if (sessionOf(plan, action.uid)?.done) return plan;
       return mapSessions(plan, (s) => ({
         ...s,
         items: s.items.map((i) =>
@@ -55,9 +71,18 @@ export function planReducer(plan: Plan, action: PlanAction): Plan {
         ),
       }));
     case 'add':
+      // En una sesión hecha, lo añadido es algo que se hizo sin estar programado.
       return mapSessions(plan, (s) =>
         s.id === action.sessionId
-          ? { ...s, items: [...s.items, { uid: newUid(s.id), exerciseId: action.exerciseId, sets: action.sets }] }
+          ? {
+              ...s,
+              items: [
+                ...s.items,
+                s.done
+                  ? { uid: newUid(s.id), exerciseId: action.exerciseId, sets: action.sets, extra: true }
+                  : { uid: newUid(s.id), exerciseId: action.exerciseId, sets: action.sets },
+              ],
+            }
           : s,
       );
     case 'remove':
@@ -67,31 +92,79 @@ export function planReducer(plan: Plan, action: PlanAction): Plan {
       if (n > MAX_SESSIONS) return plan;
       return { ...plan, sessions: [...plan.sessions, { id: newUid('s'), name: action.name ?? `Sesión ${n}`, day: action.day ?? 'Por definir', items: [] }] };
     }
-    case 'importSession': {
-      const items = action.items
-        .filter((i) => i.sets > 0)
-        .map((i) => ({ exerciseId: i.exerciseId, sets: Math.min(20, Math.max(1, Math.round(i.sets))) }));
+    case 'registerSession': {
+      const items = action.items.filter((i) => i.sets > 0).map((i) => ({ exerciseId: i.exerciseId, sets: clampSets(i.sets) }));
       if (action.sessionId == null) {
-        if (plan.sessions.length >= MAX_SESSIONS) return plan;
+        if (plan.sessions.length >= MAX_SESSIONS || items.length === 0) return plan;
         const id = newUid('s');
         const n = plan.sessions.length + 1;
         return {
           ...plan,
           sessions: [
             ...plan.sessions,
-            { id, name: action.name ?? `Sesión ${n}`, day: action.day ?? 'Por definir', items: items.map((i) => ({ uid: newUid(id), ...i })) },
+            {
+              id,
+              name: action.name ?? `Sesión ${n}`,
+              day: action.day ?? 'Por definir',
+              done: true,
+              items: items.map((i) => ({ uid: newUid(id), ...i })),
+            },
           ],
         };
       }
-      return mapSessions(plan, (s) =>
-        s.id !== action.sessionId
-          ? s
-          : {
-              ...s,
-              day: action.day ?? s.day,
-              items: [...(action.mode === 'replace' ? [] : s.items), ...items.map((i) => ({ uid: newUid(s.id), ...i }))],
-            },
-      );
+      return mapSessions(plan, (s) => {
+        if (s.id !== action.sessionId) return s;
+        const rows = registerRows(s.items, items);
+        const planned = s.items.filter((i) => !i.extra);
+        const next: PlanItem[] = planned.map((i, k) => {
+          const r = rows[k];
+          return r.done === i.sets ? { uid: i.uid, exerciseId: i.exerciseId, sets: i.sets } : { uid: i.uid, exerciseId: i.exerciseId, sets: i.sets, done: r.done };
+        });
+        // Un ejercicio repetido en la sesión: lo hecho cubre al primero y los demás quedan en 0.
+        for (const r of rows.slice(planned.length)) next.push({ uid: newUid(s.id), exerciseId: r.exerciseId, sets: r.done, extra: true });
+        return { ...s, day: action.day ?? s.day, done: true, items: next };
+      });
+    }
+    case 'markDone':
+      return mapSessions(plan, (s) => {
+        if (s.id !== action.sessionId) return s;
+        if (action.done) return { ...s, done: true };
+        // Al desmarcar todo vuelve a ser programado; lo que se hizo de más deja de serlo.
+        return { ...s, done: false, items: s.items.map((i) => asPlanned(i, i.uid)) };
+      });
+    case 'setDone':
+      return mapSessions(plan, (s) => {
+        if (!s.done || !s.items.some((i) => i.uid === action.uid)) return s;
+        return {
+          ...s,
+          items: s.items.map((i) => {
+            if (i.uid !== action.uid) return i;
+            const n = Math.min(MAX_DONE, Math.max(i.extra ? 1 : 0, (i.done ?? i.sets) + action.delta));
+            if (i.extra) return { uid: i.uid, exerciseId: i.exerciseId, sets: n, extra: true };
+            return n === i.sets ? asPlanned(i, i.uid) : { ...i, done: n };
+          }),
+        };
+      });
+    case 'passMissing': {
+      const from = sessionOf(plan, action.uid);
+      const item = from?.items.find((i) => i.uid === action.uid);
+      if (!from || !item || isDoneSession(plan, action.toSessionId)) return plan;
+      const missing = missingOf(from, item);
+      if (missing <= 0) return plan;
+      return mapSessions(plan, (s) => {
+        if (s.id === from.id) {
+          // Lo programado aquí pasa a ser lo que se hizo; si no se hizo nada, el ejercicio se va entero.
+          const done = item.done ?? 0;
+          return {
+            ...s,
+            items: done === 0 ? s.items.filter((i) => i.uid !== item.uid) : s.items.map((i) => (i.uid === item.uid ? asPlanned({ ...i, sets: done }, i.uid) : i)),
+          };
+        }
+        if (s.id !== action.toSessionId) return s;
+        const same = s.items.find((i) => i.exerciseId === item.exerciseId);
+        if (same) return { ...s, items: s.items.map((i) => (i === same ? { ...i, sets: clampSets(i.sets + missing) } : i)) };
+        return { ...s, items: [...s.items, { uid: newUid(s.id), exerciseId: item.exerciseId, sets: missing }] };
+      });
     }
     case 'removeSession': {
       // Siempre queda al menos una sesión; las que siguen se renumeran solas (S3 pasa a S2).
@@ -111,8 +184,8 @@ export function planReducer(plan: Plan, action: PlanAction): Plan {
       );
     case 'duplicate': {
       const item = plan.sessions.flatMap((s) => s.items).find((i) => i.uid === action.uid);
-      if (!item) return plan;
-      const copy = { ...item, uid: newUid(action.toSessionId) };
+      if (!item || isDoneSession(plan, action.toSessionId)) return plan;
+      const copy = asPlanned(item, newUid(action.toSessionId));
       return mapSessions(plan, (s) => {
         if (s.id !== action.toSessionId) return s;
         const items = s.items.slice();

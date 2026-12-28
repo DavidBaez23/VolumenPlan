@@ -22,6 +22,17 @@ Cuatro pestañas, arriba en el computador y en el teléfono: **Semana**, **Mapa*
 
 ### Semana
 
+La pestaña Semana sirve para planificar y para seguir la semana mientras pasa. Cada serie está **programada** o **hecha**:
+
+- **Marcar una sesión como hecha**: el círculo de su cabecera (en el teléfono, "Marcar hecha"). Lo programado pasa a hecho de un toque. Si algo salió distinto, cada ejercicio de la sesión hecha se ajusta con sus flechas ("2 de 4 · faltó 2", "No se hizo"). Se desmarca con el mismo botón.
+- **Registrar desde Lyfta**: "Importar de Lyfta" marca la sesión como hecha con las series efectivas reales. Antes de registrar se ve cómo queda: completo, parcial, no hecho y extra (lo que hiciste sin tenerlo programado).
+- **Barras y números**: lo hecho va en color sólido y lo que sigue programado, rayado. El número de cada músculo es lo hecho; debajo dice si lo que falta ya está en plan ("8 en plan", con un reloj) o si ni con el plan llegas ("3 sin plan", con alerta). En la frecuencia, los puntos de sesiones sin hacer van tenues.
+- **Reacomodar**: lo pendiente se sigue arrastrando entre sesiones. Lo hecho no se mueve, y una sesión hecha no recibe ejercicios arrastrados. Lo que faltó en una sesión hecha no cuenta en ningún lado hasta que lo pasas a otra con "Pasarlas a S3 · S4" (si ese ejercicio ya está ahí, se suman las series).
+- **Semana tipo**: reacomodar esta semana no cambia tu semana tipo. "Empezar semana nueva" borra lo hecho y vuelve a la semana tipo (las metas se quedan), con un resumen de una línea de la semana que termina ("cumpliste 11 de 15 metas · 82 de 102 series"). Si esta semana quedó mejor organizada, "Guardar como semana tipo". Lo extra no pasa a la semana tipo.
+- **Barra "Esta semana"**: un tramo por sesión, sólido si se hizo y rayado si no, con las series hechas de las que suma la semana.
+
+Además:
+
 - De 1 a 7 sesiones, con nombre y día editables.
 - Arrastrar ejercicios entre sesiones (o `Alt` + flechas con el teclado). Con `Ctrl` o `Alt` al soltar, el ejercicio se duplica en lugar de moverse; también hay un botón de duplicar en cada tarjeta.
 - Al pasar el cursor por un ejercicio, cada músculo muestra cuánto le aporta ("+2 de este").
@@ -36,10 +47,10 @@ Cuatro pestañas, arriba en el computador y en el teléfono: **Semana**, **Mapa*
 - Frecuencia por músculo: un punto por sesión bajo cada barra. Una sesión cuenta si le da al grupo 2 o más series efectivas sumando solo los créditos del 50 % o más; si aporta menos, el punto queda como aro. Al lado, cuántas sesiones cuentan frente a la meta (por defecto, la de la tabla de frecuencias de la rutina de agosto 2026).
 - Quitar un ejercicio en el computador: la X aparece en la esquina izquierda de la tarjeta, lejos de las flechas de series, y se llena de rojo al pasar el cursor.
 - Las tarjetas de un ejercicio repetido muestran en qué otras sesiones está ("También en S3").
-- Importar una sesión real desde Lyfta: se pega el texto de entrenamiento que comparte la app y se ve, ejercicio por ejercicio, cuántas series efectivas cuenta y por qué. No cuentan el calentamiento, las feeder ni las series vacías; izquierda + derecha = 1 y una serie de un lado sin pareja no cuenta; Myo Reps (rest-pause), drop set y las demás técnicas cuentan 1. Cada número y cada emparejamiento con el catálogo se puede corregir antes de reemplazar o completar una sesión, y los emparejamientos corregidos se recuerdan.
+- Importar de Lyfta: se pega el texto de entrenamiento que comparte la app y se ve, ejercicio por ejercicio, cuántas series efectivas cuenta y por qué. No cuentan el calentamiento, las feeder ni las series vacías; izquierda + derecha = 1 y una serie de un lado sin pareja no cuenta; Myo Reps (rest-pause), drop set y las demás técnicas cuentan 1. Cada número y cada emparejamiento con el catálogo se puede corregir antes de registrar la sesión como hecha (o crear una nueva ya hecha), y los emparejamientos corregidos se recuerdan.
 - Eliminar cualquier sesión desde su cabecera (o la última con "−"). Si tiene ejercicios, una ventana pide confirmación; vacía, se quita directo. Siempre queda al menos una.
 - En el teléfono: pestañas por sesión; los ejercicios se ordenan dentro de la sesión arrastrándolos desde el asa ⠿ (la lista se desplaza sola cerca de los bordes, y con teclado se usan las flechas sobre el asa); "Mover a" y "Duplicar en" para pasarlos a otra sesión; y una hoja inferior con el volumen y las metas que se arrastra entre tres alturas (oculta, corta y completa). Sube sola al tocar un ejercicio y se aparta mientras buscas uno para añadir.
-- El plan se guarda en el navegador; "Restablecer ejemplo" vuelve a la semana de muestra.
+- El plan, lo hecho y la semana tipo se guardan en el navegador; "Restablecer ejemplo" vuelve a la semana de muestra.
 
 ### Mapa
 
@@ -100,10 +111,11 @@ Cada push a `main` despliega en GitHub Pages con el workflow `.github/workflows/
 | `src/lib/credits.ts` | Créditos ajustados: qué ejercicios se ajustan, el principal fijo, los pasos y cómo se guardan |
 | `src/i18n/strings.ts` | Textos de la interfaz en español e inglés |
 | `src/data/defaultPlan.ts` | Semana de ejemplo |
-| `src/lib/volume.ts` | Cálculo de volumen y estado frente a la meta |
+| `src/lib/volume.ts` | Cálculo de volumen (hecho y en plan) y estado frente a la meta |
 | `src/lib/weekMap.ts` | Colores del mapa de la semana, qué músculo pinta cada región y dónde va cada etiqueta |
 | `src/data/bodyAnchors.ts` | Cajas de las regiones del dibujo y el punto al que apunta cada etiqueta |
-| `src/lib/plan.ts` | Edición del plan (mover, duplicar, añadir, quitar, series, metas) |
+| `src/lib/plan.ts` | Edición del plan (mover, duplicar, añadir, quitar, series, metas, marcar hecha, pasar lo que faltó, registrar desde Lyfta) |
+| `src/lib/week.ts` | Hecho y en plan: qué cuenta en cada sesión, cómo se cruza un registro con lo programado, semana tipo y resumen |
 
 ## Stack
 

@@ -10,6 +10,7 @@ import { planReducer } from './lib/plan';
 import { loadPlan, savePlan } from './lib/storage';
 import { useMediaQuery } from './lib/useMediaQuery';
 import { useView } from './lib/view';
+import { useWeek } from './lib/useWeek';
 import { computeVolume } from './lib/volume';
 
 // Las pestañas Mapa, Ejercicios y Reglas se cargan aparte la primera vez que se abren: la Semana no paga por ellas.
@@ -26,12 +27,16 @@ export default function App() {
   const [view, setView] = useView();
   // Músculo elegido en el mapa: lo guarda la app para que "Ver en el mapa" lo traiga desde Ejercicios.
   const [mapMuscle, setMapMuscle] = useState<MuscleId | null>(null);
+  // Esta semana frente a la semana tipo, y el resumen de la anterior.
+  const week = useWeek(plan, dispatch, volume);
 
   useEffect(() => savePlan(plan), [plan]);
 
   const onReset = () => {
     if (window.confirm(t.confirmReset)) {
-      dispatch({ type: 'reset', plan: defaultPlan(lang) });
+      const next = defaultPlan(lang);
+      dispatch({ type: 'reset', plan: next });
+      week.resetTo(next);
     }
   };
 
@@ -39,6 +44,7 @@ export default function App() {
   const onLang = (next: Lang) => {
     if (next === lang) return;
     dispatch({ type: 'reset', plan: translatePlanNames(plan, lang, next) });
+    week.translate(lang, next);
     setLang(next);
   };
 
@@ -65,6 +71,6 @@ export default function App() {
       </Suspense>
     );
 
-  const props = { plan, volume, dispatch, onReset, onLang, view, page };
+  const props = { plan, volume, dispatch, onReset, onLang, view, page, week };
   return isPhone ? <PhoneView {...props} /> : <DesktopView {...props} />;
 }

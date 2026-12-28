@@ -3,7 +3,12 @@ import type { MuscleId } from '../data/muscles';
 export interface PlanItem {
   uid: string;
   exerciseId: string;
+  /** Series programadas. */
   sets: number;
+  /** Series hechas, solo en una sesión registrada y solo si difieren de las programadas. */
+  done?: number;
+  /** Se hizo sin estar programado (entró al registrar la sesión). */
+  extra?: boolean;
 }
 
 export interface Session {
@@ -11,6 +16,8 @@ export interface Session {
   name: string;
   day: string;
   items: PlanItem[];
+  /** La sesión ya se hizo: cuenta lo hecho, no lo programado. */
+  done?: boolean;
 }
 
 /**

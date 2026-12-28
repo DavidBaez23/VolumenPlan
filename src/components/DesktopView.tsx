@@ -6,11 +6,15 @@ import { useCore } from '../lib/CoreContext';
 import { contribution, type Hover } from '../lib/hover';
 import { MAX_SESSIONS, sessionCode, type PlanAction } from '../lib/plan';
 import type { Plan, PlanItem, Session } from '../lib/types';
-import { creditText, fmt, sessionSets, type MuscleVolume } from '../lib/volume';
+import { creditText, fmt, sessionDone, sessionSets, type MuscleVolume } from '../lib/volume';
+import { missingOf } from '../lib/week';
+import type { Week } from '../lib/useWeek';
 import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
-import { ChevronDown, ChevronUp, Clipboard, Copy, Info, Minus, Plus, Reset, Trash } from './Icons';
+import { Check, ChevronDown, ChevronUp, Clipboard, Copy, DoneMark, Info, Minus, Plus, Reset, Trash } from './Icons';
+import { LastWeek, useNewWeek, WeekBar } from './WeekBar';
+import { DoneState } from './DoneState';
 import { AlsoIn } from './AlsoIn';
 import { useFicha } from './FichaContext';
 import { useImportLyfta } from './ImportLyfta';
@@ -31,11 +35,12 @@ interface Props {
   view: View;
   /** Pestaña Mapa o Ejercicios; con null se ve la Semana. */
   page: ReactNode;
+  week: Week;
 }
 
 type Over = { sessionId: string; beforeUid: string | null } | null;
 
-export function DesktopView({ plan, volume, dispatch, onReset, onLang, view, page }: Props) {
+export function DesktopView({ plan, volume, dispatch, onReset, onLang, view, page, week }: Props) {
   const { t } = useI18n();
   const [hover, setHover] = useState<Hover>(null);
   const [dragUid, setDragUid] = useState<string | null>(null);
@@ -46,6 +51,7 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang, view, pag
   const last = plan.sessions[n - 1];
   const removal = useRemoveSession(plan, dispatch);
   const importer = useImportLyfta(plan, dispatch);
+  const newWeek = useNewWeek(week);
   const total = plan.sessions.reduce((a, s) => a + sessionSets(s), 0);
 
   // Cada pestaña empieza arriba. (scrollTo devuelve una promesa en los navegadores nuevos: no se devuelve al efecto.)
@@ -74,7 +80,7 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang, view, pag
     endDrag();
   };
 
-  const targets = plan.sessions.map((s, i) => ({ id: s.id, code: sessionCode(i), name: s.name, ...sessionColor(i) }));
+  const targets = plan.sessions.map((s, i) => ({ id: s.id, code: sessionCode(i), name: s.name, done: !!s.done, ...sessionColor(i) }));
 
   return (
     <div className="app">
@@ -122,10 +128,9 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang, view, pag
 
       <main className="board" hidden={view !== 'semana'}>
         <section className="sessions" aria-label={t.sessions}>
-          <div className="sessions__head">
-            <h2>{t.sessions}</h2>
-            <p>{t.sessionsHint}</p>
-          </div>
+          <WeekBar plan={plan} week={week} onNewWeek={newWeek.open} />
+          <LastWeek week={week} />
+          <p className="sessions__hint">{t.sessionsHint}</p>
           <div className="sessions__row">
             {plan.sessions.map((s, i) => (
               <SessionColumn
@@ -158,11 +163,12 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang, view, pag
       {page}
       {removal.dialog}
       {importer.dialog}
+      {newWeek.dialog}
     </div>
   );
 }
 
-type DupTarget = { id: string; code: string; name: string; fill: string; ink: string };
+type DupTarget = { id: string; code: string; name: string; fill: string; ink: string; done: boolean };
 
 interface ColumnProps {
   session: Session;
@@ -188,22 +194,35 @@ function SessionColumn(props: ColumnProps) {
   const { t, muscle: muscleLabel } = useI18n();
   const { mode, custom } = useCore();
   const color = sessionColor(index);
+  const code = sessionCode(index);
   const isOver = over?.sessionId === s.id;
+  // Lo hecho no se mueve: una sesión hecha no suelta ni recibe ejercicios arrastrados.
+  const locked = !!s.done;
+  const dragFromHere = !!dragUid && s.items.some((i) => i.uid === dragUid);
+  const closed = !!dragUid && locked && !dragFromHere;
   const muscle = hover?.kind === 'muscle' ? MUSCLE_BY_ID[hover.id] : null;
   const fromThis = muscle
     ? s.items.reduce((a, it) => a + (contribution(plan.sessions, it.uid, muscle.id, mode, custom) ?? 0), 0)
     : 0;
 
   const moveBy = (item: PlanItem, step: number) => {
-    const target = plan.sessions[index + step];
-    if (target) dispatch({ type: 'move', uid: item.uid, toSessionId: target.id });
+    // Con Alt + flechas salta a la siguiente sesión que no esté hecha.
+    for (let k = index + step; k >= 0 && k < plan.sessions.length; k += step) {
+      if (!plan.sessions[k].done) {
+        dispatch({ type: 'move', uid: item.uid, toSessionId: plan.sessions[k].id });
+        return;
+      }
+    }
   };
+  const planned = s.items.reduce((a, i) => a + (i.extra ? 0 : i.sets), 0);
 
   return (
     <div
-      className={`col${isOver ? ' is-over' : ''}`}
+      className={`col${isOver ? ' is-over' : ''}${locked ? ' is-done' : ''}${closed ? ' is-closed' : ''}`}
       style={isOver ? { background: color.lane, outlineColor: color.fill } : undefined}
+      title={closed ? t.doneLocked : undefined}
       onDragOver={(e) => {
+        if (locked) return;
         e.preventDefault();
         e.dataTransfer.dropEffect = e.ctrlKey || e.altKey ? 'copy' : 'move';
         if (!isOver || over?.beforeUid !== null) setOver({ sessionId: s.id, beforeUid: null });
@@ -234,16 +253,30 @@ function SessionColumn(props: ColumnProps) {
               <span className={fromThis > 0 ? 'col__from is-on' : 'col__from'}>
                 · {t.toMuscle(fromThis > 0 ? `+${fmt(fromThis)}` : '0', muscleLabel(muscle.id))}
               </span>
+            ) : s.done ? (
+              <span className="col__state">
+                · <Check size={12} /> {t.sessionDoneSub(sessionDone(s), planned)}
+              </span>
             ) : (
               <span>· {t.nSets(sessionSets(s))}</span>
             )}
           </div>
         </div>
         {onRemove && (
-          <button type="button" className="icon-btn col__del" onClick={onRemove} aria-label={t.deleteSession(sessionCode(index))} title={t.deleteSession(sessionCode(index))}>
+          <button type="button" className="icon-btn col__del" onClick={onRemove} aria-label={t.deleteSession(code)} title={t.deleteSession(code)}>
             <Trash size={15} />
           </button>
         )}
+        <button
+          type="button"
+          className={`donebtn${s.done ? ' is-done' : ''}`}
+          aria-pressed={!!s.done}
+          aria-label={s.done ? t.unmarkDone(code) : t.markDone(code)}
+          title={s.done ? t.unmarkDone(code) : t.markDone(code)}
+          onClick={() => dispatch({ type: 'markDone', sessionId: s.id, done: !s.done })}
+        >
+          <DoneMark size={24} />
+        </button>
       </div>
 
       {s.items.map((item) => (
@@ -254,6 +287,7 @@ function SessionColumn(props: ColumnProps) {
           plan={plan}
           targets={targets}
           hover={hover}
+          session={s}
           dragging={dragUid === item.uid}
           dropBefore={isOver && over?.beforeUid === item.uid && dragUid !== item.uid}
           onHover={(on) => !dragUid && setHover(on ? { kind: 'exercise', uid: item.uid } : null)}
@@ -262,7 +296,8 @@ function SessionColumn(props: ColumnProps) {
           onDragOverCard={() => {
             if (!isOver || over?.beforeUid !== item.uid) setOver({ sessionId: s.id, beforeUid: item.uid });
           }}
-          onSets={(d) => dispatch({ type: 'setSets', uid: item.uid, delta: d })}
+          onSets={(d) => dispatch(s.done ? { type: 'setDone', uid: item.uid, delta: d } : { type: 'setSets', uid: item.uid, delta: d })}
+          onPass={(toSessionId) => dispatch({ type: 'passMissing', uid: item.uid, toSessionId })}
           onDuplicate={(toSessionId) => dispatch({ type: 'duplicate', uid: item.uid, toSessionId })}
           onRemove={() => {
             dispatch({ type: 'remove', uid: item.uid });
@@ -294,6 +329,7 @@ function SessionColumn(props: ColumnProps) {
 
 interface CardProps {
   item: PlanItem;
+  session: Session;
   color: string;
   plan: Plan;
   targets: DupTarget[];
@@ -305,6 +341,7 @@ interface CardProps {
   onDragEnd: () => void;
   onDragOverCard: () => void;
   onSets: (delta: number) => void;
+  onPass: (toSessionId: string) => void;
   onDuplicate: (toSessionId: string) => void;
   onRemove: () => void;
   onMoveBy: (step: number) => void;
@@ -321,13 +358,17 @@ function ExerciseCard(p: CardProps) {
   const credit = muscle ? credits(ex)[muscle.id] : undefined;
   const isHovered = p.hover?.kind === 'exercise' && p.hover.uid === p.item.uid;
   const isPart = p.hover?.kind === 'muscle' && p.hover.uid === p.item.uid;
+  const done = !!p.session.done;
+  const doneSets = p.item.done ?? p.item.sets;
+  const missing = missingOf(p.session, p.item);
+  const open = p.targets.filter((d) => !d.done);
 
-  const cls = ['card', p.dragging && 'is-dragging', muscle && value == null && 'is-dim', isHovered && 'is-hovered']
+  const cls = ['card', p.dragging && 'is-dragging', muscle && value == null && 'is-dim', isHovered && 'is-hovered', done && 'is-done']
     .filter(Boolean)
     .join(' ');
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (!e.altKey) return;
+    if (!e.altKey || done) return;
     if (e.key === 'ArrowLeft') { e.preventDefault(); p.onMoveBy(-1); }
     if (e.key === 'ArrowRight') { e.preventDefault(); p.onMoveBy(1); }
   };
@@ -342,9 +383,9 @@ function ExerciseCard(p: CardProps) {
             ? { borderColor: p.color, boxShadow: isPart ? `0 0 0 2px ${p.color}` : undefined }
             : undefined
         }
-        draggable
+        draggable={!done}
         tabIndex={0}
-        aria-label={t.cardLabel(exLabel(ex), p.item.sets)}
+        aria-label={done ? t.cardLabelDone(exLabel(ex), doneSets, p.item.sets) : t.cardLabel(exLabel(ex), p.item.sets)}
         onKeyDown={onKeyDown}
         onDragStart={(e) => {
           e.dataTransfer.setData('text/plain', p.item.uid);
@@ -353,6 +394,7 @@ function ExerciseCard(p: CardProps) {
         }}
         onDragEnd={p.onDragEnd}
         onDragOver={(e) => {
+          if (done) return;
           e.preventDefault();
           e.stopPropagation();
           e.dataTransfer.dropEffect = e.ctrlKey || e.altKey ? 'copy' : 'move';
@@ -374,6 +416,7 @@ function ExerciseCard(p: CardProps) {
               <CreditMark ex={ex} />
             </div>
           )}
+          {done && <DoneState item={p.item} doneSets={doneSets} missing={missing} />}
           <AlsoIn plan={p.plan} item={p.item} />
         </div>
         <button
@@ -385,6 +428,7 @@ function ExerciseCard(p: CardProps) {
         >
           <Info size={12} />
         </button>
+        {open.length > 0 && (
         <button
           type="button"
           className="card__dup"
@@ -395,16 +439,35 @@ function ExerciseCard(p: CardProps) {
         >
           <Copy size={11} />
         </button>
+        )}
         <RemoveButton name={exLabel(ex)} onRemove={p.onRemove} />
-        <div className="vstep">
-          <button type="button" onClick={() => p.onSets(1)} aria-label={t.addSet}><ChevronUp size={12} strokeWidth={2.4} /></button>
-          <span className="vstep__n">{p.item.sets}</span>
-          <button type="button" onClick={() => p.onSets(-1)} aria-label={t.removeSet}><ChevronDown size={12} strokeWidth={2.4} /></button>
+        <div className={done ? 'vstep vstep--done' : 'vstep'}>
+          <button type="button" onClick={() => p.onSets(1)} aria-label={done ? t.doneSetUp : t.addSet}><ChevronUp size={12} strokeWidth={2.4} /></button>
+          <span className="vstep__n">{done ? doneSets : p.item.sets}</span>
+          <button type="button" onClick={() => p.onSets(-1)} aria-label={done ? t.doneSetDown : t.removeSet}><ChevronDown size={12} strokeWidth={2.4} /></button>
         </div>
+        {missing > 0 && open.length > 0 && (
+          <div className="card__passrow" onMouseDown={(e) => e.stopPropagation()}>
+            <span>{t.passLabel(missing)}</span>
+            {open.map((d) => (
+              <button
+                key={d.id}
+                type="button"
+                className="dup-chip"
+                style={{ background: d.fill, color: d.ink }}
+                aria-label={t.passTo(missing, d.code, d.name)}
+                title={t.passTo(missing, d.code, d.name)}
+                onClick={() => p.onPass(d.id)}
+              >
+                {d.code}
+              </button>
+            ))}
+          </div>
+        )}
         {dupOpen && (
           <div className="card__duprow" onMouseDown={(e) => e.stopPropagation()}>
             <span>{t.duplicateIn}</span>
-            {p.targets.map((d) => (
+            {open.map((d) => (
               <button
                 key={d.id}
                 type="button"
@@ -425,3 +488,4 @@ function ExerciseCard(p: CardProps) {
     </>
   );
 }
+

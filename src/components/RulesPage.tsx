@@ -183,6 +183,7 @@ function HowItCounts() {
         <li>{t.howUnilateral}</li>
         <li>{t.howFreq}</li>
         <li>{t.howEstimated}</li>
+        <li>{t.howDone}</li>
       </ul>
     </section>
   );

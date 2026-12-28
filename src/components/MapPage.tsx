@@ -24,7 +24,7 @@ import {
 } from '../lib/weekMap';
 import { useFicha } from './FichaContext';
 import { Sources } from './Sources';
-import { Alert } from './Icons';
+import { Alert, Check } from './Icons';
 import { CompactMap, LabeledMap, StatusIcon, type MuscleLabel } from './WeekMap';
 
 interface Props {
@@ -111,6 +111,7 @@ export default function MapPage({ plan, volume, muscle, onMuscle, variant }: Pro
           >
             <span className="chip" style={{ background: c.fill, color: c.ink }}>{sessionCode(i)}</span>
             <span className="mapchip__name">{s.name}</span>
+            {s.done && <Check size={13} className="tab__done" />}
           </button>
         );
       })}

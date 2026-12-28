@@ -19,7 +19,7 @@ Ver el volumen semanal por grupo muscular mientras se arma la semana: se crean l
 Cuenta con un sistema propio de créditos por ejercicio (100/50/30 %), metas mínimas y rangos por músculo, no con un conteo genérico de "series por músculo".
 
 ## Operating Context
-- Se usa al planificar, no durante la sesión: el registro de entrenos va en otra app (Lyfta).
+- Se usa al planificar y para seguir la semana: el registro serie por serie va en otra app (Lyfta); aquí la sesión se marca hecha de un toque o se registra pegando el texto de Lyfta.
 - Las reglas vienen del documento "Nomenclatura y porcentajes de series" del autor.
 
 ## Capabilities and Constraints
@@ -35,7 +35,9 @@ Cuenta con un sistema propio de créditos por ejercicio (100/50/30 %), metas mí
 - Aductores (27 dic 2026): grupo propio de la pierna. Antes la aducción contaba como Glúteo 50 por falta de grupo.
 - Core: abdomen y oblicuos por defecto (página pública); rotación y antirrotación como opción para deportes con giros, lanzamientos o golpes (el autor lo usa para el vóley). Se elige en Reglas.
 - Créditos ajustables (28 dic 2026), en Reglas: solo los 89 ejercicios que reparten entre varios músculos; el principal (100) no se cambia; el resto, 0–60 en los pasos del sistema, y se pueden añadir músculos (no rotación ni antirrotación). El aviso deja claro que los del sistema siguen la técnica estándar y que cambiarlos tiene sentido si la técnica o la carga cambian lo que trabaja, o para una cuenta más estricta. Valen para toda la semana; la frecuencia solo cambia si un crédito cruza el 50.
-- Importar de Lyfta: pegar el texto de entrenamiento, revisar el conteo de series efectivas por ejercicio (reglas del proyecto) y escribirlo en una sesión (reemplazar, añadir o nueva). La importación siempre pasa por una vista previa editable.
+- Importar de Lyfta: pegar el texto de entrenamiento, revisar el conteo de series efectivas por ejercicio (reglas del proyecto) y registrar la sesión como hecha (o crear una nueva ya hecha). Siempre pasa por una vista previa editable con cómo queda la sesión: completo, parcial, no hecho y extra.
+- Hecho y en plan (28 dic 2026): cada sesión se marca hecha entera; dentro, cada ejercicio admite una excepción ("2 de 4"). Cuenta lo hecho en las sesiones hechas y lo programado en las demás; lo que faltó no cuenta hasta pasarlo a una sesión pendiente. El número de cada músculo es lo hecho; el estado dice si lo que falta está en plan o sin plan. Lo hecho no se arrastra.
+- Semana tipo (28 dic 2026): separada de esta semana. Reacomodar no la toca; "Empezar semana nueva" vuelve a ella con un resumen de una línea de la anterior; "Guardar como semana tipo" la reemplaza por la organización actual (sin los extra).
 - Frecuencia por músculo: puntos por sesión bajo cada barra; cuenta una sesión con 2+ series efectivas de créditos del 50 % o más. La meta de frecuencia es la de la rutina de agosto 2026 y ya no se edita (28 dic 2026): la cumplen las sesiones donde se reparte cada músculo.
 - Español por defecto, con nombres de ejercicio en español; inglés con los nombres exactos de Lyfta, para quien arma luego la rutina en esa app.
 - Barra por grupo muscular, con la meta marcada, que se actualiza al agregar, quitar o mover ejercicios.

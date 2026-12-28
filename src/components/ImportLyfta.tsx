@@ -6,7 +6,8 @@ import { loadLearned, matchExercise, normName, saveLearned, type MatchHow } from
 import { MAX_SESSIONS, sessionCode, type PlanAction } from '../lib/plan';
 import type { Plan } from '../lib/types';
 import { AddExercise } from './AddExercise';
-import { Clipboard, Close, Minus, Plus } from './Icons';
+import { Alert, Check, Clipboard, Close, Minus, Plus } from './Icons';
+import { registerRows, type RegisterRow } from '../lib/week';
 
 interface Row {
   lyftaName: string;
@@ -43,7 +44,6 @@ function ImportLyfta({ plan, dispatch, onClose, currentSessionId, onImported }: 
   const [rows, setRows] = useState<Row[]>([]);
   const [picking, setPicking] = useState<number | null>(null);
   const [target, setTarget] = useState<string>('');
-  const [mode, setMode] = useState<'replace' | 'append'>('replace');
   const [useDay, setUseDay] = useState(true);
 
   const parsed = useMemo(() => parseLyfta(text), [text]);
@@ -90,9 +90,8 @@ function ImportLyfta({ plan, dispatch, onClose, currentSessionId, onImported }: 
     if (included.length === 0) return;
     saveLearned(Object.fromEntries(rows.filter((r) => r.how === 'manual' && r.exerciseId).map((r) => [normName(r.lyftaName), r.exerciseId!])));
     dispatch({
-      type: 'importSession',
+      type: 'registerSession',
       sessionId: target === 'new' ? null : target,
-      mode,
       items: included.map((r) => ({ exerciseId: r.exerciseId!, sets: r.sets })),
       name: target === 'new' ? t.newSessionName(plan.sessions.length + 1) : undefined,
       day: useDay && day ? day : target === 'new' ? t.newSessionDay : undefined,
@@ -113,8 +112,12 @@ function ImportLyfta({ plan, dispatch, onClose, currentSessionId, onImported }: 
     return parts.join(' · ');
   };
 
-  const action =
-    target === 'new' ? t.importDoNew(code, included.length, totalSets) : mode === 'replace' ? t.importDoReplace(code, included.length, totalSets) : t.importDoAppend(code, included.length, totalSets);
+  const action = target === 'new' ? t.importDoNew(code, totalSets) : t.importDoRegister(code, totalSets);
+  const targetSession = target === 'new' ? null : plan.sessions.find((s) => s.id === target) ?? null;
+  // Vista previa de cómo queda la sesión: lo programado frente a lo que trae Lyfta.
+  const preview = targetSession
+    ? registerRows(targetSession.items, included.map((r) => ({ exerciseId: r.exerciseId!, sets: r.sets })))
+    : null;
 
   return (
     <dialog
@@ -235,16 +238,8 @@ function ImportLyfta({ plan, dispatch, onClose, currentSessionId, onImported }: 
                   {canCreate && <option value="new">{t.importNew(sessionCode(plan.sessions.length))}</option>}
                 </select>
               </label>
-              {target !== 'new' && (
-                <div className="imp__modes" role="radiogroup" aria-label={t.importTarget}>
-                  <label>
-                    <input type="radio" name="imp-mode" checked={mode === 'replace'} onChange={() => setMode('replace')} /> {t.importReplace}
-                  </label>
-                  <label>
-                    <input type="radio" name="imp-mode" checked={mode === 'append'} onChange={() => setMode('append')} /> {t.importAppend}
-                  </label>
-                </div>
-              )}
+              {targetSession?.done && <p className="imp__note">{t.importRedo}</p>}
+              {target === 'new' && <p className="imp__note">{t.importNewNote}</p>}
               {day && (
                 <label className="imp__day">
                   <input type="checkbox" checked={useDay} onChange={(e) => setUseDay(e.target.checked)} /> {t.importDay(day)}
@@ -252,6 +247,17 @@ function ImportLyfta({ plan, dispatch, onClose, currentSessionId, onImported }: 
               )}
               {!canCreate && <p className="imp__note">{t.importFull}</p>}
             </div>
+
+            {preview && preview.length > 0 && (
+              <section className="reg" aria-label={t.importPreview(code)}>
+                <h3 className="reg__title">{t.importPreview(code)}</h3>
+                <ul className="reg__list">
+                  {preview.map((r, i) => (
+                    <RegLine key={`${r.exerciseId}-${i}`} row={r} name={exLabel(r.exerciseId)} lang={lang} />
+                  ))}
+                </ul>
+              </section>
+            )}
           </>
         )}
       </div>
@@ -272,5 +278,28 @@ function ImportLyfta({ plan, dispatch, onClose, currentSessionId, onImported }: 
         </div>
       )}
     </dialog>
+  );
+}
+
+/** Una línea de la vista previa: icono y texto, nunca solo color. */
+function RegLine({ row, name, lang }: { row: RegisterRow; name: string; lang: string }) {
+  const { t } = useI18n();
+  const text =
+    row.kind === 'completo' ? `${row.done} · ${t.regFull}`
+    : row.kind === 'parcial' ? t.regPartial(row.done, row.planned)
+    : row.kind === 'mas' ? t.regMore(row.done, row.planned)
+    : row.kind === 'nada' ? t.regNone(row.planned)
+    : t.regExtra(row.done);
+  const icon =
+    row.kind === 'completo' || row.kind === 'mas' ? <Check size={14} />
+    : row.kind === 'extra' ? <Plus size={13} strokeWidth={2.6} />
+    : row.kind === 'nada' ? <Close size={13} strokeWidth={2.6} />
+    : <Alert size={14} />;
+  return (
+    <li className={`reg__row reg__row--${row.kind}`}>
+      <span className="reg__icon" aria-hidden="true">{icon}</span>
+      <span className="reg__name" lang={lang}>{name}</span>
+      <span className="reg__val">{text}</span>
+    </li>
   );
 }

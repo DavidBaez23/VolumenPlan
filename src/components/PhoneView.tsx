@@ -5,12 +5,16 @@ import { useCore } from '../lib/CoreContext';
 import { sessionColor } from '../lib/colors';
 import { MAX_SESSIONS, sessionCode, type PlanAction } from '../lib/plan';
 import type { Plan } from '../lib/types';
-import { barScale, creditText, fmt, sessionSets, statusOf, urgency, type MuscleVolume } from '../lib/volume';
+import { barScale, creditText, fmt, sessionDone, sessionSets, weekStatus, weekUrgency, type MuscleVolume } from '../lib/volume';
+import { effectiveSets, missingOf } from '../lib/week';
+import type { Week } from '../lib/useWeek';
 import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
 import { useBottomSheet, type SheetState } from '../lib/useBottomSheet';
-import { ChevronDown, ChevronUp, Clipboard, Grip, Info, Minus, Plus, Reset, Trash } from './Icons';
+import { Check, ChevronDown, ChevronUp, Clipboard, DoneMark, Grip, Info, Minus, Plus, Reset, Trash } from './Icons';
+import { DoneState } from './DoneState';
+import { LastWeek, PhoneWeek, PhoneWeekActions, useNewWeek } from './WeekBar';
 import { useSortable } from '../lib/useSortable';
 import { useFicha } from './FichaContext';
 import { AlsoIn } from './AlsoIn';
@@ -22,7 +26,7 @@ import type { View } from '../lib/view';
 import { MuscleRow } from './MuscleRow';
 import { Sources } from './Sources';
 import { TargetEditor } from './TargetEditor';
-import { FreqLegend, SortToggle, TargetsButton, TargetsEditBar, useSortedGroups, type SortMode } from './VolumePanel';
+import { FreqLegend, SortToggle, StateLegend, TargetsButton, TargetsEditBar, useSortedGroups, type SortMode } from './VolumePanel';
 import { CreditMark } from './CreditMark';
 
 interface Props {
@@ -34,9 +38,10 @@ interface Props {
   view: View;
   /** Pestaña Mapa o Ejercicios; con null se ve la Semana. */
   page: ReactNode;
+  week: Week;
 }
 
-export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page }: Props) {
+export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page, week }: Props) {
   const { t, lang, ex: exLabel } = useI18n();
   const { mode, muscles, credits, custom } = useCore();
   const openFicha = useFicha();
@@ -125,6 +130,11 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page 
   // Tras importar se abre la sesión que recibió los ejercicios.
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const importer = useImportLyfta(plan, dispatch, { currentSessionId: cur.id, onImported: (i) => setOpenIndex(i) });
+  const newWeek = useNewWeek(week);
+  const curCode = sessionCode(curIndex);
+  const curPlanned = cur.items.reduce((a, i) => a + (i.extra ? 0 : i.sets), 0);
+  // Sesiones que aún pueden recibir ejercicios: las que no están hechas.
+  const openSessions = plan.sessions.map((s, i) => ({ s, i })).filter(({ s }) => !s.done);
   useEffect(() => {
     if (openIndex == null) return;
     const s = plan.sessions[openIndex];
@@ -163,18 +173,17 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page 
   if (selItem) {
     const ex = EXERCISE_BY_ID[selItem.exerciseId];
     peekTitle = exLabel(ex);
-    peekSub = t.howItAdds(selItem.sets, sessionCode(curIndex), cur.name);
+    peekSub = t.howItAdds(effectiveSets(cur, selItem), sessionCode(curIndex), cur.name);
     peekRows = (Object.entries(credits(ex)) as [MuscleId, number][])
       .sort((a, b) => b[1] - a[1])
       .slice(0, 4)
       .map(([id]) => volume[id]);
   } else {
-    const withMin = muscles.map((m) => volume[m.id]).filter((r) => r.muscle.min != null);
-    const falta = withMin.filter((r) => statusOf(r.muscle, r.total).kind === 'falta');
+    const falta = muscles.map((m) => volume[m.id]).filter((r) => weekStatus(r).kind === 'falta');
     peekTitle = t.mostMissing;
-    peekSub = t.targetsBelow(falta.length, withMin.length);
+    peekSub = t.targetsUnplanned(falta.length);
     peekRows = muscles.map((m) => volume[m.id])
-      .sort((a, b) => urgency(statusOf(b.muscle, b.total)) - urgency(statusOf(a.muscle, a.total)))
+      .sort((a, b) => weekUrgency(weekStatus(b)) - weekUrgency(weekStatus(a)))
       .slice(0, 3);
   }
 
@@ -204,10 +213,11 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page 
               type="button"
               className="tab"
               aria-pressed={s.id === cur.id}
-              aria-label={t.tabLabel(sessionCode(i), s.name, sessionSets(s))}
+              aria-label={s.done ? t.tabDone(sessionCode(i), s.name, sessionSets(s)) : t.tabLabel(sessionCode(i), s.name, sessionSets(s))}
               onClick={() => pickTab(s.id)}
             >
               <span className="chip" style={{ background: c.fill, color: c.ink }}>{sessionCode(i)}</span>
+              {s.done && <Check size={13} className="tab__done" />}
               {sessionSets(s)}
             </button>
           );
@@ -216,8 +226,10 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page 
           <Plus size={16} />
         </button>
       </nav>
+      <PhoneWeek plan={plan} week={week} />
 
       <div className="phone__list" ref={listRef}>
+        <LastWeek week={week} />
         <div className="phone__title">
           <input
             className="col__name phone__name"
@@ -225,13 +237,22 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page 
             onChange={(e) => dispatch({ type: 'renameSession', sessionId: cur.id, name: e.target.value })}
             aria-label={t.sessionName(sessionCode(curIndex))}
           />
+          <button
+            type="button"
+            className={`donepill${cur.done ? ' is-done' : ''}`}
+            aria-pressed={!!cur.done}
+            aria-label={cur.done ? t.unmarkDone(curCode) : t.markDone(curCode)}
+            onClick={() => dispatch({ type: 'markDone', sessionId: cur.id, done: !cur.done })}
+          >
+            <DoneMark size={18} /> {cur.done ? t.doneShort : t.markDoneShort}
+          </button>
           {removal.canRemove && (
-            <button type="button" className="icon-btn icon-btn--soft phone__del" onClick={() => removal.ask(cur.id)} aria-label={t.deleteSession(sessionCode(curIndex))}>
+            <button type="button" className="icon-btn icon-btn--soft phone__del" onClick={() => removal.ask(cur.id)} aria-label={t.deleteSession(curCode)}>
               <Trash size={16} />
             </button>
           )}
           <p>
-            {cur.day} · {t.nSets(sessionSets(cur))} · {t.tapHint}
+            {cur.day} · {cur.done ? t.sessionDoneSub(sessionDone(cur), curPlanned) : t.nSets(sessionSets(cur))} · {t.tapHint}
           </p>
         </div>
 
@@ -239,11 +260,13 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page 
           const ex = EXERCISE_BY_ID[item.exerciseId];
           const selected = selItem?.uid === item.uid;
           const dragging = sortable.draggingUid === item.uid;
+          const doneSets = item.done ?? item.sets;
+          const missing = missingOf(cur, item);
           return (
             <div
               key={item.uid}
               data-uid={item.uid}
-              className={`pcard${selected ? ' is-selected' : ''}${dragging ? ' is-dragging' : ''}`}
+              className={`pcard${selected ? ' is-selected' : ''}${dragging ? ' is-dragging' : ''}${cur.done ? ' is-done' : ''}`}
               style={{ ...(selected ? { borderColor: color.fill, boxShadow: `0 0 0 1px ${color.fill}` } : undefined), ...sortable.itemStyle(item.uid) }}
             >
               <div className={`pcard__main${cur.items.length > 1 ? ' has-grip' : ''}`}>
@@ -265,14 +288,40 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page 
                     {creditText(ex.id, lang, mode, custom)}
                     <CreditMark ex={ex} />
                   </span>
+                  {cur.done && <DoneState item={item} doneSets={doneSets} missing={missing} />}
                   <AlsoIn plan={plan} item={item} />
                 </button>
-                <div className="hstep">
-                  <button type="button" onClick={() => dispatch({ type: 'setSets', uid: item.uid, delta: -1 })} aria-label={t.removeSet}><Minus /></button>
-                  <span className="hstep__n">{item.sets}</span>
-                  <button type="button" onClick={() => dispatch({ type: 'setSets', uid: item.uid, delta: 1 })} aria-label={t.addSet}><Plus /></button>
-                </div>
+                {cur.done ? (
+                  <div className="hstep hstep--done">
+                    <button type="button" onClick={() => dispatch({ type: 'setDone', uid: item.uid, delta: -1 })} aria-label={t.doneSetDown}><Minus /></button>
+                    <span className="hstep__n">{doneSets}</span>
+                    <button type="button" onClick={() => dispatch({ type: 'setDone', uid: item.uid, delta: 1 })} aria-label={t.doneSetUp}><Plus /></button>
+                  </div>
+                ) : (
+                  <div className="hstep">
+                    <button type="button" onClick={() => dispatch({ type: 'setSets', uid: item.uid, delta: -1 })} aria-label={t.removeSet}><Minus /></button>
+                    <span className="hstep__n">{item.sets}</span>
+                    <button type="button" onClick={() => dispatch({ type: 'setSets', uid: item.uid, delta: 1 })} aria-label={t.addSet}><Plus /></button>
+                  </div>
+                )}
               </div>
+              {missing > 0 && openSessions.length > 0 && (
+                <div className="pcard__actions pcard__actions--pass">
+                  <span>{t.passLabel(missing)}</span>
+                  {openSessions.map(({ s, i }) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      className="move-btn"
+                      style={{ background: sessionColor(i).fill, color: sessionColor(i).ink }}
+                      aria-label={t.passTo(missing, sessionCode(i), s.name)}
+                      onClick={() => dispatch({ type: 'passMissing', uid: item.uid, toSessionId: s.id })}
+                    >
+                      {sessionCode(i)}
+                    </button>
+                  ))}
+                </div>
+              )}
               {selected && (
                 <div className="pcard__actions pcard__actions--ficha">
                   <button type="button" className="ghost-btn" onClick={() => openFicha(ex.id)}>
@@ -282,8 +331,8 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page 
               )}
               {selected && (
                 <div className="pcard__actions">
-                  <span>{t.moveTo}</span>
-                  {plan.sessions.map((s, i) =>
+                  {!cur.done && <span>{t.moveTo}</span>}
+                  {!cur.done && openSessions.map(({ s, i }) =>
                     s.id === cur.id ? null : (
                       <button
                         key={s.id}
@@ -315,7 +364,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page 
               {selected && (
                 <div className="pcard__actions pcard__actions--dup">
                   <span>{t.duplicateIn}</span>
-                  {plan.sessions.map((s, i) => (
+                  {openSessions.map(({ s, i }) => (
                     <button
                       key={s.id}
                       type="button"
@@ -357,6 +406,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page 
           <button type="button" className="ghost-btn" onClick={importer.open}>
             <Clipboard size={14} /> {t.importLyfta}
           </button>
+          <PhoneWeekActions week={week} onNewWeek={newWeek.open} />
           <button type="button" className="ghost-btn" onClick={onReset}>
             <Reset size={13} /> {t.resetExample}
           </button>
@@ -404,7 +454,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page 
                       as="button"
                       mv={mv}
                       scale={scale}
-                      highlight={selItem && credit != null ? { focusUid: selItem.uid, note: t.fromThis(`+${fmt(selItem.sets * credit)}`) } : {}}
+                      highlight={selItem && credit != null ? { focusUid: selItem.uid, note: t.fromThis(`+${fmt(effectiveSets(cur, selItem) * credit)}`) } : {}}
                       onClick={() => {
                         setSheet('full');
                         setSelM(mv.muscle.id);
@@ -450,6 +500,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page 
               )}
             </div>
             <div className="sheet__scroll">
+              {!editing && <StateLegend />}
               {!editing && <FreqLegend />}
               {groups.map((g) => (
                 <section key={g.key} className="mgroup">
@@ -499,6 +550,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page 
       {page}
       {removal.dialog}
       {importer.dialog}
+      {newWeek.dialog}
     </div>
   );
 }
