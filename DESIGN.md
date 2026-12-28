@@ -51,7 +51,7 @@ Ordenar en el teléfono: asa ⠿ a la izquierda de cada tarjeta (solo con dos o 
 
 ## Quitar un ejercicio (computador)
 
-La X va en la esquina superior izquierda de la tarjeta, lejos de las flechas de series de la derecha, y se sostiene 600 ms: el círculo se llena de rojo (`#C2410C`) desde el centro y al completarse se quita. Soltar antes no borra y muestra "Mantén presionado para quitar" 1,6 s. Con teclado, Enter o Espacio sostenido; con movimiento reducido, el rojo aparece por opacidad en lugar de crecer.
+La X va en la esquina superior izquierda de la tarjeta, lejos de las flechas de series de la derecha. Al pasar el cursor (o con el foco del teclado) el círculo se llena de rojo (`#C2410C`) desde el centro en 180 ms y la X queda blanca; un clic quita el ejercicio. Tooltip: "Quitar ejercicio". Con movimiento reducido, el rojo aparece por opacidad en lugar de crecer.
 
 ## Ficha del ejercicio
 

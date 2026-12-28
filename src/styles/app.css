@@ -681,15 +681,14 @@ button, input, select { font: inherit; color: inherit; }
   .mappage__main .mpanel__status { margin-left: auto; flex-basis: auto; }
 }
 
-/* Quitar un ejercicio: la X está en la esquina izquierda, lejos de las flechas de series, y hay que sostenerla.
-   Mientras se sostiene, el círculo se llena de rojo desde el centro. */
-.card__remove { overflow: visible; touch-action: none; }
-.card__remove::before { content: ''; position: absolute; inset: -1px; border-radius: 50%; background: var(--pasa); transform: scale(0); transition: transform 0.15s ease-out; }
-.card__remove svg { position: relative; transition: color 0.15s ease-out; }
-.card__remove.is-holding { color: #fff; border-color: var(--pasa); }
-.card__remove.is-holding::before { transform: scale(1); transition: transform var(--hold, 600ms) linear; }
-.card__holdhint { position: absolute; left: -2px; top: calc(100% + 6px); white-space: nowrap; background: var(--shell); color: #fff; font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 6px; z-index: 3; pointer-events: none; }
+/* Quitar un ejercicio: la X está en la esquina izquierda, lejos de las flechas de series. Al pasar el cursor
+   el círculo se llena de rojo desde el centro. */
+.card__remove { overflow: visible; }
+.card__remove::before { content: ''; position: absolute; inset: -1px; border-radius: 50%; background: var(--pasa); transform: scale(0); transition: transform 0.18s ease-out; }
+.card__remove svg { position: relative; transition: color 0.18s ease-out; }
+.card__remove:hover, .card__remove:focus-visible { color: #fff; border-color: var(--pasa); }
+.card__remove:hover::before, .card__remove:focus-visible::before { transform: scale(1); }
 @media (prefers-reduced-motion: reduce) {
   .card__remove::before { transform: scale(1); opacity: 0; transition: opacity 0.15s ease-out; }
-  .card__remove.is-holding::before { opacity: 1; transition: opacity var(--hold, 600ms) linear; }
+  .card__remove:hover::before, .card__remove:focus-visible::before { opacity: 1; }
 }

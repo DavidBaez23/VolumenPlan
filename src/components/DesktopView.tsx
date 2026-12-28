@@ -15,7 +15,7 @@ import { AlsoIn } from './AlsoIn';
 import { useFicha } from './FichaContext';
 import { useImportLyfta } from './ImportLyfta';
 import { useRemoveSession } from './RemoveSession';
-import { HoldRemove } from './HoldRemove';
+import { RemoveButton } from './RemoveButton';
 import { LangToggle } from './LangToggle';
 import { ViewNav } from './ViewNav';
 import { VolumePanel } from './VolumePanel';
@@ -393,7 +393,7 @@ function ExerciseCard(p: CardProps) {
         >
           <Copy size={11} />
         </button>
-        <HoldRemove name={exLabel(ex)} onRemove={p.onRemove} />
+        <RemoveButton name={exLabel(ex)} onRemove={p.onRemove} />
         <div className="vstep">
           <button type="button" onClick={() => p.onSets(1)} aria-label={t.addSet}><ChevronUp size={12} strokeWidth={2.4} /></button>
           <span className="vstep__n">{p.item.sets}</span>
