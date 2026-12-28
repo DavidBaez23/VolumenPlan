@@ -3,6 +3,7 @@ import { DAYS } from '../data/defaultPlan';
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { useFlip } from '../lib/useFlip';
 import { CreditsFoot, useCredits } from './Credits';
+import { useInstallApp } from './Pwa';
 import { DaySelect } from './DaySelect';
 import { useReorder } from './ReorderSessions';
 import type { MuscleId } from '../data/muscles';
@@ -17,7 +18,7 @@ import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
 import { useBottomSheet, type SheetState } from '../lib/useBottomSheet';
-import { Backup, Check, ChevronDown, ChevronUp, Clipboard, DoneMark, Grip, Info, Minus, PartialMark, Plus, Help, NewPlan, Swap, Trash } from './Icons';
+import { Backup, Check, ChevronDown, ChevronUp, Clipboard, DoneMark, Grip, Info, Minus, PartialMark, Plus, Help, InstallApp, NewPlan, Swap, Trash } from './Icons';
 import { DoneState, ItemTick, sessionMark } from './DoneState';
 import { LastWeek, PhoneWeek, PhoneWeekActions, StaleWeek, useNewWeek } from './WeekBar';
 import { useReport } from './ReportDialog';
@@ -145,6 +146,7 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
   const backup = useBackup(plan, dispatch, week);
   const reorder = useReorder(plan, dispatch, 'phone');
   const creditsInfo = useCredits();
+  const installApp = useInstallApp(backup.open);
   const tabsRef = useRef<HTMLElement>(null);
   useFlip(tabsRef, plan.sessions.map((s) => s.id));
   const curCode = sessionCode(curIndex);
@@ -438,6 +440,11 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
         )}
 
         <div className="phone__tools">
+          {installApp.can && (
+            <button type="button" className="ghost-btn" onClick={installApp.open}>
+              <InstallApp size={14} /> {t.installApp}
+            </button>
+          )}
           <button type="button" className="ghost-btn" onClick={importer.open}>
             <Clipboard size={14} /> {t.importLyfta}
           </button>
@@ -600,6 +607,7 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
       {report.dialog}
       {reorder.dialog}
       {creditsInfo.dialog}
+      {installApp.dialog}
     </div>
   );
 }

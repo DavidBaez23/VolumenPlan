@@ -100,6 +100,15 @@ Además:
 - Un ajuste vale para el ejercicio en toda la semana y se guarda en el navegador. Mueve el volumen, el mapa, los tonos de la ficha y la importación de Lyfta; la frecuencia solo cambia si el crédito cruza el 50 (por ejemplo, Isquios 30 → 50 en un Hip Thrust de 4 series hace que esa sesión cuente para isquios). El principal siempre cuenta igual.
 - Los ejercicios ajustados llevan la marca *ajustado* en las tarjetas, y la ficha completa enlaza a sus créditos (`#reglas/<id>`). Se restablecen uno por uno o todos a la vez.
 
+### App instalable y sin conexión
+
+VolumenPlan es una PWA: se instala como app y funciona sin internet (en el gym, por ejemplo), porque el plan ya vive en el navegador.
+
+- **Instalar**: en Chrome y Edge (Android y computador), el botón "Instalar app" (arriba en el computador, en las herramientas de abajo en el teléfono) lanza el aviso del navegador. En el iPhone no hay aviso: el botón explica los pasos de Safari (Compartir, "Agregar a pantalla de inicio", "Agregar"). En el iPhone la app instalada guarda sus datos aparte de Safari, así que la ventana pide antes descargar el plan para cargarlo luego en la app. Si ya está instalada o el navegador no deja instalarla, el botón no aparece.
+- **Sin conexión**: al abrir la página por primera vez se guarda todo lo necesario (unos 1,2 MB: la página, las pestañas y las tipografías) y aparece "Listo: VolumenPlan ya funciona sin conexión". El informe PDF (1,3 MB) se guarda la primera vez que se pide, y las animaciones de StrengthLog ya vistas (hasta 40, un mes).
+- **Versiones nuevas**: la app revisa cada hora y al volver a ella. Si hay una nueva, avisa "Hay una versión nueva de VolumenPlan" con "Actualizar" y "Luego"; nunca se recarga sola en medio de un cambio. Los datos se conservan al actualizar.
+- Instalada, pide al navegador que no borre sus datos cuando le falte espacio.
+
 ## Créditos confirmados y estimados
 
 Los ejercicios del proyecto de entrenamiento usan la tabla de créditos ya revisada y se marcan `confirmado`. El resto del catálogo aplica el mismo método (100 / 50 / 30 %) y se muestra con la etiqueta *estimado* hasta revisarlo. Los nombres en inglés son los de Lyfta; los pocos ejercicios que no están en su catálogo tienen un nombre en inglés propio y conservan el del proyecto como alias.
@@ -117,7 +126,7 @@ npm run build    # build de producción en dist/
 
 ## Despliegue
 
-Cada push a `main` despliega en GitHub Pages con el workflow `.github/workflows/deploy.yml`. Solo hace falta activarlo una vez: **Settings → Pages → Source: GitHub Actions**. El build usa rutas relativas, así que el mismo `dist/` sirve en cualquier hosting estático.
+Cada push a `main` despliega en GitHub Pages con el workflow `.github/workflows/deploy.yml`. Solo hace falta activarlo una vez: **Settings → Pages → Source: GitHub Actions**. El build usa rutas relativas, así que el mismo `dist/` sirve en cualquier hosting estático, con su service worker (`sw.js`) y su manifiesto (`manifest.webmanifest`).
 
 ## Dónde están las reglas
 
@@ -148,7 +157,7 @@ Cada push a `main` despliega en GitHub Pages con el workflow `.github/workflows/
 
 ## Stack
 
-React 19, TypeScript, Vite y Vitest. El informe PDF usa [@react-pdf/renderer](https://react-pdf.org) (MIT), cargado solo al pedir un informe. Sin librerías de UI: el arrastre usa la API nativa del navegador y los estilos son CSS propio. Tipografía Barlow servida desde el propio build. El diseño siguió las reglas de [Impeccable](https://github.com/pbakaus/impeccable); las decisiones están en `PRODUCT.md` y `DESIGN.md`.
+React 19, TypeScript, Vite y Vitest. La app instalable usa [vite-plugin-pwa](https://vite-pwa-org.netlify.app) (Workbox). El informe PDF usa [@react-pdf/renderer](https://react-pdf.org) (MIT), cargado solo al pedir un informe. Sin librerías de UI: el arrastre usa la API nativa del navegador y los estilos son CSS propio. Tipografía Barlow servida desde el propio build. El diseño siguió las reglas de [Impeccable](https://github.com/pbakaus/impeccable); las decisiones están en `PRODUCT.md` y `DESIGN.md`.
 
 ## Licencia
 

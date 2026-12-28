@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type Dispatch, type DragEvent, type Keyboa
 import { DAYS } from '../data/defaultPlan';
 import { useFlip } from '../lib/useFlip';
 import { CreditsFoot, useCredits } from './Credits';
+import { useInstallApp } from './Pwa';
 import { DaySelect } from './DaySelect';
 import { useReorder } from './ReorderSessions';
 import { EXERCISE_BY_ID } from '../data/exercises';
@@ -17,7 +18,7 @@ import type { Week } from '../lib/useWeek';
 import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
-import { Backup, Check, ChevronDown, ChevronUp, Clipboard, Copy, DoneMark, Info, Minus, PartialMark, Plus, Help, NewPlan, Swap, Trash } from './Icons';
+import { Backup, Check, ChevronDown, ChevronUp, Clipboard, Copy, DoneMark, Info, Minus, PartialMark, Plus, Help, InstallApp, NewPlan, Swap, Trash } from './Icons';
 import { LastWeek, StaleWeek, useNewWeek, WeekBar } from './WeekBar';
 import { useReport } from './ReportDialog';
 import { sessionDate, shortDate, todayIso } from '../lib/dates';
@@ -65,6 +66,7 @@ export function DesktopView({ plan, volume, dispatch, onWelcome, onTour, onLang,
   const backup = useBackup(plan, dispatch, week);
   const reorder = useReorder(plan, dispatch, 'desktop');
   const creditsInfo = useCredits();
+  const installApp = useInstallApp(backup.open);
   // Las columnas siguen el orden de la semana: al cambiar un día, la sesión se desliza a su lugar.
   const rowRef = useRef<HTMLDivElement>(null);
   useFlip(rowRef, plan.sessions.map((s) => s.id));
@@ -148,6 +150,11 @@ export function DesktopView({ plan, volume, dispatch, onWelcome, onTour, onLang,
         <button type="button" className="shell-link" onClick={backup.open}>
           <Backup size={13} /> {t.backup}
         </button>
+        {installApp.can && (
+          <button type="button" className="shell-link" onClick={installApp.open}>
+            <InstallApp size={13} /> {t.installApp}
+          </button>
+        )}
         <button type="button" className="shell-link" onClick={onWelcome}>
           <NewPlan size={13} /> {t.welcomeOpen}
         </button>
@@ -196,6 +203,7 @@ export function DesktopView({ plan, volume, dispatch, onWelcome, onTour, onLang,
       {page}
       <CreditsFoot onOpen={creditsInfo.open} />
       {creditsInfo.dialog}
+      {installApp.dialog}
       {removal.dialog}
       {importer.dialog}
       {newWeek.dialog}

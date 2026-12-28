@@ -105,6 +105,10 @@ Diálogo de 760 × 720 px (pantalla completa en el teléfono, con el pie fijo y 
 - Paso 2: siete botones de día de 52 × 48 px, el conteo y, justo debajo, la línea de cobertura (check verde si llega a todas, alerta ámbar si no, con la sugerencia). La rutina recomendada es una tarjeta más alta con la pastilla verde "Recomendada para N días"; las demás, más bajas, bajo "Otras opciones". "Tu semana" muestra una celda gris por día con el día, la sesión y sus series.
 - Recorrido: el resto de la página se oscurece con una sombra de 9999 px alrededor de un hueco redondeado con borde blanco, que se mueve de paso a paso en 300 ms. La tarjeta (320 px) va debajo, arriba o al lado del elemento, la primera que quepa; en el teléfono ocupa el ancho en la mitad de la pantalla donde no está el elemento. Puntos de avance (el actual, una raya de 16 px), "Saltar", "Anterior" y "Siguiente" o "Listo". Esc cierra, las flechas avanzan.
 
+## App instalable
+
+Ícono: las tres barras del favicon (azul, naranja, verde) sobre azul noche `#0E1B2E`; en la versión enmascarable y la del iPhone, a sangre y con las barras más pequeñas para que el recorte no las toque. Avisos: una píldora azul noche con borde blanco al 22 %, abajo al centro en el computador y arriba en el teléfono (la hoja de volumen ocupa abajo). "Actualizar" es un botón blanco; "Luego" y la X, texto gris claro. La ventana de instalar en el iPhone muestra en un recuadro ámbar claro que hay que descargar el plan antes, y luego tres pasos con el ícono de Compartir, el de agregar y un 3. Instalada en el iPhone, la barra de estado queda sobre el azul de la cabecera.
+
 ## Lo que se evita
 
 Anillos de progreso, cifras gigantes con etiqueta pequeña, tarjetas dentro de tarjetas, barras de color en un solo borde, emojis como iconos, etiquetas encima de los títulos.

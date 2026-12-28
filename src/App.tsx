@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useReducer, useState } from 'react';
+import { UpdatePrompt } from './components/Pwa';
 import { Tour } from './components/Tour';
+import { keepDataIfInstalled } from './lib/install';
 import { Welcome } from './components/Welcome';
 import { DesktopView } from './components/DesktopView';
 import { PhoneView } from './components/PhoneView';
@@ -37,6 +39,9 @@ export default function App() {
   const week = useWeek(plan, dispatch, volume);
 
   useEffect(() => savePlan(plan), [plan]);
+
+  // Instalada como app, que el navegador no borre los datos si le falta espacio.
+  useEffect(keepDataIfInstalled, []);
 
   // Bienvenida: sola la primera vez; después, desde "Crear rutina". El recorrido sigue a la primera semana creada.
   const [welcome, setWelcome] = useState<'first' | 'again' | null>(() => (isFirstVisit() ? 'first' : null));
@@ -106,6 +111,7 @@ export default function App() {
         />
       )}
       {touring && !welcome && view === 'semana' && <Tour key={variant} variant={variant} onEnd={endTour} />}
+      <UpdatePrompt variant={variant} />
     </>
   );
 }

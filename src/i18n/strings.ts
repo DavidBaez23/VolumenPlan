@@ -507,6 +507,19 @@ const es = {
   creditsNotices: 'Avisos completos de terceros',
   creditsLicense: 'Licencia del código',
   creditsRepo: 'Repositorio',
+  // App instalable
+  installApp: 'Instalar app',
+  installIosTitle: 'Instalar en el iPhone',
+  installIosLead: 'Queda como una app en tu pantalla de inicio, a pantalla completa, y funciona sin conexión.',
+  installIosData: 'En el iPhone, la app instalada guarda sus datos aparte de Safari. Antes de instalarla, descarga tu plan y luego cárgalo en la app desde Copia de seguridad.',
+  installIosBackup: 'Descargar mi plan',
+  installIosStep1: 'Toca Compartir en la barra de Safari.',
+  installIosStep2: 'Elige "Agregar a pantalla de inicio". Si no aparece, desliza la lista hacia abajo.',
+  installIosStep3: 'Toca "Agregar" y abre VolumenPlan desde tu pantalla de inicio.',
+  updateReady: 'Hay una versión nueva de VolumenPlan.',
+  updateNow: 'Actualizar',
+  updateLater: 'Luego',
+  offlineReady: 'Listo: VolumenPlan ya funciona sin conexión.',
 };
 
 export type Strings = typeof es;
@@ -994,6 +1007,19 @@ const en: Strings = {
   creditsNotices: 'Full third-party notices',
   creditsLicense: 'Code license',
   creditsRepo: 'Repository',
+  // Installable app
+  installApp: 'Install app',
+  installIosTitle: 'Install on iPhone',
+  installIosLead: 'It sits on your home screen like an app, full screen, and works offline.',
+  installIosData: 'On iPhone, the installed app keeps its data apart from Safari. Before installing, download your plan, then load it in the app from Backup.',
+  installIosBackup: 'Download my plan',
+  installIosStep1: 'Tap Share in Safari’s toolbar.',
+  installIosStep2: 'Choose "Add to Home Screen". If you don’t see it, scroll the list down.',
+  installIosStep3: 'Tap "Add" and open VolumenPlan from your home screen.',
+  updateReady: 'A new version of VolumenPlan is ready.',
+  updateNow: 'Update',
+  updateLater: 'Later',
+  offlineReady: 'Done: VolumenPlan now works offline.',
 };
 
 export const STRINGS: Record<Lang, Strings> = { es, en };
