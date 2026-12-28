@@ -13,7 +13,9 @@ import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
 import { Backup, Check, ChevronDown, ChevronUp, Clipboard, Copy, DoneMark, Info, Minus, PartialMark, Plus, Reset, Trash } from './Icons';
-import { LastWeek, useNewWeek, WeekBar } from './WeekBar';
+import { LastWeek, StaleWeek, useNewWeek, WeekBar } from './WeekBar';
+import { useReport } from './ReportDialog';
+import { sessionDate, shortDate, todayIso } from '../lib/dates';
 import { useBackup } from './BackupDialog';
 import { DoneState, ItemTick, sessionMark } from './DoneState';
 import { AlsoIn } from './AlsoIn';
@@ -52,7 +54,8 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang, view, pag
   const last = plan.sessions[n - 1];
   const removal = useRemoveSession(plan, dispatch);
   const importer = useImportLyfta(plan, dispatch);
-  const newWeek = useNewWeek(week);
+  const newWeek = useNewWeek(plan, week);
+  const report = useReport(plan, week);
   const backup = useBackup(plan, dispatch, week);
   const total = plan.sessions.reduce((a, s) => a + sessionSets(s), 0);
 
@@ -133,7 +136,8 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang, view, pag
 
       <main className="board" hidden={view !== 'semana'}>
         <section className="sessions" aria-label={t.sessions}>
-          <WeekBar plan={plan} week={week} onNewWeek={newWeek.open} />
+          <WeekBar plan={plan} week={week} onNewWeek={newWeek.open} onReport={report.open} />
+          <StaleWeek week={week} onNewWeek={newWeek.open} />
           <LastWeek week={week} />
           <p className="sessions__hint">{t.sessionsHint}</p>
           <div className="sessions__row">
@@ -170,6 +174,7 @@ export function DesktopView({ plan, volume, dispatch, onReset, onLang, view, pag
       {importer.dialog}
       {newWeek.dialog}
       {backup.dialog}
+      {report.dialog}
     </div>
   );
 }
@@ -197,7 +202,7 @@ interface ColumnProps {
 
 function SessionColumn(props: ColumnProps) {
   const { session: s, index, plan, targets, onRemove, hover, setHover, dragUid, over, adding, onAddToggle, dispatch, setOver, onDrop } = props;
-  const { t, muscle: muscleLabel } = useI18n();
+  const { t, lang, muscle: muscleLabel } = useI18n();
   const { mode, custom } = useCore();
   const color = sessionColor(index);
   const code = sessionCode(index);
@@ -222,6 +227,7 @@ function SessionColumn(props: ColumnProps) {
   };
   const planned = s.items.reduce((a, i) => a + (i.extra ? 0 : i.sets), 0);
   const mark = sessionMark(s);
+  const date = plan.weekStart ? sessionDate(plan.weekStart, s.day) : null;
   const markLabel = mark === 'on' ? t.unmarkDone(code) : mark === 'part' ? t.markPartial(code, sessionDone(s), planned) : t.markDone(code);
 
   return (
@@ -257,16 +263,17 @@ function SessionColumn(props: ColumnProps) {
               aria-label={t.sessionDay(sessionCode(index))}
               style={{ width: `${Math.max(3, s.day.length) * 0.56 + 0.4}em` }}
             />
+            {date && (date === todayIso() ? <span className="col__today">{t.today}</span> : <span className="col__date">{shortDate(date, lang)}</span>)}
             {muscle ? (
               <span className={fromThis > 0 ? 'col__from is-on' : 'col__from'}>
-                · {t.toMuscle(fromThis > 0 ? `+${fmt(fromThis)}` : '0', muscleLabel(muscle.id))}
+                {t.toMuscle(fromThis > 0 ? `+${fmt(fromThis)}` : '0', muscleLabel(muscle.id))}
               </span>
             ) : s.done ? (
               <span className={mark === 'part' ? 'col__state is-part' : 'col__state'}>
-                · {mark === 'part' ? <PartialMark size={12} /> : <Check size={12} />} {t.sessionDoneSub(sessionDone(s), planned)}
+                {mark === 'part' ? <PartialMark size={12} /> : <Check size={12} />} {t.sessionDoneSub(sessionDone(s), planned)}
               </span>
             ) : (
-              <span>· {t.nSets(sessionSets(s))}</span>
+              <span>{t.nSets(sessionSets(s))}</span>
             )}
           </div>
         </div>

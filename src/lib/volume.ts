@@ -223,7 +223,7 @@ export function creditText(exerciseId: string, lang: Lang, mode: CoreMode, custo
   return (Object.entries(creditsOf(ex, mode, custom)) as [MuscleId, number][])
     .sort((a, b) => b[1] - a[1])
     .map(([id, c]) => (c >= 1 ? muscleShort(id, lang) : `${muscleShort(id, lang)} ${Math.round(c * 100)}`))
-    .join(' · ');
+    .join(', ');
 }
 
 /** Series que suma una sesión: las hechas si ya se hizo, las programadas si no. */

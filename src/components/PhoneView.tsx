@@ -14,7 +14,9 @@ import type { Lang } from '../i18n/strings';
 import { useBottomSheet, type SheetState } from '../lib/useBottomSheet';
 import { Backup, Check, ChevronDown, ChevronUp, Clipboard, DoneMark, Grip, Info, Minus, PartialMark, Plus, Reset, Trash } from './Icons';
 import { DoneState, ItemTick, sessionMark } from './DoneState';
-import { LastWeek, PhoneWeek, PhoneWeekActions, useNewWeek } from './WeekBar';
+import { LastWeek, PhoneWeek, PhoneWeekActions, StaleWeek, useNewWeek } from './WeekBar';
+import { useReport } from './ReportDialog';
+import { sessionDate, shortDate, todayIso } from '../lib/dates';
 import { useBackup } from './BackupDialog';
 import { useSortable } from '../lib/useSortable';
 import { useFicha } from './FichaContext';
@@ -131,7 +133,9 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page,
   // Tras importar se abre la sesión que recibió los ejercicios.
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const importer = useImportLyfta(plan, dispatch, { currentSessionId: cur.id, onImported: (i) => setOpenIndex(i) });
-  const newWeek = useNewWeek(week);
+  const newWeek = useNewWeek(plan, week);
+  const report = useReport(plan, week);
+  const curDate = plan.weekStart ? sessionDate(plan.weekStart, cur.day) : null;
   const backup = useBackup(plan, dispatch, week);
   const curCode = sessionCode(curIndex);
   const curPlanned = cur.items.reduce((a, i) => a + (i.extra ? 0 : i.sets), 0);
@@ -233,6 +237,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page,
       <PhoneWeek plan={plan} week={week} />
 
       <div className="phone__list" ref={listRef}>
+        <StaleWeek week={week} onNewWeek={newWeek.open} />
         <LastWeek week={week} />
         <div className="phone__title">
           <input
@@ -256,8 +261,11 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page,
               <Trash size={16} />
             </button>
           )}
-          <p>
-            {cur.day} · {cur.done ? t.sessionDoneSub(sessionDone(cur), curPlanned) : t.nSets(sessionSets(cur))} · {t.tapHint}
+          <p className="phone__meta">
+            <span>{cur.day}</span>
+            {curDate && (curDate === todayIso() ? <span className="col__today">{t.today}</span> : <span>{shortDate(curDate, lang)}</span>)}
+            <span className="phone__sets">{cur.done ? t.sessionDoneSub(sessionDone(cur), curPlanned) : t.nSets(sessionSets(cur))}</span>
+            <span className="phone__tap">{t.tapHint}</span>
           </p>
         </div>
 
@@ -412,7 +420,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page,
           <button type="button" className="ghost-btn" onClick={importer.open}>
             <Clipboard size={14} /> {t.importLyfta}
           </button>
-          <PhoneWeekActions week={week} onNewWeek={newWeek.open} />
+          <PhoneWeekActions week={week} onNewWeek={newWeek.open} onReport={report.open} />
           <button type="button" className="ghost-btn" onClick={backup.open}>
             <Backup size={14} /> {t.backup}
           </button>
@@ -561,6 +569,7 @@ export function PhoneView({ plan, volume, dispatch, onReset, onLang, view, page,
       {importer.dialog}
       {newWeek.dialog}
       {backup.dialog}
+      {report.dialog}
     </div>
   );
 }

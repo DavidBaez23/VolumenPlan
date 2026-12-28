@@ -110,4 +110,4 @@ export function categoryOf(id: string): EquipCategory {
   return main ? CATEGORY_OF[main] : 'otro';
 }
 
-export const equipmentText = (id: string, lang: Lang) => equipmentOf(id).map((k) => EQUIP_LABEL[lang][k]).join(' · ');
+export const equipmentText = (id: string, lang: Lang) => equipmentOf(id).map((k) => EQUIP_LABEL[lang][k]).join(', ');

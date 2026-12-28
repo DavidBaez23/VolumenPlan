@@ -95,11 +95,27 @@ export function sameAsTemplate(sessions: Session[], tpl: WeekTemplate): boolean 
   });
 }
 
-/** Semana nueva: la semana tipo sin nada hecho; las metas se quedan. */
-export const startFromTemplate = (plan: Plan, tpl: WeekTemplate): Plan => ({
+/** Semana nueva: la semana tipo sin nada hecho, en las fechas dadas; las metas se quedan. */
+export const startFromTemplate = (plan: Plan, tpl: WeekTemplate, weekStart = plan.weekStart): Plan => ({
   ...plan,
+  weekStart,
   sessions: tpl.sessions.map(planned),
 });
+
+/** Una semana ya cerrada, tal como quedó: para el historial y su informe. */
+export interface HistoryWeek {
+  weekStart: string;
+  sessions: Session[];
+  targets: Plan['targets'];
+  summary: WeekSummary;
+}
+
+/** Agrega una semana al historial (reemplaza la de la misma fecha), la más reciente primero. */
+export function addToHistory(history: HistoryWeek[], week: HistoryWeek, max = 52): HistoryWeek[] {
+  return [week, ...history.filter((h) => h.weekStart !== week.weekStart)]
+    .sort((a, b) => (a.weekStart < b.weekStart ? 1 : -1))
+    .slice(0, max);
+}
 
 /** Resumen de una línea de la semana que termina. */
 export interface WeekSummary {

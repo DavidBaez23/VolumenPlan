@@ -344,7 +344,7 @@ function WeekSection({ exerciseId, uses, plan, volume, onAdd, onShowMap, added, 
       )}
       {adds.length > 0 && (
         <p className="libweek__adds">
-          <strong>{t.addsToWeek}:</strong> {adds.map(([m, v]) => `${short(m)} +${fmt(v)}`).join(' · ')}
+          <strong>{t.addsToWeek}:</strong> {adds.map(([m, v]) => `${short(m)} +${fmt(v)}`).join(', ')}
         </p>
       )}
       {only.length > 0 && <p className="libweek__only">{t.onlySource(joinList(only.map((m) => muscle(m))))}</p>}

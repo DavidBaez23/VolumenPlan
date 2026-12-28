@@ -56,3 +56,4 @@ export const PartialMark = (p: IconProps) => <Icon strokeWidth={2.6} {...p}><cir
 export const Download = (p: IconProps) => <Icon {...p}><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" /></Icon>;
 export const Upload = (p: IconProps) => <Icon {...p}><path d="M12 15.5V4.5M7 9l5-5 5 5M5 19.5h14" /></Icon>;
 export const Backup = (p: IconProps) => <Icon {...p}><path d="M6 19.5h12a2 2 0 0 0 2-2V8.5l-4-4H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2Z" /><path d="M8 4.5v4h7v-4M8 19.5v-6h8v6" /></Icon>;
+export const Report = (p: IconProps) => <Icon {...p}><path d="M7 3.5h7l4 4v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1Z" /><path d="M14 3.5v4h4M9 17v-3M12 17v-5M15 17v-2" /></Icon>;

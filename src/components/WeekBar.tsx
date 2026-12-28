@@ -5,7 +5,9 @@ import { sessionCode } from '../lib/plan';
 import type { Plan } from '../lib/types';
 import type { Week } from '../lib/useWeek';
 import { sessionDone, sessionSets } from '../lib/volume';
-import { Calendar, Check, Close } from './Icons';
+import { weekRangeLong, weekRangeShort } from '../lib/dates';
+import { Calendar, Check, Close, Download, Report } from './Icons';
+import { useReportDownload } from './ReportDialog';
 
 /**
  * La semana en una barra: un tramo por sesión, del tamaño de sus series.
@@ -65,22 +67,33 @@ function SaveTemplate({ week, className }: { week: Week; className: string }) {
   );
 }
 
+/** "Esta semana", "Próxima semana" o "Semana pasada", según dónde caen sus fechas. */
+function weekTitle(week: Week, t: ReturnType<typeof useI18n>['t']) {
+  return week.when === 'current' ? t.thisWeek : week.when === 'future' ? t.nextWeekTitle : t.pastWeekTitle;
+}
+
 /** Computador: la cabecera de las sesiones es la semana en curso. */
-export function WeekBar({ plan, week, onNewWeek }: { plan: Plan; week: Week; onNewWeek: () => void }) {
-  const { t } = useI18n();
+export function WeekBar({ plan, week, onNewWeek, onReport }: { plan: Plan; week: Week; onNewWeek: () => void; onReport: () => void }) {
+  const { t, lang } = useI18n();
   const { done, total, sessionsDone, sessions } = week.progress;
   return (
     <div className="week">
-      <h2>{t.thisWeek}</h2>
+      <div className="week__title">
+        <h2>{weekTitle(week, t)}</h2>
+        <span className="week__range">{weekRangeShort(week.weekStart, lang)}</span>
+      </div>
       <div className="week__progress">
         <WeekMeter plan={plan} week={week} />
         <span className="week__count">
           {t.weekDone(done, total)}
-          <span className="week__sessions"> · {t.weekSessions(sessionsDone, sessions)}</span>
+          <span className="week__sessions">{t.weekSessions(sessionsDone, sessions)}</span>
         </span>
       </div>
       <div className="week__actions">
         <SaveTemplate week={week} className="link-btn" />
+        <button type="button" className="ghost-btn ghost-btn--sm" onClick={onReport}>
+          <Report size={14} /> {t.report}
+        </button>
         <button type="button" className="ghost-btn ghost-btn--sm" onClick={onNewWeek}>
           <Calendar size={14} /> {t.newWeek}
         </button>
@@ -89,12 +102,28 @@ export function WeekBar({ plan, week, onNewWeek }: { plan: Plan; week: Week; onN
   );
 }
 
+/** Si la semana guardada ya pasó, un aviso para empezar la de hoy. */
+export function StaleWeek({ week, onNewWeek }: { week: Week; onNewWeek: () => void }) {
+  const { t, lang } = useI18n();
+  if (week.when !== 'past') return null;
+  return (
+    <div className="stale" role="status">
+      <Calendar size={16} />
+      <p>{t.staleWeek(weekRangeShort(week.nextStart, lang))}</p>
+      <button type="button" className="primary-btn" onClick={onNewWeek}>
+        {t.newWeek}
+      </button>
+    </div>
+  );
+}
+
 /** Teléfono: la barra de la semana va bajo las pestañas de sesión. */
 export function PhoneWeek({ plan, week }: { plan: Plan; week: Week }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { done, total } = week.progress;
   return (
     <div className="pweek">
+      <span className="pweek__range">{weekRangeShort(week.weekStart, lang)}</span>
       <WeekMeter plan={plan} week={week} />
       <span className="pweek__count">{t.weekDoneShort(done, total)}</span>
     </div>
@@ -102,10 +131,13 @@ export function PhoneWeek({ plan, week }: { plan: Plan; week: Week }) {
 }
 
 /** Acciones de la semana en el teléfono, junto a Importar de Lyfta. */
-export function PhoneWeekActions({ week, onNewWeek }: { week: Week; onNewWeek: () => void }) {
+export function PhoneWeekActions({ week, onNewWeek, onReport }: { week: Week; onNewWeek: () => void; onReport: () => void }) {
   const { t } = useI18n();
   return (
     <>
+      <button type="button" className="ghost-btn" onClick={onReport}>
+        <Report size={14} /> {t.report}
+      </button>
       <button type="button" className="ghost-btn" onClick={onNewWeek}>
         <Calendar size={14} /> {t.newWeek}
       </button>
@@ -131,14 +163,15 @@ export function LastWeek({ week }: { week: Week }) {
 }
 
 /** Ventana de "Empezar semana nueva": qué se cumplió, qué se borra y si guardar antes esta organización. */
-export function useNewWeek(week: Week) {
+export function useNewWeek(plan: Plan, week: Week) {
   const [open, setOpen] = useState(false);
-  const dialog = open ? <NewWeekDialog week={week} onClose={() => setOpen(false)} /> : null;
+  const dialog = open ? <NewWeekDialog plan={plan} week={week} onClose={() => setOpen(false)} /> : null;
   return { open: () => setOpen(true), dialog };
 }
 
-function NewWeekDialog({ week, onClose }: { week: Week; onClose: () => void }) {
-  const { t } = useI18n();
+function NewWeekDialog({ plan, week, onClose }: { plan: Plan; week: Week; onClose: () => void }) {
+  const { t, lang } = useI18n();
+  const report = useReportDownload();
   const ref = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const [keep, setKeep] = useState(false);
@@ -174,6 +207,18 @@ function NewWeekDialog({ week, onClose }: { week: Week; onClose: () => void }) {
         <h2 id="newweek-title">{t.newWeek}</h2>
         <p className="newweek__stat">{t.newWeekThis(c.met, c.targets, c.done, c.planned)}</p>
         <p>{t.newWeekBody}</p>
+        <p>{t.newWeekRange(weekRangeLong(week.nextStart, lang))}</p>
+        {week.progress.sessionsDone > 0 && (
+          <button
+            type="button"
+            className="ghost-btn newweek__report"
+            disabled={report.busy != null}
+            onClick={() => report.download({ weekStart: week.weekStart, sessions: plan.sessions, targets: plan.targets })}
+          >
+            <Download size={14} /> {report.busy ? t.reportBusy : t.reportBeforeNew}
+          </button>
+        )}
+        {report.failed && <p className="backup__msg is-error">{t.reportErr}</p>}
         {week.differs && (
           <label className="newweek__keep">
             <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> {t.newWeekKeep}

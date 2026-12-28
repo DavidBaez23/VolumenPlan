@@ -1,4 +1,5 @@
 import type { Lang } from '../i18n/strings';
+import { mondayOf } from '../lib/dates';
 import type { Plan, Session } from '../lib/types';
 
 // Semana de ejemplo: Bloque Leicester (diciembre 2026), solo las series que cuentan para el volumen.
@@ -11,11 +12,11 @@ const session = (id: string, name: string, day: string, items: [string, number][
 
 const EXAMPLE: Record<Lang, { title: string; sessions: [string, string][] }> = {
   es: {
-    title: 'Semana tipo · Bloque Leicester',
+    title: 'Semana tipo del Bloque Leicester',
     sessions: [['Torso A', 'Lunes'], ['Pierna potencia', 'Miércoles'], ['Torso B', 'Jueves'], ['Brazos y potencia', 'Sábado']],
   },
   en: {
-    title: 'Typical week · Leicester block',
+    title: 'Typical week of the Leicester block',
     sessions: [['Upper A', 'Monday'], ['Legs & power', 'Wednesday'], ['Upper B', 'Thursday'], ['Arms & power', 'Saturday']],
   },
 };
@@ -44,6 +45,7 @@ export function defaultPlan(lang: Lang = 'es'): Plan {
   return {
     version: 1,
     title: ex.title,
+    weekStart: mondayOf(new Date()),
     sessions: ITEMS.map((items, i) => session(`s${i + 1}`, ex.sessions[i][0], ex.sessions[i][1], items)),
   };
 }

@@ -109,7 +109,7 @@ function ImportLyfta({ plan, dispatch, onClose, currentSessionId, onImported }: 
     if (c.orphans) parts.push(t.bdOrphans(c.orphans));
     const tech = Object.entries(c.techniques).map(([k, n]) => `${n} ${t.techNames[k] ?? k}`);
     if (tech.length) parts.push(t.bdTechniques(tech.join(', ')));
-    return parts.join(' · ');
+    return parts.join(', ');
   };
 
   const action = target === 'new' ? t.importDoNew(code, totalSets) : t.importDoRegister(code, totalSets);
@@ -192,8 +192,8 @@ function ImportLyfta({ plan, dispatch, onClose, currentSessionId, onImported }: 
                       ) : (
                         <span className="imp__flag">{t.importNoMatch}</span>
                       )}
-                      {r.how === 'parecido' && <span className="imp__flag"> · {t.importSimilar}</span>}
-                      {r.how === 'aprendido' && <span className="imp__note"> · {t.importLearned}</span>}
+                      {r.how === 'parecido' && <span className="imp__flag">{t.importSimilar}</span>}
+                      {r.how === 'aprendido' && <span className="imp__note">{t.importLearned}</span>}
                       <button type="button" className="link-btn imp__change" onClick={() => setPicking(picking === i ? null : i)} aria-expanded={picking === i}>
                         {r.exerciseId ? t.importChange : t.importChoose}
                       </button>
@@ -232,7 +232,7 @@ function ImportLyfta({ plan, dispatch, onClose, currentSessionId, onImported }: 
                 <select value={target} onChange={(e) => setTarget(e.target.value)}>
                   {plan.sessions.map((s, i) => (
                     <option key={s.id} value={s.id}>
-                      {sessionCode(i)} · {s.name}
+                      {sessionCode(i)} {s.name}
                     </option>
                   ))}
                   {canCreate && <option value="new">{t.importNew(sessionCode(plan.sessions.length))}</option>}
@@ -285,7 +285,7 @@ function ImportLyfta({ plan, dispatch, onClose, currentSessionId, onImported }: 
 function RegLine({ row, name, lang }: { row: RegisterRow; name: string; lang: string }) {
   const { t } = useI18n();
   const text =
-    row.kind === 'completo' ? `${row.done} · ${t.regFull}`
+    row.kind === 'completo' ? `${row.done}, ${t.regFull}`
     : row.kind === 'parcial' ? t.regPartial(row.done, row.planned)
     : row.kind === 'mas' ? t.regMore(row.done, row.planned)
     : row.kind === 'nada' ? t.regNone(row.planned)

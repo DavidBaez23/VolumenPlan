@@ -33,6 +33,8 @@ export interface Target {
 export interface Plan {
   version: 1;
   title: string;
+  /** Lunes de la semana en curso ('AAAA-MM-DD'). */
+  weekStart?: string;
   sessions: Session[];
   /** Metas cambiadas por el usuario; los grupos que no aparecen usan la meta del sistema. */
   targets?: Partial<Record<MuscleId, Target>>;

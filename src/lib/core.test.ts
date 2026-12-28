@@ -75,8 +75,8 @@ describe('equipo', () => {
     expect(categoryOf('ezCurl')).toBe('barra');
     expect(equipmentOf('hack')).toEqual(['machine']);
     expect(categoryOf('smithSquat')).toBe('maquina');
-    expect(equipmentText('benchPress', 'es')).toBe('Barra · Banco');
-    expect(equipmentText('dominadaProna', 'en')).toBe('Bodyweight · Pull-up bar');
+    expect(equipmentText('benchPress', 'es')).toBe('Barra, Banco');
+    expect(equipmentText('dominadaProna', 'en')).toBe('Bodyweight, Pull-up bar');
     expect(categoryOf('rueda')).toBe('otro');
   });
 });

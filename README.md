@@ -29,7 +29,10 @@ La pestaña Semana sirve para planificar y para seguir la semana mientras pasa. 
 - **Registrar desde Lyfta**: "Importar de Lyfta" marca la sesión como hecha con las series efectivas reales. Antes de registrar se ve cómo queda: completo, parcial, no hecho y extra (lo que hiciste sin tenerlo programado).
 - **Barras y números**: lo hecho va en color sólido y lo que sigue programado, rayado. El número de cada músculo es lo hecho; debajo dice si lo que falta ya está en plan ("8 en plan", con un reloj) o si ni con el plan llegas ("3 sin plan", con alerta). En la frecuencia, los puntos de sesiones sin hacer van tenues.
 - **Reacomodar**: lo pendiente se sigue arrastrando entre sesiones. Lo hecho no se mueve, y una sesión hecha no recibe ejercicios arrastrados. Lo que faltó en una sesión hecha no cuenta en ningún lado hasta que lo pasas a otra con "Pasarlas a S3 · S4" (si ese ejercicio ya está ahí, se suman las series).
-- **Semana tipo**: reacomodar esta semana no cambia tu semana tipo. "Empezar semana nueva" borra lo hecho y vuelve a la semana tipo (las metas se quedan), con un resumen de una línea de la semana que termina ("cumpliste 11 de 15 metas · 82 de 102 series"). Si esta semana quedó mejor organizada, "Guardar como semana tipo". Lo extra no pasa a la semana tipo.
+- **Fechas reales**: cada semana va de lunes a domingo ("Esta semana 28 dic al 3 ene"). Cada sesión muestra su fecha según su día, y la de hoy lleva la marca "Hoy". Si la semana guardada ya pasó, un aviso ofrece empezar la nueva.
+- **Semana tipo**: reacomodar esta semana no cambia tu semana tipo. "Empezar semana nueva" borra lo hecho y vuelve a la semana tipo en las fechas de la semana siguiente (las metas se quedan), con un resumen de una línea de la que termina ("cumpliste 11 de 15 metas e hiciste 82 de 102 series"). Si esta semana quedó mejor organizada, "Guardar como semana tipo". Lo extra no pasa a la semana tipo.
+- **Historial**: al empezar una semana nueva, la anterior se guarda tal como quedó (hasta 52 semanas), con su informe disponible.
+- **Informe PDF**: un PDF visual de la semana, en tres páginas. La primera trae las cifras con anillos (sesiones, series, metas de volumen y de frecuencia), el día a día, el mapa del cuerpo con la meta cubierta y lo que faltó. La segunda, cada músculo en barras frente a su meta. La tercera, cada sesión con sus series como cuadros (hecha, faltó o por hacer). Se genera en el navegador; la librería de PDF se descarga solo al pedir un informe.
 - **Barra "Esta semana"**: un tramo por sesión, sólido si se hizo y rayado si no, con las series hechas de las que suma la semana.
 
 Además:
@@ -52,7 +55,7 @@ Además:
 - Eliminar cualquier sesión desde su cabecera (o la última con "−"). Si tiene ejercicios, una ventana pide confirmación; vacía, se quita directo. Siempre queda al menos una.
 - En el teléfono: pestañas por sesión; los ejercicios se ordenan dentro de la sesión arrastrándolos desde el asa ⠿ (la lista se desplaza sola cerca de los bordes, y con teclado se usan las flechas sobre el asa); "Mover a" y "Duplicar en" para pasarlos a otra sesión; y una hoja inferior con el volumen y las metas que se arrastra entre tres alturas (oculta, corta y completa). Sube sola al tocar un ejercicio y se aparta mientras buscas uno para añadir.
 - El plan, lo hecho y la semana tipo se guardan en el navegador; "Restablecer ejemplo" vuelve a la semana de muestra.
-- Copia de seguridad: descarga un archivo `.json` con todo lo guardado en el navegador (esta semana, lo hecho, la semana tipo, las metas, el modo de core, los créditos ajustados, los nombres de Lyfta aprendidos y el resumen de la semana anterior) y lo carga de nuevo aquí o en otro dispositivo. Antes de cargar muestra qué trae la copia; un archivo que no es una copia de VolumenPlan se rechaza sin tocar nada.
+- Copia de seguridad ("Mi plan"): un archivo `.md` que se lee como un documento y se puede editar a mano, con esta semana y lo hecho, la semana tipo, las metas propias, el modo de core, los créditos ajustados, los nombres de Lyfta aprendidos y las semanas anteriores. Se carga aquí o en otro dispositivo; los nombres de ejercicio valen en español o en inglés (Lyfta), y antes de cargar se ve qué trae el archivo y qué ejercicios no se reconocen. También se acepta el `.json` de la primera versión.
 
 ### Mapa
 
@@ -117,12 +120,16 @@ Cada push a `main` despliega en GitHub Pages con el workflow `.github/workflows/
 | `src/lib/weekMap.ts` | Colores del mapa de la semana, qué músculo pinta cada región y dónde va cada etiqueta |
 | `src/data/bodyAnchors.ts` | Cajas de las regiones del dibujo y el punto al que apunta cada etiqueta |
 | `src/lib/plan.ts` | Edición del plan (mover, duplicar, añadir, quitar, series, metas, marcar hecha, pasar lo que faltó, registrar desde Lyfta) |
-| `src/lib/backup.ts` | Copia de seguridad: qué guarda el archivo y cómo se valida al cargarlo |
+| `src/lib/planMd.ts` | "Mi plan" en Markdown: cómo se escribe y cómo se lee (también escrito a mano) |
+| `src/lib/backup.ts` | Lectura del `.json` de la primera versión y nombres de los archivos |
+| `src/lib/dates.ts` | Semanas de lunes a domingo, fecha de cada sesión y formatos de fecha |
+| `src/lib/report.ts` | Datos del informe: cifras, día a día, músculos frente a su meta y lo que faltó |
+| `src/report/WeekReportPdf.tsx` | El informe PDF: diseño de sus tres páginas |
 | `src/lib/week.ts` | Hecho y en plan: qué cuenta en cada sesión, cómo se cruza un registro con lo programado, semana tipo y resumen |
 
 ## Stack
 
-React 19, TypeScript, Vite y Vitest. Sin librerías de UI: el arrastre usa la API nativa del navegador y los estilos son CSS propio. Tipografía Barlow servida desde el propio build. El diseño siguió las reglas de [Impeccable](https://github.com/pbakaus/impeccable); las decisiones están en `PRODUCT.md` y `DESIGN.md`.
+React 19, TypeScript, Vite y Vitest. El informe PDF usa [@react-pdf/renderer](https://react-pdf.org) (MIT), cargado solo al pedir un informe. Sin librerías de UI: el arrastre usa la API nativa del navegador y los estilos son CSS propio. Tipografía Barlow servida desde el propio build. El diseño siguió las reglas de [Impeccable](https://github.com/pbakaus/impeccable); las decisiones están en `PRODUCT.md` y `DESIGN.md`.
 
 ## Fuentes y licencias
 

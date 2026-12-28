@@ -68,7 +68,7 @@ export function MuscleRow({ mv, scale, highlight = {}, as = 'div', expanded, onC
             <span
               key={`${p.uid}-${m.id}`}
               className={p.done ? 'seg' : 'seg seg--plan'}
-              title={`${sessionCode(p.sessionIndex)} · ${ex(p.exerciseId)}: ${fmt(p.value)} (${p.sets} × ${Math.round(p.credit * 100)}%) · ${p.done ? t.legendDone : t.legendPlan}`}
+              title={`${sessionCode(p.sessionIndex)} ${ex(p.exerciseId)}: ${fmt(p.value)} (${p.sets} × ${Math.round(p.credit * 100)}%), ${(p.done ? t.legendDone : t.legendPlan).toLowerCase()}`}
               style={{
                 width: pct(p.value, scale),
                 // backgroundColor, no background: el rayado de lo que sigue en plan va en background-image.

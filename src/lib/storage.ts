@@ -3,7 +3,8 @@ import type { Lang } from '../i18n/strings';
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { MUSCLE_BY_ID, type MuscleId } from '../data/muscles';
 import type { Plan, PlanItem, Session, Target } from './types';
-import { MAX_DONE, toTemplate, type WeekSummary, type WeekTemplate } from './week';
+import { isIsoDate, mondayOf, parseIso } from './dates';
+import { MAX_DONE, toTemplate, type HistoryWeek, type WeekSummary, type WeekTemplate } from './week';
 
 const KEY = 'volumenplan:plan:v1';
 
@@ -55,6 +56,8 @@ export function planFrom(parsed: unknown): Plan | null {
   return {
     version: 1,
     title: typeof parsed.title === 'string' ? parsed.title : '',
+    // Siempre un lunes; los planes guardados antes de las fechas empiezan en la semana de hoy.
+    weekStart: isIsoDate(parsed.weekStart) ? mondayOf(parseIso(parsed.weekStart)) : mondayOf(new Date()),
     targets: cleanTargets(parsed.targets),
     sessions: parsed.sessions.slice(0, 7).map((s) => cleanSession({ ...s, name: String(s.name ?? ''), day: String(s.day ?? '') })),
   };
@@ -136,6 +139,51 @@ export function saveSummary(s: WeekSummary | null): void {
   try {
     if (s) localStorage.setItem(SUMMARY_KEY, JSON.stringify(s));
     else localStorage.removeItem(SUMMARY_KEY);
+  } catch {
+    // En memoria.
+  }
+}
+
+const HISTORY_KEY = 'volumenplan:historial:v1';
+export const MAX_HISTORY = 52;
+
+/** Una semana anterior leída de fuera, ya limpia; null si no lo es. */
+export function historyWeekFrom(raw: unknown): HistoryWeek | null {
+  const h = raw as HistoryWeek;
+  if (!h || !isIsoDate(h.weekStart) || !Array.isArray(h.sessions)) return null;
+  const summary = summaryFrom(h.summary);
+  if (!summary) return null;
+  const sessions = h.sessions
+    .filter((s) => s && typeof s.id === 'string' && Array.isArray(s.items))
+    .slice(0, 7)
+    .map((s) => cleanSession({ ...s, name: String(s.name ?? ''), day: String(s.day ?? '') }));
+  return { weekStart: mondayOf(parseIso(h.weekStart)), sessions, targets: cleanTargets(h.targets), summary };
+}
+
+/** Semanas anteriores, la más reciente primero. */
+export function historyFrom(raw: unknown): HistoryWeek[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  return raw
+    .map(historyWeekFrom)
+    .filter((h): h is HistoryWeek => !!h && !seen.has(h.weekStart) && !!seen.add(h.weekStart))
+    .sort((a, b) => (a.weekStart < b.weekStart ? 1 : -1))
+    .slice(0, MAX_HISTORY);
+}
+
+export function loadHistory(): HistoryWeek[] {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    return raw ? historyFrom(JSON.parse(raw)) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveHistory(h: HistoryWeek[]): void {
+  try {
+    if (h.length) localStorage.setItem(HISTORY_KEY, JSON.stringify(h));
+    else localStorage.removeItem(HISTORY_KEY);
   } catch {
     // En memoria.
   }

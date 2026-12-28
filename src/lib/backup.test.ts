@@ -54,7 +54,7 @@ describe('copia de seguridad', () => {
   });
 
   it('resume lo que trae y nombra el archivo con la fecha', () => {
-    expect(backupInfo(full)).toEqual({ sessions: 4, sessionsDone: 1, sets: 102, targets: 1, credits: 1 });
-    expect(backupFileName(new Date(2026, 11, 28))).toBe('volumenplan-copia-2026-12-28.json');
+    expect(backupInfo(full)).toEqual({ sessions: 4, sessionsDone: 1, sets: 102, targets: 1, credits: 1, weeks: 0 });
+    expect(backupFileName(new Date(2026, 11, 28))).toBe('volumenplan-mi-plan-2026-12-28.md');
   });
 });

@@ -1,13 +1,14 @@
 import type { CoreMode } from './core';
 import { sanitizeCustom, type CustomCredits } from './credits';
 import { cleanLearned } from './lyftaMatch';
-import { planFrom, summaryFrom, templateFrom } from './storage';
+import { historyFrom, planFrom, summaryFrom, templateFrom } from './storage';
+import { mdToPlan, type SavedPlan } from './planMd';
 import type { Plan } from './types';
-import { toTemplate, weekProgress, type WeekSummary, type WeekTemplate } from './week';
+import { toTemplate, weekProgress, type HistoryWeek, type WeekSummary, type WeekTemplate } from './week';
 
 /**
- * Copia de seguridad: todo lo que la persona guarda en este navegador, en un archivo .json.
- * Sirve para no perderlo al borrar los datos del navegador y para llevarlo a otro dispositivo.
+ * Copia de seguridad en el formato .json de la primera versión. Hoy la copia se descarga en Markdown (planMd.ts);
+ * el .json se sigue aceptando al cargar.
  */
 export interface Backup {
   app: 'VolumenPlan';
@@ -20,6 +21,7 @@ export interface Backup {
   credits: CustomCredits;
   lyftaNames: Record<string, string>;
   summary: WeekSummary | null;
+  history?: HistoryWeek[];
 }
 
 export function makeBackup(parts: Omit<Backup, 'app' | 'version' | 'savedAt'>, now = new Date()): Backup {
@@ -54,8 +56,24 @@ export function readBackup(text: string): BackupRead {
       credits: sanitizeCustom(b.credits),
       lyftaNames: cleanLearned(b.lyftaNames),
       summary: summaryFrom(b.summary),
+      history: historyFrom(b.history),
     },
   };
+}
+
+export type SavedRead = { ok: true; saved: SavedPlan; unknown: string[] } | { ok: false; error: BackupError };
+
+/** Lee un archivo de "Mi plan": Markdown (el de hoy) o .json (el de la primera versión). */
+export function readSaved(text: string): SavedRead {
+  if (text.trimStart().startsWith('{')) {
+    const r = readBackup(text);
+    if (!r.ok) return r;
+    const { plan, template, core, credits, lyftaNames, history } = r.backup;
+    return { ok: true, unknown: [], saved: { plan, template, core, credits, lyftaNames, history: history ?? [] } };
+  }
+  const r = mdToPlan(text);
+  if (!r.ok) return { ok: false, error: /volumenplan/i.test(text) ? 'plan' : 'app' };
+  return r;
 }
 
 /** Lo que se muestra de una copia antes de descargarla o cargarla. */
@@ -65,9 +83,10 @@ export interface BackupInfo {
   sets: number;
   targets: number;
   credits: number;
+  weeks: number;
 }
 
-export function backupInfo(b: Pick<Backup, 'plan' | 'credits'>): BackupInfo {
+export function backupInfo(b: Pick<Backup, 'plan' | 'credits'> & { history?: HistoryWeek[] }): BackupInfo {
   const p = weekProgress(b.plan.sessions);
   return {
     sessions: p.sessions,
@@ -75,14 +94,17 @@ export function backupInfo(b: Pick<Backup, 'plan' | 'credits'>): BackupInfo {
     sets: p.total,
     targets: Object.keys(b.plan.targets ?? {}).length,
     credits: Object.keys(b.credits).length,
+    weeks: b.history?.length ?? 0,
   };
 }
 
-/** Nombre del archivo: volumenplan-copia-2026-12-28.json */
-export function backupFileName(now = new Date()): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `volumenplan-copia-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
-}
+const stamp = (now: Date) => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+/** Nombre del archivo: volumenplan-mi-plan-2026-12-28.md */
+export const backupFileName = (now = new Date(), lang: 'es' | 'en' = 'es') => `volumenplan-${lang === 'es' ? 'mi-plan' : 'my-plan'}-${stamp(now)}.md`;
+
+/** Nombre del informe: volumenplan-semana-2026-12-28.pdf (con el lunes de la semana). */
+export const reportFileName = (weekStart: string, lang: 'es' | 'en' = 'es') => `volumenplan-${lang === 'es' ? 'semana' : 'week'}-${weekStart}.pdf`;
 
 const LAST_KEY = 'volumenplan:ultima-copia';
 

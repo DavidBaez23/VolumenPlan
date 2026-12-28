@@ -51,7 +51,7 @@ describe('créditos ajustados', () => {
   it('los créditos ajustados mandan en el volumen y en el texto', () => {
     const c = setCredit({}, 'jalon', 'bic', 0);
     expect(creditsOf('jalon', 'simple', c)).toEqual({ dor: 1, esp: 0.3 });
-    expect(creditText('jalon', 'es', 'simple', c)).toBe('Dorsales · Esp. alta 30');
+    expect(creditText('jalon', 'es', 'simple', c)).toBe('Dorsales, Esp. alta 30');
     const v = computeVolume([session('jalon', 4)], undefined, 'simple', c);
     expect(v.bic.total).toBe(0);
     expect(v.dor.total).toBe(4);

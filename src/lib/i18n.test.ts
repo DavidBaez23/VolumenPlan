@@ -53,8 +53,8 @@ describe('textos en inglés', () => {
   });
 
   it('escribe los créditos con los nombres cortos de cada idioma', () => {
-    expect(creditText('pressInclinado', 'en', 'detallado')).toBe('Chest · Front delt 50 · Triceps 50');
-    expect(creditText('pressInclinado', 'es', 'detallado')).toBe('Pecho · H. ant. 50 · Tríceps 50');
+    expect(creditText('pressInclinado', 'en', 'detallado')).toBe('Chest, Front delt 50, Triceps 50');
+    expect(creditText('pressInclinado', 'es', 'detallado')).toBe('Pecho, H. ant. 50, Tríceps 50');
   });
 
   it('los dos idiomas tienen los mismos textos', () => {
@@ -67,7 +67,7 @@ describe('cambiar de idioma', () => {
     let plan = planReducer(defaultPlan('es'), { type: 'addSession' });
     plan = planReducer(plan, { type: 'renameSession', sessionId: 's3', name: 'Mi torso' });
     const en = translatePlanNames(plan, 'es', 'en');
-    expect(en.title).toBe('Typical week · Leicester block');
+    expect(en.title).toBe('Typical week of the Leicester block');
     expect(en.sessions.map((s) => [s.name, s.day])).toEqual([
       ['Upper A', 'Monday'],
       ['Legs & power', 'Wednesday'],

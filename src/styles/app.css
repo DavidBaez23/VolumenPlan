@@ -949,3 +949,48 @@ button, input, select { font: inherit; color: inherit; }
 .backup__msg.is-ok { color: var(--zona); }
 .phone .backup__card { flex-wrap: wrap; }
 .phone .backup__card .primary-btn, .phone .backup__card .ghost-btn { flex: 1 1 100%; justify-content: center; height: 44px; }
+.imp__match .imp__flag, .imp__match .imp__note { margin-left: 8px; }
+.wlabel__val { gap: 0 0.8cqw; }
+.wlabel__st { display: inline-flex; align-items: center; gap: 0.3cqw; }
+.col__sub { gap: 8px; }
+.backup__what { font-size: 12.5px; color: var(--ink-2); }
+.backup__warn { display: flex; align-items: flex-start; gap: 6px; margin-top: 4px; font-size: 12.5px; font-weight: 600; color: var(--falta); }
+.backup__warn svg { flex: none; margin-top: 1px; }
+/* Informe PDF */
+.confirm.rep { max-width: min(480px, calc(100vw - 32px)); }
+.rep__h3 { margin: 14px 0 4px; font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
+.rep__list { list-style: none; margin: 8px 0 0; padding: 0; max-height: 46vh; overflow-y: auto; }
+.rep__row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; margin-top: 6px; }
+.rep__row .primary-btn, .rep__row .ghost-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; }
+.rep__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 12.5px; color: var(--ink-3); }
+.rep__text strong { font-size: 14.5px; color: var(--ink); }
+.phone .rep__row { flex-wrap: wrap; }
+.phone .rep__row .primary-btn, .phone .rep__row .ghost-btn { flex: 1 1 100%; justify-content: center; height: 44px; }
+.backup__card .ghost-btn:disabled, .rep__row button:disabled { opacity: 0.6; }
+
+/* Fechas de la semana */
+.week__title { display: flex; align-items: baseline; gap: 10px; }
+.week__range { font-size: 13.5px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
+.week__count { display: inline-flex; flex-wrap: wrap; gap: 0 12px; }
+.col__date { color: var(--ink-3); }
+.col__today { display: inline-block; padding: 1px 6px; border-radius: 6px; background: var(--focus); color: #fff; font-size: 11.5px; font-weight: 700; line-height: 1.4; }
+.stale { display: flex; align-items: center; gap: 10px; margin: 2px 0 10px; padding: 8px 8px 8px 12px; border-radius: 10px; background: #e8f0fd; color: #173f8a; }
+.stale p { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; }
+.stale .primary-btn { flex: none; }
+.phone .stale { margin: 8px 0 0; flex-wrap: wrap; }
+.phone .stale .primary-btn { flex: 1 1 100%; height: 40px; }
+.phone__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
+.phone__sets { font-weight: 600; }
+.phone__tap { flex-basis: 100%; }
+.pweek__range { font-size: 12.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.newweek__report { margin-top: 10px; }
+.col__sub .col__day { flex: none; }
+.col__sub > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* La papelera de la sesión no ocupa lugar en la cabecera: aparece encima, junto a la casilla, al pasar el cursor. */
+@media (hover: hover) {
+  .col__head { position: relative; }
+  .col__del { position: absolute; top: 4px; right: 40px; margin: 0; background: var(--lane); box-shadow: -6px 0 6px var(--lane); }
+}
+.col__head { gap: 6px; }
+.col__sub { gap: 6px; }
+.donebtn { width: 28px; height: 28px; }

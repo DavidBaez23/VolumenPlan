@@ -6,6 +6,6 @@ import { useCore } from '../lib/CoreContext';
 export function CreditMark({ ex }: { ex: Exercise }) {
   const { t } = useI18n();
   const { custom } = useCore();
-  if (custom[ex.id]) return <span className="est est--own"> · {t.adjusted}</span>;
-  return ex.status === 'estimado' ? <span className="est"> · {t.estimated}</span> : null;
+  if (custom[ex.id]) return <span className="est est--own"> ({t.adjusted})</span>;
+  return ex.status === 'estimado' ? <span className="est"> ({t.estimated})</span> : null;
 }

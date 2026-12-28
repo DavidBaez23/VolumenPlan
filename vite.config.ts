@@ -6,5 +6,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   base: './',
   plugins: [react()],
+  // El informe PDF (la librería de PDF y las fuentes) va en un archivo aparte que solo se descarga al pedir un informe.
+  build: { chunkSizeWarningLimit: 1400 },
   test: { environment: 'node' },
 });

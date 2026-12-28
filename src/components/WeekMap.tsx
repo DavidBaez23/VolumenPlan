@@ -117,7 +117,8 @@ export function LabeledMap({ fills, labels, selected, hovered, onHover, onSelect
               {l.name}
             </span>
             <span className="wlabel__val">
-              {l.value} · <StatusIcon kind={l.kind} size={11} /> {l.status}
+              <span>{l.value}</span>
+              <span className="wlabel__st"><StatusIcon kind={l.kind} size={11} /> {l.status}</span>
             </span>
           </button>
         );

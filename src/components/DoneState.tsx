@@ -16,14 +16,14 @@ export function DoneState({ item, doneSets, missing }: { item: PlanItem; doneSet
   if (doneSets === 0) {
     return (
       <span className="cstate cstate--none">
-        <Close size={11} strokeWidth={2.8} /> {t.cardNotDone} · {t.cardDoneOf(0, item.sets)}
+        <Close size={11} strokeWidth={2.8} /> {t.cardNotDone} ({t.cardDoneOf(0, item.sets)})
       </span>
     );
   }
   if (missing > 0) {
     return (
       <span className="cstate cstate--part">
-        <Alert size={12} /> {t.cardDoneOf(doneSets, item.sets)} · {t.cardMissed(missing)}
+        <Alert size={12} /> {t.cardDoneOf(doneSets, item.sets)}, {t.cardMissed(missing)}
       </span>
     );
   }
