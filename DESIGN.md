@@ -49,9 +49,13 @@ Hoja inferior del teléfono: tres alturas (oculta, solo la barra de título; cor
 
 Ordenar en el teléfono: asa ⠿ a la izquierda de cada tarjeta (solo con dos o más ejercicios). Al arrastrarla, la tarjeta sube un poco y sigue al dedo, las demás se apartan con una transición de 160 ms y la lista se desplaza sola cerca de los bordes. Deslizar sobre el resto de la tarjeta sigue desplazando la lista.
 
+## Quitar un ejercicio (computador)
+
+La X va en la esquina superior izquierda de la tarjeta, lejos de las flechas de series de la derecha, y se sostiene 600 ms: el círculo se llena de rojo (`#C2410C`) desde el centro y al completarse se quita. Soltar antes no borra y muestra "Mantén presionado para quitar" 1,6 s. Con teclado, Enter o Espacio sostenido; con movimiento reducido, el rojo aparece por opacidad en lugar de crecer.
+
 ## Ficha del ejercicio
 
-Diálogo modal (pantalla completa en el teléfono): nombre y nombre de Lyfta, mapa de frente y de espalda, equipo, el aviso de técnica exigente solo si aplica, qué trabaja por nivel, tres claves numeradas, un error común y la fuente. Se abre desde el botón ⓘ de la tarjeta, a la izquierda de duplicar y quitar, que aparece al pasar el cursor como ellos (el nombre no es un enlace, para no estorbar al arrastrar), desde "Ver ficha" en las acciones del teléfono o desde el botón ⓘ del buscador; desde el buscador trae "Añadir a la sesión". Escape, el botón de cerrar o un clic en el fondo la cierran. Se carga aparte la primera vez que se abre.
+Diálogo modal (pantalla completa en el teléfono): nombre y nombre de Lyfta, mapa de frente y de espalda, equipo, el aviso de técnica exigente solo si aplica, qué trabaja por nivel, tres claves numeradas, un error común y la fuente. Se abre desde el botón ⓘ de la tarjeta, a la izquierda de duplicar, que aparece al pasar el cursor como él (el nombre no es un enlace, para no estorbar al arrastrar), desde "Ver ficha" en las acciones del teléfono o desde el botón ⓘ del buscador; desde el buscador trae "Añadir a la sesión". Escape, el botón de cerrar o un clic en el fondo la cierran. Se carga aparte la primera vez que se abre.
 
 ## Pestañas
 

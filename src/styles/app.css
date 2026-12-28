@@ -97,7 +97,7 @@ h1, h2, h3, p { margin: 0; }
 .card__name { font-weight: 600; font-size: 13px; line-height: 1.25; }
 .card__credits { font-size: 11.5px; line-height: 1.35; margin-top: 2px; color: var(--ink-4); }
 .card__credits.is-on { color: var(--ink); font-weight: 700; }
-.card__remove { position: absolute; top: -7px; right: -7px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #cbd2db; background: var(--surface); color: var(--ink-3); display: grid; place-items: center; padding: 0; opacity: 0; transition: opacity 0.15s ease-out; }
+.card__remove { position: absolute; top: -7px; left: -7px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #cbd2db; background: var(--surface); color: var(--ink-3); display: grid; place-items: center; padding: 0; opacity: 0; transition: opacity 0.15s ease-out; }
 .card:hover .card__remove, .card:focus-within .card__remove { opacity: 1; }
 .card__remove:hover { color: var(--pasa); border-color: var(--pasa); }
 .vstep { display: flex; flex-direction: column; align-items: center; width: 28px; flex: none; }
@@ -261,10 +261,10 @@ button, input, select { font: inherit; color: inherit; }
 .add__pct { flex: none; font: 700 13px var(--font-num); color: var(--ink-2); }
 
 .card { flex-wrap: wrap; }
-.card__dup { position: absolute; top: -7px; right: 17px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #cbd2db; background: var(--surface); color: var(--ink-3); display: grid; place-items: center; padding: 0; opacity: 0; transition: opacity 0.15s ease-out; }
+.card__dup { position: absolute; top: -7px; right: -7px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #cbd2db; background: var(--surface); color: var(--ink-3); display: grid; place-items: center; padding: 0; opacity: 0; transition: opacity 0.15s ease-out; }
 .card:hover .card__dup, .card:focus-within .card__dup, .card__dup[aria-expanded='true'] { opacity: 1; }
 .card__dup:hover { color: var(--focus); border-color: var(--focus); }
-.card__info { position: absolute; top: -7px; right: 41px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #cbd2db; background: var(--surface); color: var(--ink-3); display: grid; place-items: center; padding: 0; opacity: 0; transition: opacity 0.15s ease-out; }
+.card__info { position: absolute; top: -7px; right: 17px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #cbd2db; background: var(--surface); color: var(--ink-3); display: grid; place-items: center; padding: 0; opacity: 0; transition: opacity 0.15s ease-out; }
 .card:hover .card__info, .card:focus-within .card__info { opacity: 1; }
 .card__info:hover { color: var(--focus); border-color: var(--focus); }
 .card__duprow { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; padding: 5px 4px 1px 0; border-top: 1px solid var(--line-2); font-size: 11.5px; color: var(--ink-3); cursor: default; }
@@ -679,4 +679,17 @@ button, input, select { font: inherit; color: inherit; }
   .mappage__main { flex-direction: column; align-items: stretch; }
   .mappage__side { flex: none; position: static; max-height: none; overflow: visible; }
   .mappage__main .mpanel__status { margin-left: auto; flex-basis: auto; }
+}
+
+/* Quitar un ejercicio: la X está en la esquina izquierda, lejos de las flechas de series, y hay que sostenerla.
+   Mientras se sostiene, el círculo se llena de rojo desde el centro. */
+.card__remove { overflow: visible; touch-action: none; }
+.card__remove::before { content: ''; position: absolute; inset: -1px; border-radius: 50%; background: var(--pasa); transform: scale(0); transition: transform 0.15s ease-out; }
+.card__remove svg { position: relative; transition: color 0.15s ease-out; }
+.card__remove.is-holding { color: #fff; border-color: var(--pasa); }
+.card__remove.is-holding::before { transform: scale(1); transition: transform var(--hold, 600ms) linear; }
+.card__holdhint { position: absolute; left: -2px; top: calc(100% + 6px); white-space: nowrap; background: var(--shell); color: #fff; font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 6px; z-index: 3; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .card__remove::before { transform: scale(1); opacity: 0; transition: opacity 0.15s ease-out; }
+  .card__remove.is-holding::before { opacity: 1; transition: opacity var(--hold, 600ms) linear; }
 }

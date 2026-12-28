@@ -10,11 +10,12 @@ import { creditText, fmt, sessionSets, type MuscleVolume } from '../lib/volume';
 import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
-import { ChevronDown, ChevronUp, Clipboard, Close, Copy, Info, Minus, Plus, Reset, Trash } from './Icons';
+import { ChevronDown, ChevronUp, Clipboard, Copy, Info, Minus, Plus, Reset, Trash } from './Icons';
 import { AlsoIn } from './AlsoIn';
 import { useFicha } from './FichaContext';
 import { useImportLyfta } from './ImportLyfta';
 import { useRemoveSession } from './RemoveSession';
+import { HoldRemove } from './HoldRemove';
 import { LangToggle } from './LangToggle';
 import { ViewNav } from './ViewNav';
 import { VolumePanel } from './VolumePanel';
@@ -392,9 +393,7 @@ function ExerciseCard(p: CardProps) {
         >
           <Copy size={11} />
         </button>
-        <button type="button" className="card__remove" onClick={p.onRemove} aria-label={t.removeName(exLabel(ex))}>
-          <Close size={12} />
-        </button>
+        <HoldRemove name={exLabel(ex)} onRemove={p.onRemove} />
         <div className="vstep">
           <button type="button" onClick={() => p.onSets(1)} aria-label={t.addSet}><ChevronUp size={12} strokeWidth={2.4} /></button>
           <span className="vstep__n">{p.item.sets}</span>
