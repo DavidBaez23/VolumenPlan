@@ -86,7 +86,7 @@ describe('catálogo', () => {
 
   it('escribe los créditos con el motor principal sin número', () => {
     expect(creditText('pressInclinado', 'es', 'detallado')).toBe('Pecho · H. ant. 50 · Tríceps 50');
-    expect(creditText('rdlMancuernas', 'es', 'detallado')).toBe('Isquios · Glúteo 60 · Esp. baja 50');
+    expect(creditText('rdlMancuernas', 'es', 'detallado')).toBe('Isquios · Glúteo 60 · Esp. baja 50 · Aduct. 30');
   });
 });
 

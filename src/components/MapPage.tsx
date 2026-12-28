@@ -24,6 +24,7 @@ import {
 } from '../lib/weekMap';
 import { useFicha } from './FichaContext';
 import { Sources } from './Sources';
+import { Alert } from './Icons';
 import { CompactMap, LabeledMap, StatusIcon, type MuscleLabel } from './WeekMap';
 
 interface Props {
@@ -156,7 +157,6 @@ export default function MapPage({ plan, volume, muscle, onMuscle, variant }: Pro
         </section>
         {panel}
         {missing}
-        <p className="mappage__note">{t.mapSharedNoteCompact}</p>
       </div>
     );
   }
@@ -170,7 +170,7 @@ export default function MapPage({ plan, volume, muscle, onMuscle, variant }: Pro
         </div>
         {chips}
       </div>
-      {/* El panel del músculo va al lado del mapa; lo que más falta, debajo y a lo ancho. */}
+      {/* A la derecha del mapa: el músculo elegido y, debajo, lo que falta trabajar. */}
       <div className="mappage__main">
         <section className={`mapcard${labeled ? '' : ' mapcard--compact'}`} ref={cardRef} aria-label={t.mapTitle}>
           {labeled ? (
@@ -179,11 +179,12 @@ export default function MapPage({ plan, volume, muscle, onMuscle, variant }: Pro
             <CompactMap {...mapProps} />
           )}
           {legend}
-          <p className="mappage__note">{labeled ? t.mapSharedNote : t.mapSharedNoteCompact}</p>
         </section>
-        {panel}
+        <div className="mappage__side">
+          {panel}
+          {missing}
+        </div>
       </div>
-      <Missing volume={volume} ids={ids} selected={selected} session={session} onMuscle={onMuscle} row />
     </main>
   );
 }
@@ -273,21 +274,21 @@ function MusclePanel({ row, mv, session, plan, pickable, ids, onMuscle, onOpen }
   );
 }
 
-function Missing({ volume, ids, selected, session, onMuscle, row }: {
+function Missing({ volume, ids, selected, session, onMuscle }: {
   volume: Record<MuscleId, MuscleVolume>;
   ids: MuscleId[];
   selected: MuscleId;
   session: number | null;
   onMuscle: (id: MuscleId) => void;
-  /** Escritorio: los cinco en una fila de tarjetas. */
-  row?: boolean;
 }) {
   const { t, lang, muscle: mName } = useI18n();
   const list = mostMissing(volume, ids);
   return (
-    <section className={`missing${row ? ' missing--row' : ''}`} aria-label={t.mostMissing}>
+    <section className="missing" aria-label={t.mapNeedsWork}>
       <div className="missing__head">
-        <h2>{t.mostMissing}</h2>
+        <h2>
+          <Alert size={17} className="ico-falta" /> {t.mapNeedsWork}
+        </h2>
         {session != null && <p className="missing__note">{t.mapMissingWeek}</p>}
       </div>
       {list.length === 0 ? (

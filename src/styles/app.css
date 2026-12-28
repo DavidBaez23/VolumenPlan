@@ -663,21 +663,20 @@ button, input, select { font: inherit; color: inherit; }
 .lib--phone .lib__more .ghost-btn { height: 44px; }
 .phone .libweek__actions .move-btn { height: 40px; min-width: 44px; }
 
-/* Escritorio: mapa y panel del músculo lado a lado; lo que más falta, en fila debajo. */
+/* Escritorio: el mapa a la izquierda y, a la derecha, el músculo elegido con lo que falta trabajar debajo. */
 .mappage__main { display: flex; gap: 16px; align-items: flex-start; }
 .mappage__main .mapcard { flex: 1 1 0; min-width: 0; }
-.mappage__main .mpanel { flex: 0 0 320px; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+.mappage__side { flex: 0 0 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+.mappage__side .mpanel, .mappage__side .missing { flex: none; }
 .mappage__main .mpanel__head { gap: 4px 12px; }
 .mappage__main .mpanel__status { margin-left: 0; flex-basis: 100%; }
-.missing--row { flex: none; }
-.missing--row .missing__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; }
-.missing--row .missing__head h2, .missing--row .missing__note { margin-bottom: 0; }
-.missing--row ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-.missing--row button { width: 100%; margin: 0; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; min-height: 58px; padding: 8px 12px; border: 1px solid var(--line); background: var(--surface); }
-.missing--row button:hover { background: #f6f7f9; border-color: #c9d0d8; }
-.missing--row button[aria-pressed='true'] { background: var(--soft); border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
+.missing h2 { display: flex; align-items: center; gap: 7px; }
+/* El mapa grande cabe con su leyenda en la primera pantalla: su ancho se limita por la altura de la ventana,
+   sin bajar de lo que necesitan las etiquetas. */
+.mappage .wmap:not(.wmap--compact) { max-width: clamp(940px, calc((100vh - 300px) * 1180 / 660), 1180px); }
+.mappage .wmap--compact { max-width: clamp(300px, calc((100vh - 330px) * 1368 / 1265), 460px); }
 @media (max-width: 960px) {
   .mappage__main { flex-direction: column; align-items: stretch; }
-  .mappage__main .mpanel { flex: none; position: static; max-height: none; }
+  .mappage__side { flex: none; position: static; max-height: none; overflow: visible; }
   .mappage__main .mpanel__status { margin-left: auto; flex-basis: auto; }
 }

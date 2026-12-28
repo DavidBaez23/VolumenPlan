@@ -46,8 +46,11 @@ const x = (id: string, name: string, credits: Credits, status: CreditStatus, ext
 
 const pulldown: Credits = { dor: 1, bic: 0.5, esp: 0.3 };
 const press: Credits = { pec: 1, hant: 0.5, tri: 0.5 };
-const quadCompound: Credits = { cuad: 1, glu: 0.3 };
-const hinge: Credits = { isq: 1, glu: 0.6, lum: 0.5 };
+// Aductores (27 dic 2026): en las sentadillas profundas y la prensa crecen casi igual que el glúteo (Kubo 2019,
+// sentadilla completa: aductores +6.2 %, glúteo +6.7 %), así que llevan el mismo crédito que el glúteo. En las
+// bisagras y las zancadas, el aductor mayor extiende la cadera: asistencia (30).
+const quadCompound: Credits = { cuad: 1, glu: 0.3, adu: 0.3 };
+const hinge: Credits = { isq: 1, glu: 0.6, lum: 0.5, adu: 0.3 };
 const wideRow: Credits = { esp: 1, hpos: 0.5, bic: 0.5 };
 const rearDelt: Credits = { hpos: 1, esp: 0.5 };
 
@@ -172,19 +175,20 @@ const RAW: RawExercise[] = [
   x('powerSquat', 'Power Squat', quadCompound, C, { aka: ['V-Squat'] }),
   x('prensa45', 'Sled 45° Leg Press', quadCompound, C, { aka: ['Prensa 45°'], lyfta: 235 }),
   x('prensaHSR', 'Sled 45° Leg Press (HSR)', quadCompound, C, { aka: ['Prensa HSR', '3 s bajando, 3 s subiendo'], lyfta: 235 }),
-  x('prensaHorizontal', 'Lever Seated Leg Press', { cuad: 1, glu: 0.2 }, C, { aka: ['Prensa horizontal', 'Lever Seated Horizontal Leg Press'], lyfta: 3507 }),
+  x('prensaHorizontal', 'Lever Seated Leg Press', { cuad: 1, glu: 0.2, adu: 0.2 }, C, { aka: ['Prensa horizontal', 'Lever Seated Horizontal Leg Press'], lyfta: 3507 }),
   x('legExt', 'Lever Seated Leg Extension', { cuad: 1 }, C, { aka: ['Extensión de pierna', 'Leg Extension', 'Lever Leg Extension'], lyfta: 4616 }),
-  x('bulgara', 'Dumbbell Bulgarian Split Squat', { cuad: 1, glu: 0.5 }, C, { aka: ['Sentadilla búlgara'], lyfta: 3529 }),
-  x('prensaAbierta', 'Sled 45° Leg Wide Press', { cuad: 1, glu: 0.5 }, E, { aka: ['Prensa con pies abiertos'], lyfta: 236 }),
-  x('backSquat', 'Barbell Full Squat', { cuad: 1, glu: 0.5 }, E, { aka: ['Sentadilla con barra'], lyfta: 1494 }),
+  x('bulgara', 'Dumbbell Bulgarian Split Squat', { cuad: 1, glu: 0.5, adu: 0.3 }, C, { aka: ['Sentadilla búlgara'], lyfta: 3529 }),
+  x('prensaAbierta', 'Sled 45° Leg Wide Press', { cuad: 1, glu: 0.5, adu: 0.5 }, E, { aka: ['Prensa con pies abiertos'], lyfta: 236 }),
+  x('backSquat', 'Barbell Full Squat', { cuad: 1, glu: 0.5, adu: 0.5 }, E, { aka: ['Sentadilla con barra'], lyfta: 1494 }),
   x('smithSquat', 'Smith Squat', quadCompound, E, { aka: ['Sentadilla en Smith'], lyfta: 258 }),
   x('goblet', 'Dumbbell Goblet Squat', quadCompound, E, { aka: ['Sentadilla goblet'], lyfta: 3520 }),
-  x('walkingLunge', 'Dumbbell Walking Lunges', { cuad: 1, glu: 0.5 }, E, { aka: ['Zancadas'], lyfta: 2894 }),
+  x('walkingLunge', 'Dumbbell Walking Lunges', { cuad: 1, glu: 0.5, adu: 0.3 }, E, { aka: ['Zancadas'], lyfta: 2894 }),
   x('stepUp', 'Dumbbell Step-up', { cuad: 1, glu: 0.5 }, E, { aka: ['Subida al cajón'], lyfta: 1882 }),
-  x('dbLunge', 'Dumbbell Lunge', { cuad: 1, glu: 0.5 }, E, { aka: ['Desplantes', 'Lunges'], lyfta: 1787 }),
-  x('rearLunge', 'Rear Lunge', { cuad: 1, glu: 0.5 }, E, { aka: ['Reverse Lunge', 'Zancada inversa'], lyfta: 164 }),
+  x('dbLunge', 'Dumbbell Lunge', { cuad: 1, glu: 0.5, adu: 0.3 }, E, { aka: ['Desplantes', 'Lunges'], lyfta: 1787 }),
+  x('rearLunge', 'Rear Lunge', { cuad: 1, glu: 0.5, adu: 0.3 }, E, { aka: ['Reverse Lunge', 'Zancada inversa'], lyfta: 164 }),
   x('kbGoblet', 'Kettlebell Goblet Squat', quadCompound, E, { aka: ['Goblet con KB'], lyfta: 1985 }),
-  x('dbSumoSquat', 'Dumbbell Sumo Squat', { cuad: 1, glu: 0.5 }, E, { aka: ['Sentadilla plié'], lyfta: 3560 }),
+  x('dbSumoSquat', 'Dumbbell Sumo Squat', { cuad: 1, glu: 0.5, adu: 0.5 }, E, { aka: ['Sentadilla plié'], lyfta: 3560 }),
+  x('cossack', 'Cossack Squat', { cuad: 1, adu: 0.5, glu: 0.5 }, E, { aka: ['Sentadilla cosaca', 'Dumbbell Cossack Squats'], lyfta: 46755 }),
 
   // Isquios y glúteo
   x('rdlMancuernas', 'Dumbbell Romanian Deadlift', hinge, C, { aka: ['RDL con mancuernas', 'Romanian Deadlift'], lyfta: 3462 }),
@@ -196,16 +200,19 @@ const RAW: RawExercise[] = [
   x('smithHipThrust', 'Smith Hip Thrust', { glu: 1, isq: 0.3 }, C, { aka: ['Hip Thrust en Smith'], lyfta: 4348 }),
   x('puenteUnilateral', 'Dumbbell Single Leg Glute Bridge', { glu: 1, isq: 0.3 }, C, { aka: ['Puente de glúteo a una pierna'], lyfta: 5489 }),
   x('abduccion', 'Lever Seated Hip Abduction', { glu: 1 }, C, { aka: ['Abducción en máquina'], lyfta: 220 }),
-  x('aduccion', 'Lever Seated Hip Adduction', { glu: 0.5 }, C, { aka: ['Aducción en máquina'], lyfta: 221 }),
+  x('aduccion', 'Lever Seated Hip Adduction', { adu: 1 }, C, { aka: ['Aducción en máquina', 'Hip Adduction'], lyfta: 221 }),
+  x('aduccionPolea', 'Cable Hip Adduction', { adu: 1 }, E, { aka: ['Aducción en polea'], lyfta: 1619 }),
+  // La versión dinámica del Copenhague cuenta; la plancha isométrica no (regla de los holds).
+  x('copenhague', 'Side Plank Hip Adduction', { adu: 1, obl: 0.3 }, E, { aka: ['Copenhague dinámico', 'Copenhagen adduction', 'Copenhagen'], lyfta: 3062 }),
   x('donkey', 'Cable Donkey Kickback', { glu: 1 }, C, { aka: ['Donkey kickback en polea', 'Patada de glúteo'], lyfta: 5616 }),
   x('stiffLeg', 'Barbell Stiff Legged Deadlift', hinge, E, { aka: ['Peso muerto con piernas rígidas'], lyfta: 2883 }),
-  x('deadlift', 'Barbell Deadlift', { glu: 1, isq: 0.6, lum: 0.5, cuad: 0.3 }, E, { aka: ['Peso muerto convencional'], lyfta: 1483 }),
-  x('trapBarDl', 'Trap Bar Deadlift', { glu: 1, cuad: 0.5, isq: 0.3, lum: 0.3 }, E, { aka: ['Peso muerto con barra hexagonal'], lyfta: 2262 }),
+  x('deadlift', 'Barbell Deadlift', { glu: 1, isq: 0.6, lum: 0.5, cuad: 0.3, adu: 0.3 }, E, { aka: ['Peso muerto convencional'], lyfta: 1483 }),
+  x('trapBarDl', 'Trap Bar Deadlift', { glu: 1, cuad: 0.5, isq: 0.3, lum: 0.3, adu: 0.3 }, E, { aka: ['Peso muerto con barra hexagonal'], lyfta: 2262 }),
   x('nordic', 'Nordic Hamstring Curl (male)', { isq: 1 }, E, { aka: ['Curl nórdico'], lyfta: 28288 }),
   x('ghr', 'Glute-Ham Raise', { isq: 1, glu: 0.3 }, E, { aka: ['GHR'], lyfta: 4430 }),
   x('gluteBridge', 'Barbell Glute Bridge', { glu: 1, isq: 0.3 }, E, { aka: ['Puente de glúteo con barra'], lyfta: 2772 }),
   x('hipExt45', '45 Degree Hip Extension Glute Focused', { glu: 1, isq: 0.3, lum: 0.3 }, E, { aka: ['Hiperextensión enfocada en glúteo'], lyfta: 27306 }),
-  x('sumoDeadlift', 'Sumo Deadlift', { glu: 1, isq: 0.5, cuad: 0.3, lum: 0.3 }, E, { aka: ['Barbell Sumo Deadlift'], lyfta: 50 }),
+  x('sumoDeadlift', 'Sumo Deadlift', { glu: 1, isq: 0.5, cuad: 0.3, lum: 0.3, adu: 0.5 }, E, { aka: ['Barbell Sumo Deadlift'], lyfta: 50 }),
   x('kbSwing', 'Kettlebell Swing', { glu: 1, isq: 0.5, lum: 0.3 }, E, { aka: ['Swing ruso', 'KB Swing'], lyfta: 2000 }),
   x('goodMorning', 'Barbell Good Morning', hinge, E, { aka: ['Good Morning'], lyfta: 1495 }),
 

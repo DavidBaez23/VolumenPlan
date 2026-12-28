@@ -64,7 +64,8 @@ describe('color del mapa de la semana', () => {
     expect(fills.muscle.hlat).toBe(COVER_STEPS[2]); // 7 de 8: sin zona propia, va en su etiqueta
     expect(fills.front.get('chest')).toBe(COVER_STEPS[3]); // 10 de 10
     expect(fills.front.get('biceps')).toBe(NO_TARGET_FILL);
-    expect(fills.front.has('adductors')).toBe(false);
+    expect(fills.front.get('adductors')).toBe(COVER_STEPS[1]); // 3 de 6: hack, prensa y RDL
+    expect(fills.back.get('adductors')).toBe(COVER_STEPS[1]);
   });
 
   it('en el modo detallado los oblicuos los pinta el core rotacional, que tiene meta', () => {
@@ -135,10 +136,22 @@ describe('listas del mapa', () => {
       cuad: { min: null, max: null }, isq: { min: null, max: null }, glu: { min: null, max: null }, pant: { min: null, max: null },
       tib: { min: null, max: null }, dor: { min: null, max: null }, esp: { min: null, max: null }, trap: { min: null, max: null },
       hlat: { min: null, max: null }, hpos: { min: null, max: null }, ante: { min: null, max: null }, abd: { min: null, max: null },
-      obl: { min: null, max: null },
+      obl: { min: null, max: null }, adu: { min: null, max: null },
     }, 'simple');
     expect(mostMissing(empty, ids('simple'))).toEqual([]);
     expect(defaultMuscle(empty, ids('simple'))).toBe('pec');
+  });
+});
+
+describe('aductores', () => {
+  it('la aducción es su ejercicio directo y las sentadillas les dan lo mismo que al glúteo', () => {
+    expect(EXERCISE_BY_ID.aduccion.credits).toEqual({ adu: 1 });
+    expect(EXERCISE_BY_ID.hack.credits.adu).toBe(EXERCISE_BY_ID.hack.credits.glu);
+    expect(EXERCISE_BY_ID.backSquat.credits.adu).toBe(0.5);
+    expect(EXERCISE_BY_ID.copenhague.name).toBe('Side Plank Hip Adduction');
+    const volume = computeVolume(DEFAULT_PLAN.sessions, undefined, 'simple');
+    expect(round1(volume.adu.total)).toBe(3);
+    expect(volume.adu.muscle.min).toBe(6);
   });
 });
 

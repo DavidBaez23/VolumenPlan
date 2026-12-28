@@ -4,7 +4,7 @@ import type { Credits } from '../data/exercises';
 import { MUSCLES, type Muscle, type MuscleId } from '../data/muscles';
 import { BODY_OFF, type BodyView } from './bodyRegions';
 import type { Session } from './types';
-import { statusOf, type Contribution, type MuscleVolume } from './volume';
+import { round1, statusOf, type Contribution, type MuscleVolume } from './volume';
 
 const EPS = 0.05;
 
@@ -22,7 +22,8 @@ export function coverOf(total: number, min: number | null): Cover {
   if (total <= EPS) return 'none';
   if (min == null) return 'sin';
   if (total >= min - EPS) return 3;
-  const p = total / min;
+  // Sumas como 4 × 0.3 + 3 × 0.3 + 3 × 0.3 dan 2.9999…: se redondea antes de comparar con los cortes.
+  const p = round1(total) / min;
   return p < 0.5 ? 0 : p < 0.8 ? 1 : 2;
 }
 
@@ -48,6 +49,7 @@ export const REGION_MUSCLES: Record<BodyView, Partial<Record<BodyRegion, MuscleI
     abs: ['abd'],
     obliques: ['obl', 'crot', 'cant'],
     quads: ['cuad'],
+    adductors: ['adu'],
     tibialis: ['tib'],
     calves: ['pant'],
   },
@@ -61,6 +63,7 @@ export const REGION_MUSCLES: Record<BodyView, Partial<Record<BodyRegion, MuscleI
     lowerBack: ['lum'],
     glutes: ['glu'],
     hamstrings: ['isq'],
+    adductors: ['adu'],
     calves: ['pant'],
   },
 };

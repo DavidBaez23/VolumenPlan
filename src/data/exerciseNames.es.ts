@@ -136,6 +136,7 @@ export const NAMES_ES: Record<string, string> = {
   rearLunge: 'Zancadas hacia Atrás con Mancuernas',
   kbGoblet: 'Sentadilla Goblet con Kettlebell',
   dbSumoSquat: 'Sentadilla Sumo con Mancuerna',
+  cossack: 'Sentadilla Cosaca',
 
   // Isquios y glúteo
   rdlMancuernas: 'Peso Muerto Rumano con Mancuernas',
@@ -148,6 +149,8 @@ export const NAMES_ES: Record<string, string> = {
   puenteUnilateral: 'Puente de Glúteo a una Pierna con Mancuerna',
   abduccion: 'Abducción de Cadera en Máquina',
   aduccion: 'Aducción de Cadera en Máquina',
+  aduccionPolea: 'Aducción de Cadera en Polea',
+  copenhague: 'Copenhague Dinámico (Aducción en Plancha Lateral)',
   donkey: 'Patada de Glúteo en Polea',
   stiffLeg: 'Peso Muerto con Piernas Rígidas',
   deadlift: 'Peso Muerto Convencional',

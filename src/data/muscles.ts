@@ -4,7 +4,7 @@
 // freq = sesiones por semana en las que el grupo debe recibir trabajo (tabla de la Rutina v3, ago 2026); null = sin meta.
 
 export type MuscleId =
-  | 'cuad' | 'isq' | 'glu' | 'pant' | 'tib'
+  | 'cuad' | 'isq' | 'glu' | 'adu' | 'pant' | 'tib'
   | 'dor' | 'esp' | 'trap' | 'lum'
   | 'pec' | 'hant' | 'hlat' | 'hpos'
   | 'bic' | 'tri' | 'ante'
@@ -26,6 +26,8 @@ export const MUSCLES: Muscle[] = [
   { id: 'cuad', name: 'Cuádriceps', short: 'Cuádr.', group: 'Pierna', min: 14, max: null, freq: 2 },
   { id: 'isq', name: 'Isquiotibiales', short: 'Isquios', group: 'Pierna', min: 12, max: null, freq: 2 },
   { id: 'glu', name: 'Glúteo', short: 'Glúteo', group: 'Pierna', min: 14, max: null, freq: 2 },
+  // Aductores (27 dic 2026): hasta entonces la aducción contaba como Glúteo 50 por no tener grupo. Meta de partida.
+  { id: 'adu', name: 'Aductores', short: 'Aduct.', group: 'Pierna', min: 6, max: null, freq: 1 },
   { id: 'pant', name: 'Pantorrillas', short: 'Pantorr.', group: 'Pierna', min: 6, max: null, freq: 2 },
   { id: 'tib', name: 'Tibial anterior', short: 'Tibial', group: 'Pierna', min: 4, max: 6, freq: 2 },
   { id: 'dor', name: 'Dorsales', short: 'Dorsales', group: 'Espalda', min: 10, max: null, freq: 3 },
@@ -56,6 +58,7 @@ export const MUSCLE_EN: Record<MuscleId, { name: string; short: string }> = {
   cuad: { name: 'Quadriceps', short: 'Quads' },
   isq: { name: 'Hamstrings', short: 'Hams' },
   glu: { name: 'Glutes', short: 'Glutes' },
+  adu: { name: 'Adductors', short: 'Adductors' },
   pant: { name: 'Calves', short: 'Calves' },
   tib: { name: 'Tibialis anterior', short: 'Tibialis' },
   dor: { name: 'Lats', short: 'Lats' },

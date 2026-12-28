@@ -18,11 +18,12 @@ export const BODY_HAIR = '#d6dce4';
 
 /** Dónde se pinta cada grupo del sistema. El hombro lateral se ve de frente y de espalda; la rotación y la
  * antirrotación, en los oblicuos. La espalda alta/media incluye el trapecio medio e inferior, así que comparte
- * con el trapecio el rombo de la espalda. El aductor del dibujo no se pinta: el sistema no lo mide. */
+ * con el trapecio el rombo de la espalda. Los aductores se ven por dentro del muslo, de frente y de espalda. */
 export const REGIONS: Record<MuscleId, Partial<Record<BodyView, BodyRegion[]>>> = {
   cuad: { front: ['quads'] },
   isq: { back: ['hamstrings'] },
   glu: { back: ['glutes'] },
+  adu: { front: ['adductors'], back: ['adductors'] },
   pant: { front: ['calves'], back: ['calves'] },
   tib: { front: ['tibialis'] },
   dor: { back: ['lats'] },

@@ -27,8 +27,9 @@ Tres pestañas, arriba en el computador y en el teléfono: **Semana**, **Mapa** 
 - Al pasar el cursor por un ejercicio, cada músculo muestra cuánto le aporta ("+2 de este").
 - Al pasar el cursor por la barra de un músculo, se resaltan los ejercicios que la llenan y cuánto pone cada sesión.
 - Orden por grupo muscular o por lo que más falta.
-- Catálogo de 179 ejercicios, filtrable por grupo muscular y por equipo (barra, mancuernas, kettlebell, polea, máquina, peso corporal u otro) y ordenado por cuánto le acredita cada uno. Primero aparecen los más comunes (los básicos que tiene casi cualquier gym) y debajo el resto.
+- Catálogo de 182 ejercicios, filtrable por grupo muscular y por equipo (barra, mancuernas, kettlebell, polea, máquina, peso corporal u otro) y ordenado por cuánto le acredita cada uno. Primero aparecen los más comunes (los básicos que tiene casi cualquier gym) y debajo el resto.
 - Ficha de cada ejercicio: un mapa muscular de frente y de espalda con lo que trabaja en tres tonos (principal, secundario y asistencia), el equipo que necesita y, en los ejercicios de técnica exigente (sentadilla, peso muerto, rumano, búlgara, hack…), el aviso de empezar liviano. Los 109 ejercicios comunes y los propios del proyecto (Katana, Kelso, pullover unilateral, Garhammer y FHL) traen además tres claves de técnica y un error común, con la fuente enlazada. Se abre con el botón ⓘ que aparece en la tarjeta al pasar el cursor (junto a duplicar y quitar), con "Ver ficha" en el teléfono o con el botón ⓘ del buscador, que permite añadir el ejercicio desde la misma ficha.
+- Aductores como grupo propio de la pierna (meta de partida: 6 series y 1 sesión). La aducción en máquina o en polea y el Copenhague dinámico les dan 100 %; las sentadillas profundas y la prensa, lo mismo que al glúteo (en la sentadilla completa crecen casi igual, Kubo 2019); bisagras y zancadas, 30 %.
 - Core en dos modos, dentro de "Editar metas": por defecto, abdomen y oblicuos (la rotación y la antirrotación cuentan como oblicuos); para deportes de giro, core rotacional y core antirrotación como grupos propios. El modo se recuerda en el navegador.
 - Español e inglés con un botón ES / EN. En español (el idioma por defecto) los ejercicios tienen nombre en español, como "Press Banca Plano con Mancuernas". En inglés llevan el nombre exacto de [Lyfta](https://lyfta.app), para armar aquí el volumen y luego la rutina en esa app. El buscador encuentra en los dos idiomas.
 - Metas semanales editables por músculo (mínimo, techo opcional y frecuencia); "Volver a las metas del sistema" las restablece.
@@ -47,7 +48,7 @@ Tres pestañas, arriba en el computador y en el teléfono: **Semana**, **Mapa** 
 - En el computador, cada músculo lleva su etiqueta con una línea al dibujo: nombre, series frente a la meta y estado ("faltan 5.1", "en zona", "sin meta"). El dibujo y las etiquetas crecen y se encogen juntos con el ancho; en ventanas angostas y en el teléfono queda el dibujo solo, con un selector de músculo.
 - Tocar un músculo (en el dibujo o en su etiqueta) muestra de qué ejercicios y sesiones sale su volumen, con su frecuencia; el nombre de cada ejercicio abre su ficha. Los hombros comparten zona en el dibujo: tocar uno otra vez pasa del anterior (o posterior) al lateral.
 - Filtro por sesión: con una sesión elegida, el mapa muestra lo que esa sesión aporta a la meta semanal de cada músculo.
-- "Lo que más falta" lista los cinco músculos más lejos de su meta mínima.
+- "Falta trabajo", a la derecha bajo el músculo elegido, lista los cinco músculos más lejos de su meta mínima.
 
 ### Ejercicios
 

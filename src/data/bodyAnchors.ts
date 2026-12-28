@@ -8,6 +8,7 @@ type Box = readonly [number, number, number, number];
 
 export const BBOX_FRONT: Partial<Record<BodyRegion, Box>> = {
   abs: [306.0, 428.4, 116.3, 287.4],
+  adductors: [274.5, 647.3, 179.5, 251.3],
   biceps: [181.8, 406.3, 364.5, 86.5],
   calves: [250.8, 1008.2, 226.3, 223.4],
   chest: [255.2, 317.4, 217.6, 117.7],
@@ -21,6 +22,7 @@ export const BBOX_FRONT: Partial<Record<BodyRegion, Box>> = {
 };
 
 export const BBOX_BACK: Partial<Record<BodyRegion, Box>> = {
+  adductors: [1039.3, 783.8, 88.5, 79.2],
   calves: [970.3, 971.6, 226.6, 318.1],
   delts: [914.2, 310.4, 338.5, 87.1],
   forearms: [838.7, 518.3, 489.6, 169.9],
@@ -53,6 +55,7 @@ export const LABEL_ANCHORS: Record<MuscleId, LabelAnchor> = {
   hlat: { view: 'front', region: 'delts', fx: 0.02, fy: 0.7, column: 'left' },
   bic: { view: 'front', region: 'biceps', fx: 0.1, fy: 0.5, column: 'left' },
   ante: { view: 'front', region: 'forearms', fx: 0.08, fy: 0.5, column: 'left' },
+  adu: { view: 'front', region: 'adductors', fx: 0.25, fy: 0.35, column: 'left' },
 
   pec: { view: 'front', region: 'chest', fx: 0.72, fy: 0.45, column: 'mid' },
   abd: { view: 'front', region: 'abs', fx: 0.6, fy: 0.28, column: 'mid' },

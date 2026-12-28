@@ -69,6 +69,7 @@ const EXPLICIT: Record<string, EquipKind[]> = {
   dominadaProna: ['bodyweight', 'pullupBar'], dominadaSupina: ['bodyweight', 'pullupBar'], assistedPullup: ['machine'],
   dbPullover: ['dumbbell', 'bench'], remoMancuernas: ['dumbbell', 'bench'], oneArmDbRow: ['dumbbell', 'bench'],
   kelso: ['machine'], invertedRow: ['bodyweight'],
+  cossack: ['bodyweight'], copenhague: ['bodyweight', 'bench'],
   pressInclinado: ['dumbbell', 'bench'], pressPlano: ['dumbbell', 'bench'], inclineFly: ['dumbbell', 'bench'], dbFly: ['dumbbell', 'bench'],
   smithIncline: ['smith', 'bench'], smithBench: ['smith', 'bench'],
   benchPress: ['barbell', 'bench'], inclineBenchBarbell: ['barbell', 'bench'], declineBench: ['barbell', 'bench'], closeGripBench: ['barbell', 'bench'],

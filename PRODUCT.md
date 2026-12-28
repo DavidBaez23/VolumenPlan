@@ -24,12 +24,13 @@ Cuenta con un sistema propio de créditos por ejercicio (100/50/30 %), metas mí
 
 ## Capabilities and Constraints
 - Tres pestañas: Semana (planificar), Mapa (cómo queda el cuerpo trabajado en la semana) y Ejercicios (el catálogo con sus fichas). En el teléfono van arriba, debajo del título: abajo chocarían con la hoja de volumen de la Semana.
-- Mapa: cuerpo de frente y espalda pintado por la meta mínima cubierta (cuatro tonos, sin meta y sin series aparte), con etiquetas y líneas al dibujo en pantallas anchas; músculo elegido con sus aportes, filtro por sesión y lo que más falta. El hombro lateral no tiene zona propia en el dibujo: su color va en la etiqueta.
+- Mapa: cuerpo de frente y espalda pintado por la meta mínima cubierta (cuatro tonos, sin meta y sin series aparte), con etiquetas y líneas al dibujo en pantallas anchas; músculo elegido con sus aportes y "Falta trabajo" a su lado, y filtro por sesión. El hombro lateral no tiene zona propia en el dibujo: su color va en la etiqueta.
 - Ejercicios: tarjetas con el mapa muscular pequeño, equipo, series en tu semana y técnica exigente; búsqueda, filtros y "Solo mi semana"; la ficha muestra además el papel del ejercicio en tu semana, y desde ella se añade a una sesión o se ve en el mapa.
 - Selector de cuántas sesiones tiene la semana (1 a 7).
 - Ejercicios con número de series dentro de cada sesión; se mueven o se duplican entre sesiones.
 - Catálogo buscable por nombre (en los dos idiomas), por grupo muscular o por equipo; los básicos de cualquier gym aparecen primero.
 - Ficha por ejercicio, pensada para quien es nuevo en el gym: mapa muscular (frente y espalda, tres niveles), equipo, aviso de técnica exigente solo donde aplica, y tres claves con un error común y su fuente para los ejercicios comunes. No añade nada a las tarjetas ni a la planificación: se abre desde el nombre, desde "Ver ficha" en el teléfono o desde el buscador.
+- Aductores (27 dic 2026): grupo propio de la pierna. Antes la aducción contaba como Glúteo 50 por falta de grupo.
 - Core: abdomen y oblicuos por defecto (página pública); rotación y antirrotación como opción para deportes de giro, que es como lo usa el autor.
 - Importar de Lyfta: pegar el texto de entrenamiento, revisar el conteo de series efectivas por ejercicio (reglas del proyecto) y escribirlo en una sesión (reemplazar, añadir o nueva). La importación siempre pasa por una vista previa editable.
 - Frecuencia por músculo: puntos por sesión bajo cada barra; cuenta una sesión con 2+ series efectivas de créditos del 50 % o más. Meta de frecuencia editable, por defecto la de la rutina de agosto 2026.

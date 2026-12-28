@@ -41,7 +41,7 @@ Barlow para toda la interfaz y Barlow Semi Condensed para las cifras, con númer
 
 150–250 ms, solo para comunicar estado: crecer una barra, atenuar lo que no aplica, subir la hoja del teléfono. Desactivado con `prefers-reduced-motion`.
 
-Hoja inferior del teléfono: tres alturas (oculta, solo la barra de título; corta, el resumen; completa, todos los músculos del modo de core: 18 o 20).
+Hoja inferior del teléfono: tres alturas (oculta, solo la barra de título; corta, el resumen; completa, todos los músculos del modo de core: 19 o 21).
 - Mientras se arrastra sigue al dedo sin transición; al soltar se acomoda en la altura más cercana con `transform` (380 ms, curva de salida), o en la siguiente si el gesto fue rápido.
 - Al tocar un ejercicio sube sola a la altura corta y vuelve a bajar al soltar la selección; la tarjeta tocada se desplaza para quedar por encima de la hoja.
 - Al abrir el buscador la hoja se aparta del todo y el formulario sube al principio de la lista, para que el teclado no tape los resultados.
@@ -63,7 +63,7 @@ Semana · Mapa · Ejercicios. En el computador, una segunda fila de la barra sup
 - Cada región la pinta un solo músculo: el deltoide de frente es del hombro anterior, el de espalda del posterior, y el rombo de la espalda es de la espalda alta/media. El hombro lateral (y, en el modo detallado, la rotación o la antirrotación que no pinta los oblicuos) no tiene zona propia: su color va en el cuadrito de su etiqueta. Tocar una región compartida otra vez pasa al siguiente músculo.
 - Pantalla ancha (1000 px o más de mapa): un lienzo de 1180 × 660 con tres columnas de etiquetas (a la izquierda del frente, entre las figuras y a la derecha de la espalda), cada una a 58 unidades de la anterior como mínimo, y una línea con codo hasta un punto de la región. Las etiquetas son botones con el nombre, las series frente a la meta y el estado con icono; usan unidades del ancho del contenedor para escalar con el dibujo.
 - Más angosto y en el teléfono: frente y espalda sin etiquetas, y un selector de músculo en el panel.
-- En el computador, el panel del músculo elegido va a la derecha del mapa (320 px, fijo al desplazar) y "Lo que más falta" debajo, en una fila de cinco tarjetas; por debajo de 960 px el panel baja bajo el mapa.
+- En el computador, a la derecha del mapa va una columna de 320 px, fija al desplazar: el músculo elegido y debajo "Falta trabajo" (icono de alerta y los cinco músculos más lejos de su meta). Por debajo de 960 px la columna baja bajo el mapa. Sin notas debajo del mapa: el ancho del mapa grande se limita por la altura de la ventana (sin bajar de 940 px) para que la leyenda se vea sin desplazar.
 - El músculo elegido va contorneado en negro; el señalado con el cursor, con un contorno discontinuo. El panel repite la barra partida por sesiones de la Semana, la frecuencia y de dónde sale el volumen.
 
 ## Ejercicios
