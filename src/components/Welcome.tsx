@@ -6,6 +6,7 @@ import { muscleName as nameOf } from '../i18n/names';
 import { musclesFor } from '../lib/core';
 import { useCore } from '../lib/CoreContext';
 import { computeVolume } from '../lib/volume';
+import { cleanName, loadName, MAX_NAME, saveName } from '../lib/name';
 import {
   buildWelcomePlan,
   GOAL_ZONES,
@@ -67,6 +68,8 @@ export function Welcome({ plan, first, variant, onCreate, onExample, onClose }: 
   const [days, setDays] = useState<number[]>(() => (prev && prev.days.length ? prev.days : DEFAULT_DAYS));
   const [split, setSplit] = useState<SplitId>(() => (prev?.split as SplitId) ?? splitsFor(DEFAULT_DAYS.length)[0].id);
   const [dayHint, setDayHint] = useState<'max' | 'min' | null>(null);
+  const [name, setName] = useState(loadName);
+  const keepName = () => saveName(cleanName(name));
 
   useEffect(() => {
     const d = ref.current;
@@ -144,6 +147,28 @@ export function Welcome({ plan, first, variant, onCreate, onExample, onClose }: 
         <div key={step} className="welcome__pane">
           {step === 1 ? (
             <>
+              {/* El nombre va primero y es opcional: el plan es de alguien, sin cuentas ni inicio de sesión. */}
+              <div className="wname">
+                <label htmlFor="welcome-name">{t.nameLabel}</label>
+                <input
+                  id="welcome-name"
+                  type="text"
+                  value={name}
+                  maxLength={MAX_NAME}
+                  autoComplete="given-name"
+                  autoCapitalize="words"
+                  enterKeyHint="next"
+                  placeholder={t.namePlaceholder}
+                  onChange={(e) => setName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      setStep(2);
+                    }
+                  }}
+                />
+                <span className="wname__hint">{t.nameHint}</span>
+              </div>
               <h2 id="welcome-title" ref={titleRef} tabIndex={-1}>
                 {t.welcomeTitle1}
               </h2>
@@ -276,7 +301,11 @@ export function Welcome({ plan, first, variant, onCreate, onExample, onClose }: 
         {step === 1 ? (
           <>
             {first ? (
-              <button type="button" className="welcome__link" onClick={() => onExample(defaultPlan(lang))}>
+              <button type="button" className="welcome__link" onClick={() => {
+                  keepName();
+                  onExample(defaultPlan(lang));
+                }}
+              >
                 {t.welcomeExample}
               </button>
             ) : (
@@ -291,7 +320,11 @@ export function Welcome({ plan, first, variant, onCreate, onExample, onClose }: 
             <button type="button" className="ghost-btn welcome__back" onClick={() => setStep(1)}>
               {t.welcomeBack}
             </button>
-            <button type="button" className="primary-btn primary-btn--lg" onClick={() => onCreate(preview)}>
+            <button type="button" className="primary-btn primary-btn--lg" onClick={() => {
+                keepName();
+                onCreate(preview);
+              }}
+            >
               {t.welcomeCreate}
             </button>
           </>

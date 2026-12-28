@@ -520,6 +520,11 @@ const es = {
   updateNow: 'Actualizar',
   updateLater: 'Luego',
   offlineReady: 'Listo: VolumenPlan ya funciona sin conexión.',
+  // Nombre
+  nameLabel: '¿Cómo te llamas?',
+  namePlaceholder: 'Tu nombre',
+  nameHint: 'Opcional. Se guarda solo en este navegador, y en tu plan y tus informes.',
+  brandOf: (name: string) => `de ${name}`,
 };
 
 export type Strings = typeof es;
@@ -1020,6 +1025,11 @@ const en: Strings = {
   updateNow: 'Update',
   updateLater: 'Later',
   offlineReady: 'Done: VolumenPlan now works offline.',
+  // Name
+  nameLabel: 'What’s your name?',
+  namePlaceholder: 'Your name',
+  nameHint: 'Optional. It stays in this browser, and in your plan and reports.',
+  brandOf: (name: string) => `for ${name}`,
 };
 
 export const STRINGS: Record<Lang, Strings> = { es, en };

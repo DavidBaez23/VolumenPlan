@@ -45,6 +45,7 @@ export interface ReportMuscle {
 
 export interface Report {
   weekStart: string;
+  name: string;
   range: string;
   /** La semana no ha terminado y quedan sesiones sin hacer. */
   inProgress: boolean;
@@ -76,9 +77,11 @@ export interface ReportInput {
   custom: CustomCredits;
   /** Metas recomendadas de la persona (si pasó por la bienvenida). */
   recommended?: Plan['recommended'];
+  /** Nombre de la persona, para el título ("La semana de David"). */
+  name?: string;
 }
 
-export function buildReport({ weekStart, sessions, targets, mode, custom, recommended }: ReportInput, lang: Lang, now = new Date()): Report {
+export function buildReport({ weekStart, sessions, targets, mode, custom, recommended, name }: ReportInput, lang: Lang, now = new Date()): Report {
   const volume = computeVolume(sessions, targets, mode, custom, recommended);
   const visible = musclesFor(mode);
   const ids = visible.map((m) => m.id);
@@ -137,6 +140,7 @@ export function buildReport({ weekStart, sessions, targets, mode, custom, recomm
 
   return {
     weekStart,
+    name: name ?? '',
     range: weekRangeLong(weekStart, lang),
     inProgress: !past && sessions.some((s) => !s.done),
     kpi: {

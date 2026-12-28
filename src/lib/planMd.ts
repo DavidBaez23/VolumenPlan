@@ -6,6 +6,7 @@ import type { CoreMode } from './core';
 import { sanitizeCustom, type CustomCredits } from './credits';
 import { isIsoDate, longDate, mondayOf, parseIso, weekRangeLong } from './dates';
 import { matchExercise, normName } from './lyftaMatch';
+import { cleanName } from './name';
 import { sessionCode } from './plan';
 import type { Plan, PlanItem, Session, Target } from './types';
 import { toTemplate, type HistoryWeek, type WeekSummary, type WeekTemplate } from './week';
@@ -23,11 +24,14 @@ export interface SavedPlan {
   credits: CustomCredits;
   lyftaNames: Record<string, string>;
   history: HistoryWeek[];
+  /** Nombre de la persona, si lo dio en la bienvenida. */
+  name?: string;
 }
 
 const T = {
   es: {
     title: 'Mi plan de VolumenPlan',
+    name: 'Nombre',
     saved: (when: string) => `Guardado el ${when.replace(/\.$/, '')}.`,
     how: 'Para cargarlo, abre VolumenPlan, entra a Copia de seguridad y elige este archivo. Puedes editarlo: cada ejercicio va en una línea con sus series.',
     week: (range: string) => `Esta semana, ${range}`,
@@ -53,6 +57,7 @@ const T = {
   },
   en: {
     title: 'My VolumenPlan plan',
+    name: 'Name',
     saved: (when: string) => `Saved on ${when.replace(/\.$/, '')}.`,
     how: 'To load it, open VolumenPlan, go to Backup and choose this file. You can edit it: each exercise goes on one line with its sets.',
     week: (range: string) => `This week, ${range}`,
@@ -126,7 +131,9 @@ export function planToMd(data: SavedPlan, lang: Lang, now = new Date()): string 
     out.push('');
   }
 
-  out.push(`## ${w.settings}`, '', `- ${w.core(data.core)}`);
+  out.push(`## ${w.settings}`, '');
+  if (data.name) out.push(`- ${w.name}: ${data.name}`);
+  out.push(`- ${w.core(data.core)}`);
   for (const [id, c] of Object.entries(data.credits)) {
     const list = (Object.entries(c) as [MuscleId, number][])
       .sort((a, b) => b[1] - a[1])
@@ -202,6 +209,7 @@ export function mdToPlan(text: string): MdRead {
   const credits: Record<string, Record<string, number>> = {};
   const lyftaNames: Record<string, string> = {};
   let core: CoreMode = 'simple';
+  let name = '';
   let weekStart: string | null = null;
   let section: Section = null;
   let session: Session | null = null;
@@ -308,6 +316,11 @@ export function mdToPlan(text: string): MdRead {
 
     if (section === 'settings' && item) {
       const body = item[1];
+      const nm = body.match(/^(?:nombre|name)\s*:\s*(.+)$/i);
+      if (nm) {
+        name = cleanName(nm[1]);
+        continue;
+      }
       if (/^core\s*:/i.test(body)) {
         core = /rotaci|rotation/i.test(body) ? 'detallado' : 'simple';
         continue;
@@ -357,6 +370,7 @@ export function mdToPlan(text: string): MdRead {
       credits: sanitizeCustom(credits),
       lyftaNames: Object.fromEntries(Object.entries(lyftaNames).filter(([, id]) => !!EXERCISE_BY_ID[id])),
       history: hist,
+      ...(name ? { name } : {}),
     },
   };
 }

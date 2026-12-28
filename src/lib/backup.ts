@@ -1,3 +1,4 @@
+import { nameSlug } from './name';
 import type { CoreMode } from './core';
 import { sanitizeCustom, type CustomCredits } from './credits';
 import { cleanLearned } from './lyftaMatch';
@@ -101,10 +102,12 @@ export function backupInfo(b: Pick<Backup, 'plan' | 'credits'> & { history?: His
 const stamp = (now: Date) => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
 /** Nombre del archivo: volumenplan-mi-plan-2026-12-28.md */
-export const backupFileName = (now = new Date(), lang: 'es' | 'en' = 'es') => `volumenplan-${lang === 'es' ? 'mi-plan' : 'my-plan'}-${stamp(now)}.md`;
+export const backupFileName = (now = new Date(), lang: 'es' | 'en' = 'es', name = '') =>
+  `volumenplan-${nameSlug(name) ? `${nameSlug(name)}-` : ''}${lang === 'es' ? 'mi-plan' : 'my-plan'}-${stamp(now)}.md`;
 
 /** Nombre del informe: volumenplan-semana-2026-12-28.pdf (con el lunes de la semana). */
-export const reportFileName = (weekStart: string, lang: 'es' | 'en' = 'es') => `volumenplan-${lang === 'es' ? 'semana' : 'week'}-${weekStart}.pdf`;
+export const reportFileName = (weekStart: string, lang: 'es' | 'en' = 'es', name = '') =>
+  `volumenplan-${nameSlug(name) ? `${nameSlug(name)}-` : ''}${lang === 'es' ? 'semana' : 'week'}-${weekStart}.pdf`;
 
 const LAST_KEY = 'volumenplan:ultima-copia';
 

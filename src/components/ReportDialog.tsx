@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/I18n';
 import { reportFileName } from '../lib/backup';
+import { loadName } from '../lib/name';
 import { useCore } from '../lib/CoreContext';
 import { weekRangeShort } from '../lib/dates';
 import { downloadBlob } from '../lib/download';
@@ -20,8 +21,9 @@ export function useReportDownload() {
     setFailed(false);
     try {
       const { renderReport } = await import('../report/renderReport');
-      const blob = await renderReport({ ...week, mode, custom }, lang);
-      downloadBlob(blob, reportFileName(week.weekStart, lang));
+      const name = loadName();
+      const blob = await renderReport({ ...week, mode, custom, name }, lang);
+      downloadBlob(blob, reportFileName(week.weekStart, lang, name));
     } catch {
       setFailed(true);
     } finally {

@@ -64,6 +64,8 @@ const T = {
   es: {
     title: 'Tu semana',
     titleNow: 'Tu semana hasta hoy',
+    titleOf: (n: string) => `La semana de ${n}`,
+    brandOf: (n: string) => `VolumenPlan de ${n}`,
     ofSets: 'de las series programadas',
     of: (a: number, b: number) => `${a} de ${b}`,
     kSessions: 'Sesiones hechas',
@@ -116,6 +118,8 @@ const T = {
   en: {
     title: 'Your week',
     titleNow: 'Your week so far',
+    titleOf: (n: string) => `${n}’s week`,
+    brandOf: (n: string) => `VolumenPlan for ${n}`,
     ofSets: 'of the planned sets',
     of: (a: number, b: number) => `${a} of ${b}`,
     kSessions: 'Sessions done',
@@ -386,12 +390,12 @@ export function ReportDocument({ report: r, lang }: { report: Report; lang: Lang
   const short = r.short.slice(0, 7);
 
   return (
-    <Document title={`${w.title} ${r.range}`} author="VolumenPlan" creator="VolumenPlan" producer="VolumenPlan">
+    <Document title={`${r.name ? w.titleOf(r.name) : w.title} ${r.range}`} author={r.name || 'VolumenPlan'} creator="VolumenPlan" producer="VolumenPlan">
       {/* 1. Resumen */}
       <Page size="A4" style={s.page}>
         <View style={s.head}>
           <View>
-            <Text style={s.brand}>VOLUMENPLAN</Text>
+            <Text style={s.brand}>{r.name ? w.brandOf(r.name).toUpperCase() : 'VOLUMENPLAN'}</Text>
             <Text style={s.title}>{r.inProgress ? w.titleNow : w.title}</Text>
             <Text style={s.range}>{r.range.charAt(0).toUpperCase() + r.range.slice(1)}</Text>
           </View>

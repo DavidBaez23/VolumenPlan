@@ -29,6 +29,8 @@ La primera vez, dos preguntas arman una semana completa:
 
 Luego un recorrido de cinco pasos señala las sesiones, el volumen por músculo, cómo marcar lo hecho, la barra de la semana y las demás pestañas. Se puede saltar, y "Cómo se usa" lo repite.
 
+El paso 1 empieza con "¿Cómo te llamas?", opcional. El nombre se guarda solo en el navegador y en Mi plan (.md). Lo usa la cabecera ("VolumenPlan de David", con el primer nombre), el informe PDF ("VolumenPlan de David Báez" arriba del título) y los nombres de los archivos (`volumenplan-david-baez-mi-plan-2026-12-28.md`). Cargar un plan con nombre lo recupera. Se cambia al volver a "Crear rutina".
+
 ### Pestañas
 
 Cuatro pestañas, arriba en el computador y en el teléfono: **Semana**, **Mapa**, **Ejercicios** y **Reglas**. La pestaña abierta queda en la dirección (`#mapa`, `#ejercicios`, `#reglas`), así que el botón atrás y recargar la página funcionan.

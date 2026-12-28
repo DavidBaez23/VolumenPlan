@@ -3,6 +3,7 @@ import { DAYS } from '../data/defaultPlan';
 import { useFlip } from '../lib/useFlip';
 import { CreditsFoot, useCredits } from './Credits';
 import { useInstallApp } from './Pwa';
+import { useName } from '../lib/name';
 import { DaySelect } from './DaySelect';
 import { useReorder } from './ReorderSessions';
 import { EXERCISE_BY_ID } from '../data/exercises';
@@ -66,6 +67,7 @@ export function DesktopView({ plan, volume, dispatch, onWelcome, onTour, onLang,
   const backup = useBackup(plan, dispatch, week);
   const reorder = useReorder(plan, dispatch, 'desktop');
   const creditsInfo = useCredits();
+  const owner = useName();
   const installApp = useInstallApp(backup.open);
   // Las columnas siguen el orden de la semana: al cambiar un día, la sesión se desliza a su lugar.
   const rowRef = useRef<HTMLDivElement>(null);
@@ -104,7 +106,9 @@ export function DesktopView({ plan, volume, dispatch, onWelcome, onTour, onLang,
     <div className="app">
       <header className="shell">
         <div className="shell__title">
-          <h1 className="brand">VolumenPlan</h1>
+          <h1 className="brand">
+          VolumenPlan{owner && <span className="brand__who"> {t.brandOf(owner.split(" ")[0])}</span>}
+        </h1>
         </div>
         {view === 'semana' && (
         <div className="shell__count">

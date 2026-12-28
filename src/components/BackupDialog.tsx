@@ -6,6 +6,7 @@ import { downloadBlob } from '../lib/download';
 import { loadLearned, replaceLearned } from '../lib/lyftaMatch';
 import type { PlanAction } from '../lib/plan';
 import { planToMd, type SavedPlan } from '../lib/planMd';
+import { saveName, useName } from '../lib/name';
 import type { Plan } from '../lib/types';
 import type { Week } from '../lib/useWeek';
 import { Alert, Backup as BackupIcon, Check, Download, Report as ReportIcon, Upload } from './Icons';
@@ -49,11 +50,12 @@ function BackupDialog({ plan, dispatch, week, onClose }: { plan: Plan; dispatch:
     return t.backupWhat(i.sessions, i.sessionsDone, i.sets, i.targets, i.credits, i.weeks);
   };
 
-  const current: SavedPlan = { plan, template: week.template, core: core.mode, credits: core.custom, lyftaNames: loadLearned(), history: week.history };
+  const name = useName();
+  const current: SavedPlan = { plan, template: week.template, core: core.mode, credits: core.custom, lyftaNames: loadLearned(), history: week.history, name };
 
   const save = () => {
     const now = new Date();
-    downloadBlob(new Blob([planToMd(current, lang, now)], { type: 'text/markdown;charset=utf-8' }), backupFileName(now, lang));
+    downloadBlob(new Blob([planToMd(current, lang, now)], { type: 'text/markdown;charset=utf-8' }), backupFileName(now, lang, name));
     saveLastBackup(now.toISOString());
     setLast(now.toISOString());
     setSavedNow(true);
@@ -87,6 +89,7 @@ function BackupDialog({ plan, dispatch, week, onClose }: { plan: Plan; dispatch:
     const s = pending.saved;
     dispatch({ type: 'reset', plan: s.plan });
     week.restore(s.template, null, s.history);
+    if (s.name) saveName(s.name);
     core.replaceRules(s.core, s.credits);
     replaceLearned(s.lyftaNames);
     setPending(null);

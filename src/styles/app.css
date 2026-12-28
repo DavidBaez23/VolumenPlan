@@ -1195,3 +1195,13 @@ button, input, select { font: inherit; color: inherit; }
 .install__ico { flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--soft); color: var(--focus); display: grid; place-items: center; }
 .install__ico--text { font-weight: 700; color: var(--ink-2); }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+
+/* ---------- Nombre ---------- */
+.brand__who { font-weight: 500; color: #c9d3e0; }
+.wname { display: flex; flex-direction: column; gap: 6px; margin: 0 0 18px; }
+.wname label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.wname input { height: 44px; max-width: 340px; padding: 0 12px; border: 1px solid #c9d0d8; border-radius: 10px; font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); }
+.wname input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--focus); }
+.wname__hint { font-size: 12.5px; color: var(--ink-3); }
+.welcome--phone .wname input { max-width: none; height: 48px; }
+.brand { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

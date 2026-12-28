@@ -4,6 +4,7 @@ import { EXERCISE_BY_ID } from '../data/exercises';
 import { useFlip } from '../lib/useFlip';
 import { CreditsFoot, useCredits } from './Credits';
 import { useInstallApp } from './Pwa';
+import { useName } from '../lib/name';
 import { DaySelect } from './DaySelect';
 import { useReorder } from './ReorderSessions';
 import type { MuscleId } from '../data/muscles';
@@ -146,6 +147,7 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
   const backup = useBackup(plan, dispatch, week);
   const reorder = useReorder(plan, dispatch, 'phone');
   const creditsInfo = useCredits();
+  const owner = useName();
   const installApp = useInstallApp(backup.open);
   const tabsRef = useRef<HTMLElement>(null);
   useFlip(tabsRef, plan.sessions.map((s) => s.id));
@@ -214,7 +216,9 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
       style={{ '--sheet-space': adding ? '60dvh' : `${(sheet === 'hidden' ? bs.dims.bar : bs.dims.peek) + 12}px` } as CSSProperties}
     >
       <header className="phone__head">
-        <h1 className="brand">VolumenPlan</h1>
+        <h1 className="brand">
+          VolumenPlan{owner && <span className="brand__who"> {t.brandOf(owner.split(" ")[0])}</span>}
+        </h1>
         <LangToggle onChange={onLang} variant="phone" />
         <div className="phone__total">
           <strong>{total}</strong>
