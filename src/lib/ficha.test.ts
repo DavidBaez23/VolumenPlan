@@ -7,8 +7,8 @@ import { MUSCLES } from '../data/muscles';
 import { creditsOf } from './core';
 
 describe('fichas', () => {
-  it('todos los ejercicios comunes tienen claves', () => {
-    const missing = EXERCISES.filter((e) => e.common && !FICHAS[e.id]).map((e) => e.id);
+  it('los 182 ejercicios del catálogo tienen claves', () => {
+    const missing = EXERCISES.filter((e) => !FICHAS[e.id]).map((e) => e.id);
     expect(missing).toEqual([]);
   });
 

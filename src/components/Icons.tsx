@@ -40,3 +40,8 @@ export const Grip = (p: IconProps) => (
   </Icon>
 );
 export const Info = (p: IconProps) => <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.5v.01" /></Icon>;
+export const Pause = (p: IconProps) => <Icon strokeWidth={2.8} {...p}><path d="M9 6.5v11M15 6.5v11" /></Icon>;
+export const Play = (p: IconProps) => (
+  <Icon {...p} stroke="none" fill="currentColor"><path d="M8.5 5.6c0-.8.9-1.3 1.5-.9l8.6 5.6c.6.4.6 1.3 0 1.7L10 17.6c-.6.4-1.5-.1-1.5-.9z" /></Icon>
+);
+export const External = (p: IconProps) => <Icon {...p}><path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4" /></Icon>;

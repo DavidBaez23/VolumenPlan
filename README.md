@@ -28,7 +28,7 @@ Tres pestañas, arriba en el computador y en el teléfono: **Semana**, **Mapa** 
 - Al pasar el cursor por la barra de un músculo, se resaltan los ejercicios que la llenan y cuánto pone cada sesión.
 - Orden por grupo muscular o por lo que más falta.
 - Catálogo de 182 ejercicios, filtrable por grupo muscular y por equipo (barra, mancuernas, kettlebell, polea, máquina, peso corporal u otro) y ordenado por cuánto le acredita cada uno. Primero aparecen los más comunes (los básicos que tiene casi cualquier gym) y debajo el resto.
-- Ficha de cada ejercicio: un mapa muscular de frente y de espalda con lo que trabaja en tres tonos (principal, secundario y asistencia), el equipo que necesita y, en los ejercicios de técnica exigente (sentadilla, peso muerto, rumano, búlgara, hack…), el aviso de empezar liviano. Los 109 ejercicios comunes y los propios del proyecto (Katana, Kelso, pullover unilateral, Garhammer y FHL) traen además tres claves de técnica y un error común, con la fuente enlazada. Se abre con el botón ⓘ que aparece en la tarjeta al pasar el cursor (junto a duplicar), con "Ver ficha" en el teléfono o con el botón ⓘ del buscador, que permite añadir el ejercicio desde la misma ficha.
+- Ficha de cada ejercicio: la animación de [StrengthLog](https://www.strengthlog.com/exercise-directory/) con un botón de pausa, un mapa muscular de frente y de espalda con lo que trabaja en tres tonos (principal, secundario y asistencia), el equipo que necesita, tres claves de técnica y un error común con la fuente enlazada y, en los ejercicios de técnica exigente (sentadilla, peso muerto, rumano, búlgara, hack, cosaca, Copenhague…), el aviso de empezar liviano. Los 182 ejercicios tienen claves; 179 tienen animación. Las variantes usan la del ejercicio base y lo avisan (la Prensa HSR, por ejemplo, la de la prensa, y sus claves explican el tempo de 3 s y 3 s). Con "reducir movimiento" activado en el sistema, la animación empieza en pausa. Se abre con el botón ⓘ que aparece en la tarjeta al pasar el cursor (junto a duplicar), con "Ver ficha" en el teléfono o con el botón ⓘ del buscador, que permite añadir el ejercicio desde la misma ficha.
 - Aductores como grupo propio de la pierna (meta de partida: 6 series y 1 sesión). La aducción en máquina o en polea y el Copenhague dinámico les dan 100 %; las sentadillas profundas y la prensa, lo mismo que al glúteo (en la sentadilla completa crecen casi igual, Kubo 2019); bisagras y zancadas, 30 %.
 - Core en dos modos, dentro de "Editar metas": por defecto, abdomen y oblicuos (la rotación y la antirrotación cuentan como oblicuos); para deportes de giro, core rotacional y core antirrotación como grupos propios. El modo se recuerda en el navegador.
 - Español e inglés con un botón ES / EN. En español (el idioma por defecto) los ejercicios tienen nombre en español, como "Press Banca Plano con Mancuernas". En inglés llevan el nombre exacto de [Lyfta](https://lyfta.app), para armar aquí el volumen y luego la rutina en esa app. El buscador encuentra en los dos idiomas.
@@ -86,6 +86,7 @@ Cada push a `main` despliega en GitHub Pages con el workflow `.github/workflows/
 | `src/data/exerciseNames.es.ts` | Nombre en español de cada ejercicio |
 | `src/data/equipment.ts` | Equipo de cada ejercicio (del nombre de Lyfta, con excepciones) y categorías del filtro |
 | `src/data/fichas.ts` | Claves de técnica, error común y fuente de cada ficha; ejercicios de técnica exigente |
+| `src/data/images.ts` | Animación de StrengthLog de cada ejercicio, la página que la enlaza y si es de una variante cercana |
 | `src/data/bodyMap.ts` | Siluetas del mapa muscular (generado; ver la licencia abajo) |
 | `src/lib/core.ts` | Modos de core: qué grupos se muestran y cómo se pliegan sus créditos |
 | `src/i18n/strings.ts` | Textos de la interfaz en español e inglés |
@@ -101,14 +102,13 @@ React 19, TypeScript, Vite y Vitest. Sin librerías de UI: el arrastre usa la AP
 
 ## Fuentes y licencias
 
-- **Claves de técnica:** escritas con palabras propias a partir de las guías de ejercicios de [StrengthLog](https://www.strengthlog.com/exercise-directory/), del [ACE](https://www.acefitness.org/resources/everyone/exercise-library/) (kickback y crunch inverso) y de [REP Fitness](https://repfitness.com/blogs/training/medicine-ball-rotational-throw) (lanzamiento rotacional). Cada ficha enlaza la suya.
+- **Animaciones de las fichas:** de [StrengthLog](https://www.strengthlog.com/exercise-directory/). Su directorio de ejercicios permite usar sus descripciones, imágenes y videos en un sitio propio si se enlaza a StrengthLog como fuente y el proyecto no es comercial; cada ficha enlaza la página de donde sale su animación. No se copian al repositorio: el navegador las pide a StrengthLog solo al abrir una ficha (primero la versión de 600 px de su CDN y, si falla, el archivo original). Si VolumenPlan llegara a cobrar o a ser parte de un producto comercial, estas imágenes tendrían que salir. Sin animación que sirva: Kelso, crunch inverso y Garhammer.
+- **Claves de técnica:** escritas con palabras propias a partir de las guías de ejercicios de [StrengthLog](https://www.strengthlog.com/exercise-directory/) (la del ejercicio o, en las variantes de máquina, polea o agarre, la del ejercicio base), del [ACE](https://www.acefitness.org/resources/everyone/exercise-library/) (kickback con mancuerna y crunch inverso) y de [REP Fitness](https://repfitness.com/blogs/training/medicine-ball-rotational-throw) (lanzamiento rotacional). Cada ficha enlaza la suya.
 - **Siluetas del mapa muscular:** adaptadas de [react-native-body-highlighter](https://www.npmjs.com/package/react-native-body-highlighter) (licencia MIT, © 2022 ELABBASSI Hicham). El aviso completo está en `public/THIRD-PARTY-NOTICES.txt`, que se publica con el sitio.
 
 ## Próximos pasos
 
 - Editar los créditos de cada ejercicio desde la interfaz.
-- Imágenes de cada ejercicio en la ficha y en el buscador.
 - Una vista de análisis (volumen por sesión, esfuerzo real con el RIR de las sesiones importadas): pendiente de decidir dónde va y si hace falta.
-- Claves de técnica para los ejercicios que no son comunes.
 - Cuentas de usuario y planes en la nube (backend desplegado en Heroku).
 - Exportar e importar planes.

@@ -7,6 +7,7 @@ import { useI18n } from '../i18n/I18n';
 import { levelOf, type Level } from '../lib/bodyRegions';
 import { useCore } from '../lib/CoreContext';
 import { BodyMap } from './BodyMap';
+import { ExerciseImage } from './ExerciseImage';
 import { Alert } from './Icons';
 
 const LEVELS: Level[] = [3, 2, 1];
@@ -27,12 +28,12 @@ export function FichaTitle({ ex, titleId }: { ex: Exercise; titleId: string }) {
 }
 
 /**
- * Contenido de la ficha: mapa muscular, equipo, qué trabaja y claves de la técnica.
+ * Contenido de la ficha: animación de StrengthLog, mapa muscular, equipo, qué trabaja y claves de la técnica.
  * `extra` va después de "Qué trabaja" (en la biblioteca, lo que el ejercicio hace en tu semana).
  * `stacked`: una sola columna, para el panel lateral.
  */
 export function FichaBody({ exerciseId, extra, stacked }: { exerciseId: string; extra?: ReactNode; stacked?: boolean }) {
-  const { t, lang, muscle } = useI18n();
+  const { t, lang, muscle, ex: exLabel } = useI18n();
   const { credits } = useCore();
   const ex = EXERCISE_BY_ID[exerciseId];
   if (!ex) return null;
@@ -53,8 +54,11 @@ export function FichaBody({ exerciseId, extra, stacked }: { exerciseId: string; 
 
   return (
     <div className={`ficha__body${stacked ? ' ficha__body--stacked' : ''}`}>
-      <div className="ficha__map">
-        <BodyMap credits={c} label={t.bodyMapLabel(summary)} />
+      <div className="ficha__side">
+        <ExerciseImage key={ex.id} exerciseId={ex.id} name={exLabel(ex)} />
+        <div className="ficha__map">
+          <BodyMap credits={c} label={t.bodyMapLabel(summary)} />
+        </div>
       </div>
 
       <div className="ficha__info">

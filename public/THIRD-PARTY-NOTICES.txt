@@ -24,3 +24,18 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+------------------------------------------------------------------------------
+
+Animaciones de las fichas / Exercise animations
+StrengthLog — https://www.strengthlog.com/exercise-directory/
+
+No forman parte de este repositorio ni del sitio publicado: el navegador las carga desde StrengthLog al
+abrir una ficha. StrengthLog permite usar sus descripciones, imágenes y videos de ejercicios en un sitio
+propio si se enlaza a StrengthLog como fuente y el proyecto no es comercial. Cada ficha enlaza la página
+de StrengthLog de donde sale su animación.
+
+They are not part of this repository or of the published site: the browser loads them from StrengthLog
+when a ficha is opened. StrengthLog allows its exercise descriptions, images and videos to be used on
+your own website as long as you link to StrengthLog as the source and your project is non-commercial.
+Each ficha links the StrengthLog page its animation comes from.

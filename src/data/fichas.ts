@@ -2,9 +2,10 @@ import type { Lang } from '../i18n/strings';
 
 // Claves de técnica de la ficha: tres claves y un error común, en español e inglés, escritas con
 // palabras propias a partir de la fuente de cada ejercicio, que se enlaza en la ficha. Casi todas son
-// guías de StrengthLog; el kickback y el crunch inverso, del ACE (American Council on Exercise); el
-// lanzamiento rotacional, de REP Fitness. Cubren los ejercicios comunes del buscador y los propios del
-// proyecto (Katana, Kelso, pullover unilateral, Garhammer, FHL); los demás muestran la ficha sin claves.
+// guías de StrengthLog (de la página del ejercicio, o del ejercicio base cuando es una variante de máquina,
+// polea o agarre); el kickback con mancuerna y el crunch inverso, del ACE (American Council on Exercise);
+// el lanzamiento rotacional, de REP Fitness, y los propios del proyecto (Katana, Kelso, pullover unilateral,
+// Garhammer, FHL), de la fuente que cita cada uno. Cubren los 182 ejercicios del catálogo.
 
 export interface Source {
   name: string;
@@ -1752,11 +1753,1054 @@ export const FICHAS: Record<string, Ficha> = {
     ],
     'Bending the knees or letting the weight roll onto the small toes.',
   ),
+
+  // ---------- Resto del catálogo (27 dic 2026): variantes de máquina, polea y agarre ----------
+  // Cada una sale de la página de StrengthLog de su ejercicio o del ejercicio base, adaptada a la variante.
+
+  // Jalones
+  frontPulldown: f(
+    SL('machine-lat-pulldown'),
+    [
+      'Ajusta el cojín para que sujete bien los muslos y siéntate con el pecho arriba, mirando las manijas.',
+      'Agarra las manijas por encima, un poco más abiertas que los hombros, y tira hacia el pecho guiando con los codos.',
+      'Junta las escápulas abajo, exhala y deja que suban despacio hasta estirar los brazos.',
+    ],
+    'Despegarte del asiento o echarte atrás para mover más peso.',
+    [
+      'Set the knee pad snug on your thighs and sit chest up, eyes on the handles.',
+      'Take an overhand grip a bit wider than your shoulders and pull toward your chest, leading with the elbows.',
+      'Squeeze your shoulder blades at the bottom, exhale, and let the handles rise slowly to straight arms.',
+    ],
+    'Lifting off the seat or leaning back to move more weight.',
+  ),
+  lateralWidePulldown: f(
+    SL('machine-lat-pulldown'),
+    [
+      'Ajusta el cojín sobre los muslos y agarra la barra curva cerca de los extremos, bien abierta.',
+      'Tira hacia la parte alta del pecho llevando los codos hacia abajo y afuera, con el pecho arriba.',
+      'Sube controlado hasta estirar los brazos y sentir el estiramiento del dorsal.',
+    ],
+    'Encoger los hombros y tirar solo con los brazos, con medio recorrido.',
+    [
+      'Set the pad over your thighs and grip the curved bar near the ends, wide.',
+      'Pull to your upper chest, driving the elbows down and out with your chest up.',
+      'Return under control to straight arms and a full lat stretch.',
+    ],
+    'Shrugging and pulling with the arms alone through half the range.',
+  ),
+  jalonVbar: f(
+    SL('neutral-close-grip-lat-pulldown'),
+    [
+      'Pon la manija en V en la polea alta; muslos bajo el soporte, pecho arriba y mirada a la manija.',
+      'Inhala y tira de la manija hasta debajo del mentón o la parte alta del pecho, con los codos pegados.',
+      'Exhala y sube despacio hasta estirar los brazos por completo.',
+    ],
+    'Echarte muy atrás, lo que lo convierte en un remo, o soltar la subida de golpe.',
+    [
+      'Attach a V-handle to the high pulley; thighs under the pad, chest up, eyes on the handle.',
+      'Inhale and pull the handle to below your chin or upper chest, elbows close to your body.',
+      'Exhale and let it rise slowly until your arms are fully straight.',
+    ],
+    'Leaning far back, which turns it into a row, or letting the weight snap up.',
+  ),
+  pulldownDobleC: f(
+    SL('lat-pulldown-with-neutral-grip'),
+    [
+      'Engancha dos manijas en C a la misma polea y agárralas con las palmas enfrentadas, muslos bajo el soporte.',
+      'Tira hacia la parte alta del pecho llevando los codos a los costados y separando un poco las manijas.',
+      'Sube controlado hasta estirar los brazos, sin perder el pecho arriba.',
+    ],
+    'Cortar la subida antes de estirar los brazos y perder el estiramiento.',
+    [
+      'Clip two C-handles to the same pulley and hold them palms facing; thighs under the pad.',
+      'Pull to your upper chest, elbows to your sides, letting the handles drift slightly apart.',
+      'Return under control to straight arms, keeping your chest up.',
+    ],
+    'Stopping short of straight arms and losing the stretch.',
+  ),
+  neutralWidePulldown: f(
+    SL('lat-pulldown-with-neutral-grip'),
+    [
+      'Agarra los extremos neutros de la barra (palmas enfrentadas), con los muslos bajo el soporte y el pecho arriba.',
+      'Inhala y tira hasta debajo del mentón o la parte alta del pecho, llevando los codos hacia las costillas.',
+      'Exhala y sube controlado hasta estirar los brazos.',
+    ],
+    'Subir sin control y dejar que la pila de pesas te tire de los hombros.',
+    [
+      'Hold the bar’s wide neutral grips (palms facing), thighs under the pad, chest up.',
+      'Inhale and pull to below your chin or upper chest, elbows toward your ribs.',
+      'Exhale and return under control to straight arms.',
+    ],
+    'Letting the stack yank your shoulders up on the way back.',
+  ),
+  oneArmPulldown: f(
+    SL('one-handed-lat-pulldown'),
+    [
+      'Siéntate con los muslos bajo el soporte, una manija en una mano y el pecho arriba.',
+      'Inhala y lleva la manija hacia el costado, con el codo bajando hacia la cadera.',
+      'Exhala y sube despacio hasta estirar el brazo; deja que el hombro suba al final para estirar el dorsal.',
+    ],
+    'Girar o inclinar el torso para ayudarte.',
+    [
+      'Sit with your thighs under the pad, one handle in one hand, chest up.',
+      'Inhale and draw the handle down to your side, elbow toward your hip.',
+      'Exhale and let it rise slowly to a straight arm; let the shoulder lift at the end to stretch the lat.',
+    ],
+    'Twisting or leaning your torso to help.',
+  ),
+  leverLateralPulldown: f(
+    SL('machine-lat-pulldown'),
+    [
+      'Ajusta el asiento para que el cojín sujete los muslos y agarra las manijas un poco más abiertas que los hombros.',
+      'Tira hacia el pecho llevando los codos abajo y junta las escápulas al final.',
+      'Si los brazos de la máquina son independientes, tira con los dos a la vez; sube despacio hasta estirar.',
+    ],
+    'Despegarte del asiento o dejar que un lado se adelante.',
+    [
+      'Set the seat so the pad holds your thighs; grip the handles a bit wider than your shoulders.',
+      'Pull toward your chest, elbows down, and squeeze your shoulder blades at the bottom.',
+      'If the arms move independently, pull both together; return slowly to straight arms.',
+    ],
+    'Lifting off the seat or letting one side lead.',
+  ),
+
+  // Remos
+  pronatedRow: f(
+    SL('seated-machine-row'),
+    [
+      'Ajusta el asiento y el cojín para que las manijas queden a la altura del pecho, con el pecho apoyado.',
+      'Agarra las manijas con las palmas hacia abajo y tira con los codos abiertos, a unos 45-60° del torso.',
+      'Junta las escápulas al final y vuelve despacio hasta estirar los brazos.',
+    ],
+    'Despegar el pecho del cojín para ayudarte con el cuerpo.',
+    [
+      'Set the seat and pad so the handles sit at chest height, chest on the pad.',
+      'Take the handles palms down and pull with your elbows flared about 45–60° from your torso.',
+      'Squeeze your shoulder blades at the end and return slowly to straight arms.',
+    ],
+    'Peeling your chest off the pad to help with your body.',
+  ),
+  oneArmLowRow: f(
+    SL('seated-machine-row'),
+    [
+      'Ajusta el asiento, apoya el pecho en el cojín y agarra una manija; la otra mano se apoya en la máquina.',
+      'Tira con el codo un poco abierto hacia atrás, sin girar el torso, y junta la escápula de ese lado.',
+      'Vuelve hasta estirar el brazo y deja que la escápula se abra al final.',
+    ],
+    'Rotar el tronco para mover más peso.',
+    [
+      'Set the seat, chest on the pad, and take one handle; brace the other hand on the machine.',
+      'Row back with the elbow slightly flared, without twisting, squeezing that shoulder blade.',
+      'Return to a straight arm and let the shoulder blade spread at the end.',
+    ],
+    'Rotating your torso to move more weight.',
+  ),
+  remoMancuernas: f(
+    SL('chest-supported-dumbbell-row'),
+    [
+      'Pon el banco a 30-45° y acuéstate boca abajo, con el pecho apoyado y una mancuerna en cada mano.',
+      'Rema con los codos abiertos, a unos 45° del torso, hasta que los brazos queden a la altura del cuerpo.',
+      'Junta las escápulas arriba y baja controlado hasta estirar los brazos.',
+    ],
+    'Levantar el pecho del banco o encoger los hombros al subir.',
+    [
+      'Set a bench at 30–45° and lie face down, chest supported, a dumbbell in each hand.',
+      'Row with your elbows flared about 45° until your upper arms are in line with your torso.',
+      'Squeeze your shoulder blades at the top and lower under control to straight arms.',
+    ],
+    'Lifting your chest off the bench or shrugging as you pull.',
+  ),
+  remoDoubleD: f(
+    SL('cable-wide-grip-seated-row'),
+    [
+      'Engancha dos manijas en D separadas en la polea baja y siéntate con las rodillas un poco flexionadas y el torso erguido.',
+      'Tira con los codos abiertos hacia la parte baja del pecho y junta las escápulas.',
+      'Vuelve controlado hasta estirar los brazos, sin redondear la espalda.',
+    ],
+    'Echar el torso atrás en cada repetición para mover el peso.',
+    [
+      'Clip two D-handles wide on the low pulley; sit with your knees slightly bent and torso upright.',
+      'Pull with your elbows flared toward your lower chest and squeeze your shoulder blades.',
+      'Return under control to straight arms without rounding your back.',
+    ],
+    'Rocking your torso back on every rep to move the weight.',
+  ),
+  lowRow: f(
+    SL('seated-machine-row'),
+    [
+      'Ajusta el asiento y el apoyo del pecho para que las manijas queden a la altura del abdomen.',
+      'Tira hacia la cadera con los codos pegados al cuerpo, sintiendo el dorsal.',
+      'Vuelve despacio hasta estirar los brazos y deja que los hombros se adelanten un poco.',
+    ],
+    'Despegar el pecho del apoyo o tirar con impulso.',
+    [
+      'Set the seat and chest pad so the handles line up with your belly.',
+      'Pull toward your hips with your elbows close to your body, feeling the lats.',
+      'Return slowly to straight arms, letting your shoulders reach forward a little.',
+    ],
+    'Coming off the chest pad or yanking the weight.',
+  ),
+
+  // Pecho
+  smithIncline: f(
+    SL('smith-machine-incline-bench-press'),
+    [
+      'Pon el banco inclinado bajo la barra de modo que baje a la parte alta del pecho, no al cuello.',
+      'Junta las escápulas abajo, pecho arriba y agarre un poco más abierto que los hombros; aguanta el aire y destraba.',
+      'Baja controlado hasta tocar la parte alta del pecho y empuja exhalando: la barra va en línea recta.',
+    ],
+    'Colocar mal el banco, de modo que la barra caiga en el cuello o en la mitad del pecho.',
+    [
+      'Place the incline bench so the bar comes down to your upper chest, not your neck.',
+      'Pull your shoulder blades down, chest up, grip a bit wider than your shoulders; hold your breath and unrack.',
+      'Lower under control to your upper chest and press as you exhale: the bar travels in a straight line.',
+    ],
+    'Setting the bench so the bar lands on your neck or mid-chest.',
+  ),
+  inclineChestPress: f(
+    SL('machine-chest-press'),
+    [
+      'Ajusta el asiento para que las manijas queden a la altura de la parte alta del pecho.',
+      'Con la espalda apoyada y las escápulas juntas, empuja hacia arriba y al frente sin golpear los codos.',
+      'Vuelve controlado hasta sentir el estiramiento del pecho.',
+    ],
+    'Dejar el asiento muy bajo: las manijas quedan sobre la cabeza y se vuelve un press de hombro.',
+    [
+      'Set the seat so the handles line up with your upper chest.',
+      'Back on the pad and shoulder blades together, press up and forward without slamming the elbows.',
+      'Return under control until you feel the chest stretch.',
+    ],
+    'Seat too low, so the handles end up overhead and it becomes a shoulder press.',
+  ),
+  declinePress: f(
+    SL('machine-chest-press'),
+    [
+      'Ajusta el asiento para que las manijas queden a la altura de la parte baja del pecho.',
+      'Con la espalda pegada y las escápulas juntas, empuja hacia abajo y al frente hasta casi estirar los brazos.',
+      'Vuelve despacio hasta sentir el pecho estirado, sin que los hombros se adelanten.',
+    ],
+    'Despegar la espalda del respaldo o bloquear los codos de golpe.',
+    [
+      'Set the seat so the handles line up with your lower chest.',
+      'Back on the pad and shoulder blades together, press down and forward to nearly straight arms.',
+      'Return slowly into a chest stretch without letting your shoulders roll forward.',
+    ],
+    'Lifting your back off the pad or snapping the elbows straight.',
+  ),
+  seatedDip: f(
+    SL('bar-dip'),
+    [
+      'Siéntate con la espalda apoyada y agarra las manijas de los lados, con los hombros abajo.',
+      'Empuja hacia abajo hasta estirar los brazos, con el pecho arriba y los codos algo abiertos para cargar el pecho.',
+      'Sube controlado hasta que los codos queden a unos 90°, sin que los hombros se vayan hacia las orejas.',
+    ],
+    'Encoger los hombros, o subir más allá de 90° con mucho peso.',
+    [
+      'Sit with your back on the pad and grip the side handles, shoulders down.',
+      'Press down to straight arms, chest up and elbows slightly flared to load the chest.',
+      'Come up under control until your elbows reach about 90°, without shrugging.',
+    ],
+    'Shrugging, or coming up past 90° with heavy weight.',
+  ),
+  landmine: f(
+    SL('one-arm-landmine-press'),
+    [
+      'De pie, pies al ancho de los hombros y abdomen firme; el extremo de la barra en una mano, apoyado en el hombro.',
+      'Empuja hacia arriba y al frente hasta estirar el codo.',
+      'Baja despacio de vuelta al hombro; termina las repeticiones y cambia de lado.',
+    ],
+    'Arquear la espalda baja o girar el torso para empujar.',
+    [
+      'Stand feet shoulder-width, core braced, the end of the bar in one hand resting on that shoulder.',
+      'Press up and forward until the elbow is straight.',
+      'Lower slowly back to the shoulder; finish your reps, then switch sides.',
+    ],
+    'Arching your lower back or twisting to press.',
+  ),
+  inclineFly: f(
+    SL('dumbbell-chest-fly'),
+    [
+      'Pon el banco a 30-45° y sostén las mancuernas sobre el pecho, con los codos un poco flexionados.',
+      'Abre los brazos en arco, con los codos fijos, hasta sentir el estiramiento de la parte alta del pecho.',
+      'Vuelve por el mismo arco y junta las mancuernas sobre el pecho.',
+    ],
+    'Doblar los codos al bajar, lo que lo convierte en un press.',
+    [
+      'Set the bench at 30–45° and hold the dumbbells over your chest, elbows slightly bent.',
+      'Open your arms in an arc, elbows fixed, until you feel the upper chest stretch.',
+      'Return along the same arc and bring the dumbbells together over your chest.',
+    ],
+    'Bending the elbows as you lower, which turns it into a press.',
+  ),
+  cableLowFly: f(
+    SL('cable-chest-workout'),
+    [
+      'Pon las poleas abajo, agarra una manija en cada mano y da un paso al frente, con los codos un poco flexionados.',
+      'Sube las manos en arco hacia arriba y al centro, hasta la altura del pecho alto o de los ojos.',
+      'Aprieta un segundo y baja controlado por el mismo arco.',
+    ],
+    'Encoger los hombros y convertirlo en una elevación frontal.',
+    [
+      'Set both pulleys low, take a handle in each hand and step forward, elbows slightly bent.',
+      'Sweep your hands up and in along an arc to upper-chest or eye level.',
+      'Squeeze for a second and lower under control along the same arc.',
+    ],
+    'Shrugging and turning it into a front raise.',
+  ),
+
+  // Hombro
+  lateralPolea: f(
+    SL('cable-lateral-raise'),
+    [
+      'Párate de lado a la polea baja, agárrate de la máquina con la mano cercana y deja que el cuerpo se incline lejos de ella.',
+      'Con la manija en la otra mano y el codo un poco flexionado, sube el brazo hacia el lado hasta la horizontal.',
+      'Baja controlado sin perder la inclinación: da más tensión abajo, donde el músculo está estirado.',
+    ],
+    'Encoger el hombro o balancear el cuerpo para subir.',
+    [
+      'Stand side-on to the low pulley, hold the machine with your near hand and lean your body away.',
+      'Handle in the other hand, elbow slightly bent, raise your arm out to the side to horizontal.',
+      'Lower under control without losing the lean: it adds tension at the bottom, where the muscle is stretched.',
+    ],
+    'Shrugging or swinging your body to lift.',
+  ),
+  lateralPoleaUna: f(
+    SL('cable-lateral-raise'),
+    [
+      'Toma la manija de la polea baja con la mano más lejana, de lado y cerca de la máquina: el cable pasa por delante del cuerpo.',
+      'Sube el brazo hacia el lado guiando con el codo, un poco flexionado, hasta la altura del hombro.',
+      'Baja despacio y termina las repeticiones antes de cambiar de lado.',
+    ],
+    'Subir más allá del hombro encogiendo el trapecio.',
+    [
+      'Hold the low-pulley handle in your far hand, standing side-on and close: the cable runs in front of your body.',
+      'Raise your arm out to the side, leading with a slightly bent elbow, to shoulder height.',
+      'Lower slowly and finish your reps before switching sides.',
+    ],
+    'Going above shoulder height by shrugging the traps.',
+  ),
+  reverseFlyPolea: f(
+    SL('reverse-cable-fly'),
+    [
+      'Pon manijas en las poleas altas y agárralas cruzadas: la mano izquierda toma la de la derecha, y al revés.',
+      'De pie al centro, pecho arriba y abdomen firme, abre los brazos hacia atrás con los codos un poco flexionados.',
+      'Llévalos hasta que queden en línea con el cuerpo y vuelve controlado; mejor poco peso y despacio.',
+    ],
+    'Balancearte o usar impulso: el trabajo pasa a la espalda baja y deja de ser del hombro posterior.',
+    [
+      'Set handles on the high pulleys and grab them crossed: left hand takes the right handle, and vice versa.',
+      'Stand centered, chest up, core braced, and open your arms back with your elbows slightly bent.',
+      'Bring them in line with your body and return under control; go light and slow.',
+    ],
+    'Swinging or using momentum, which shifts work from the rear delts to your lower back.',
+  ),
+  cableFrontRaise: f(
+    SL('cable-front-raise'),
+    [
+      'Pon una manija, cuerda o barra en la polea baja, agárrala con las palmas abajo y párate de espaldas a la máquina.',
+      'Con los codos un poco flexionados y la espalda neutra, sube al frente hasta la altura del hombro sin balancearte.',
+      'Baja controlado; usa menos peso del que crees.',
+    ],
+    'Elegir mucho peso y subir con impulso del cuerpo.',
+    [
+      'Attach a handle, rope or bar to the low pulley, grip palms down, and stand with your back to the machine.',
+      'Elbows slightly bent and spine neutral, raise forward to shoulder height without swinging.',
+      'Lower under control; use less weight than you think.',
+    ],
+    'Going too heavy and swinging your body up.',
+  ),
+
+  // Brazos
+  pushdownVbar: f(
+    SL('tricep-pushdown-with-bar'),
+    [
+      'De frente a la polea alta, agarra la manija en V con los codos pegados a los costados.',
+      'Empuja hacia abajo hasta estirar los codos por completo: solo se mueve el antebrazo.',
+      'Sube controlado hasta unos 90° sin que los codos se despeguen.',
+    ],
+    'Inclinarte sobre la manija para empujar con el peso del cuerpo.',
+    [
+      'Face the high pulley and grip the V-handle with your elbows at your sides.',
+      'Push down until your elbows are fully straight: only the forearm moves.',
+      'Return under control to about 90° without the elbows drifting.',
+    ],
+    'Leaning over the handle to push with your bodyweight.',
+  ),
+  overhandDip: f(
+    SL('bar-dip'),
+    [
+      'Siéntate en la máquina con la espalda apoyada y toma las manijas con agarre cerrado y las palmas abajo.',
+      'Empuja hacia abajo hasta estirar los brazos, con los codos pegados al cuerpo y el torso erguido.',
+      'Sube controlado hasta unos 90° de codo, sin encoger los hombros.',
+    ],
+    'Abrir los codos hacia afuera, lo que pasa trabajo al pecho y carga el hombro.',
+    [
+      'Sit in the machine with your back on the pad and take the handles in a close, overhand grip.',
+      'Press down to straight arms, elbows tight to your body and torso upright.',
+      'Come up under control to about 90° at the elbow, without shrugging.',
+    ],
+    'Flaring the elbows, which shifts work to the chest and loads the shoulder.',
+  ),
+  cableKickback: f(
+    SL('long-head-triceps-exercises'),
+    [
+      'Con la manija de la polea baja en una mano, inclínate desde la cadera hasta que la espalda quede casi paralela al piso.',
+      'Pega el brazo al costado con el codo a 90° y estíralo llevando la mano atrás: solo se mueve el antebrazo.',
+      'Aprieta el tríceps arriba y vuelve controlado; la polea mantiene la tensión en todo el recorrido.',
+    ],
+    'Mover o balancear el brazo en lugar de estirar solo el codo.',
+    [
+      'Low-pulley handle in one hand, hinge at the hips until your back is nearly parallel to the floor.',
+      'Pin your upper arm to your side, elbow at 90°, and straighten it by moving your hand back: only the forearm moves.',
+      'Squeeze the triceps at the top and return under control; the cable keeps tension through the whole range.',
+    ],
+    'Swinging the upper arm instead of straightening only the elbow.',
+  ),
+  bayesian: f(
+    SL('bayesian-curl'),
+    [
+      'De espaldas a la polea baja, da un paso al frente para tensar el cable e inclina un poco el torso.',
+      'Empieza con el brazo estirado detrás del cuerpo y el codo cerca del costado.',
+      'Dobla el codo llevando la manija adelante y arriba, aprieta y baja despacio hasta el estiramiento.',
+    ],
+    'Llevar el codo adelante al subir, lo que quita el estiramiento que hace distinto a este curl.',
+    [
+      'Face away from the low pulley, step forward to tension the cable and lean your torso slightly.',
+      'Start with the arm straight behind your body and the elbow close to your side.',
+      'Bend the elbow to bring the handle forward and up, squeeze, and lower slowly into the stretch.',
+    ],
+    'Letting the elbow drift forward, which loses the stretch that makes this curl different.',
+  ),
+  crossHammer: f(
+    SL('hammer-curl'),
+    [
+      'De pie, con una mancuerna en cada mano y las palmas mirando hacia el cuerpo.',
+      'Sube una mancuerna cruzando por delante del cuerpo hacia el hombro contrario, con el codo pegado al costado.',
+      'Baja controlado y alterna los brazos.',
+    ],
+    'Balancear el torso o despegar el codo para subir más peso.',
+    [
+      'Stand with a dumbbell in each hand, palms facing your body.',
+      'Curl one dumbbell across your body toward the opposite shoulder, elbow pinned to your side.',
+      'Lower under control and alternate arms.',
+    ],
+    'Swinging your torso or lifting the elbow to move more weight.',
+  ),
+  leverPreacher: f(
+    SL('machine-bicep-curl'),
+    [
+      'Ajusta el asiento para que la parte de atrás de los brazos quede en el cojín y los codos, alineados con el eje de la máquina.',
+      'Agarra con las palmas arriba, al ancho de los hombros, y sube tan alto como puedas a ritmo controlado.',
+      'Baja hasta que las pesas casi toquen la pila, sin soltar la tensión.',
+    ],
+    'Dejar los codos fuera del eje de la máquina, lo que carga mal el codo.',
+    [
+      'Set the seat so the backs of your arms rest on the pad and your elbows line up with the machine’s pivot.',
+      'Grip palms up at shoulder width and curl as high as you can at a controlled pace.',
+      'Lower until the plates nearly touch the stack, without letting go of the tension.',
+    ],
+    'Leaving your elbows off the pivot, which loads the elbow poorly.',
+  ),
+  cableHammer: f(
+    SL('cable-curl-with-rope'),
+    [
+      'Pon la cuerda en la polea baja, agárrala con las palmas enfrentadas y da un paso atrás.',
+      'Sube la cuerda doblando los codos, con los brazos quietos o un poco adelante.',
+      'Baja controlado; el agarre neutro lleva más trabajo al braquial y al braquiorradial.',
+    ],
+    'Dejar que los codos se vayan hacia atrás durante la subida.',
+    [
+      'Attach a rope to the low pulley, grip it palms facing, and step back.',
+      'Curl the rope up by bending the elbows, upper arms still or slightly forward.',
+      'Lower under control; the neutral grip shifts more work to the brachialis and brachioradialis.',
+    ],
+    'Letting the elbows travel back as you curl.',
+  ),
+  curlInverso: f(
+    SL('reverse-barbell-curl'),
+    [
+      'Pon la barra recta en la polea baja y agárrala con las palmas abajo, al ancho de los hombros.',
+      'Sube doblando los codos, con los brazos a los costados y las muñecas rectas.',
+      'Baja controlado; la polea mantiene la tensión arriba, donde la barra libre se descarga.',
+    ],
+    'Dejar que las muñecas se doblen hacia abajo o que los codos se vayan atrás.',
+    [
+      'Attach a straight bar to the low pulley and grip it palms down, shoulder-width.',
+      'Curl by bending the elbows, upper arms at your sides and wrists straight.',
+      'Lower under control; the cable keeps tension at the top, where a free bar unloads.',
+    ],
+    'Letting the wrists bend down or the elbows drift back.',
+  ),
+
+  // Antebrazo
+  wristCurl: f(
+    SL('barbell-wrist-curl'),
+    [
+      'Pon la barra en la polea baja, agárrala con las palmas arriba y párate con los brazos pegados al cuerpo.',
+      'Deja que la barra baje hacia los dedos y luego cierra la mano y dobla las muñecas hacia arriba.',
+      'Baja controlado: solo se mueven las muñecas.',
+    ],
+    'Ayudarte doblando los codos o moviendo los brazos.',
+    [
+      'Attach the bar to the low pulley, grip palms up, and stand with your arms against your body.',
+      'Let the bar roll toward your fingers, then close your hands and curl your wrists up.',
+      'Lower under control: only the wrists move.',
+    ],
+    'Helping with your elbows or arms.',
+  ),
+  cableReverseWrist: f(
+    SL('barbell-wrist-extension'),
+    [
+      'Pon la barra en la polea baja, agárrala con las palmas abajo y apoya los antebrazos en los muslos o en un banco.',
+      'Baja las manos hacia el piso y luego extiende las muñecas hacia arriba.',
+      'Controla la bajada: el recorrido es corto y el peso, liviano.',
+    ],
+    'Levantar los antebrazos del apoyo para mover más peso.',
+    [
+      'Attach the bar to the low pulley, grip palms down, and rest your forearms on your thighs or a bench.',
+      'Lower your hands toward the floor, then extend your wrists up.',
+      'Control the lowering: the range is short and the weight is light.',
+    ],
+    'Lifting your forearms off the support to move more weight.',
+  ),
+  kbSupinacion: f(
+    SL('arm-wrestling-strength-training'),
+    [
+      'Antebrazo apoyado en el muslo o en un banco y codo a 90°: toma la kettlebell del asa como un martillo, con la bola arriba.',
+      'Deja que gire despacio hacia adentro (palma abajo) y vuelve a la vertical girando hacia afuera, hacia la palma arriba.',
+      'Cuanto más lejos de la mano quede la bola, más difícil; haz una pausa y no dejes que el peso te gire de golpe.',
+    ],
+    'Mover el hombro o el codo en lugar de girar solo el antebrazo.',
+    [
+      'Forearm on your thigh or a bench, elbow at 90°: hold the kettlebell by the handle like a hammer, bell up.',
+      'Let it rotate slowly inward (palm down), then rotate outward, toward palm up, to bring it back to vertical.',
+      'The farther the bell sits from your hand, the harder it gets; pause, and don’t let the weight spin your wrist.',
+    ],
+    'Moving the shoulder or elbow instead of turning only the forearm.',
+  ),
+  kbPronacion: f(
+    SL('arm-wrestling-strength-training'),
+    [
+      'Antebrazo apoyado en el muslo o en un banco y codo a 90°: toma la kettlebell del asa como un martillo, con la bola arriba.',
+      'Deja que gire despacio hacia afuera (palma arriba) y vuelve a la vertical girando hacia adentro, hacia la palma abajo.',
+      'Empieza liviano y con la mano cerca de la bola; agárrala más lejos para hacerlo más difícil.',
+    ],
+    'Dejar que el peso te gire la muñeca de golpe al bajar.',
+    [
+      'Forearm on your thigh or a bench, elbow at 90°: hold the kettlebell by the handle like a hammer, bell up.',
+      'Let it rotate slowly outward (palm up), then rotate inward, toward palm down, to bring it back to vertical.',
+      'Start light with your hand close to the bell; grip farther from it to make it harder.',
+    ],
+    'Letting the weight spin your wrist on the way down.',
+  ),
+  wristRoller: f(
+    SL('wrist-roller'),
+    [
+      'De pie, pies al ancho de los hombros, sujeta el rodillo con las dos manos y los brazos estirados al frente.',
+      'Gira el rodillo con las muñecas, una mano tras otra, para enrollar la cuerda y subir el peso.',
+      'Desenróllala despacio para bajarlo: la bajada también cuenta.',
+    ],
+    'Bajar los brazos, ayudarte con los hombros o soltar el peso de golpe.',
+    [
+      'Stand feet shoulder-width, holding the roller with both hands, arms straight out in front.',
+      'Turn the roller with your wrists, one hand after the other, to wind the cord and lift the weight.',
+      'Unwind slowly to lower it: the lowering counts too.',
+    ],
+    'Dropping your arms, helping with your shoulders, or letting the weight fall.',
+  ),
+
+  // Pierna
+  powerSquat: f(
+    SL('hack-squat-machine'),
+    [
+      'Ajusta los cojines a la altura de los hombros y pon los pies en la plataforma, al ancho de los hombros.',
+      'Quita el seguro, mantén el pecho arriba y la mirada fija, y baja tan profundo como mantengas buena técnica.',
+      'Sube empujando con todo el pie; los pies más adelante cargan más el glúteo, más atrás el cuádriceps.',
+    ],
+    'Despegar los talones o redondear la espalda baja al fondo.',
+    [
+      'Set the pads at shoulder height and place your feet shoulder-width on the platform.',
+      'Release the lock, keep your chest up and your gaze fixed, and squat as deep as good form allows.',
+      'Drive up through your whole foot; feet farther forward load the glutes more, farther back the quads.',
+    ],
+    'Heels lifting or your lower back rounding at the bottom.',
+  ),
+  prensaHSR: f(
+    SL('leg-press'),
+    [
+      'Prepárate como en la prensa: asiento ajustado, seguros puestos y pies al ancho de los hombros en el centro.',
+      'Tempo fijo: 3 s bajando y 3 s subiendo, sin rebote abajo ni bloqueo arriba.',
+      'Es carga pesada y lenta (HSR, Kongsgaard 2009) para el tendón rotuliano: pesada, pero sin llegar al fallo.',
+    ],
+    'Acelerar o rebotar: lo que adapta el tendón es la tensión lenta y pesada, no el bombeo.',
+    [
+      'Set up as for the leg press: seat adjusted, safeties on, feet shoulder-width mid-platform.',
+      'Fixed tempo: 3 s down and 3 s up, no bounce at the bottom and no lockout at the top.',
+      'It’s heavy slow resistance (HSR, Kongsgaard 2009) for the patellar tendon: heavy, but short of failure.',
+    ],
+    'Speeding up or bouncing: slow, heavy tension is what adapts the tendon, not the pump.',
+  ),
+  prensaHorizontal: f(
+    SL('leg-press'),
+    [
+      'Ajusta el respaldo para que las rodillas empiecen a unos 90° y apoya los pies al ancho de los hombros en el centro.',
+      'Empuja con los talones hasta casi estirar las piernas, sin bloquear las rodillas.',
+      'Vuelve controlado sin que la cadera se despegue del asiento ni las rodillas se vayan hacia adentro.',
+    ],
+    'Bloquear las rodillas al final o despegar la espalda baja.',
+    [
+      'Set the backrest so your knees start around 90° and place your feet shoulder-width mid-platform.',
+      'Push through your heels to nearly straight legs, without locking the knees.',
+      'Return under control without your hips lifting or your knees caving in.',
+    ],
+    'Locking the knees at the end or lifting your lower back.',
+  ),
+  prensaAbierta: f(
+    SL('leg-press'),
+    [
+      'Apoya los pies más abiertos que los hombros, algo altos en la plataforma y con las puntas hacia afuera.',
+      'Baja con las rodillas en la línea de los pies, tan profundo como mantengas la cadera apoyada.',
+      'Empuja con los talones; la postura abierta da más trabajo a los aductores y al glúteo.',
+    ],
+    'Dejar que las rodillas se cierren hacia adentro al subir.',
+    [
+      'Place your feet wider than your shoulders, a little high on the platform, toes turned out.',
+      'Lower with your knees tracking your feet, as deep as you can keep your hips down.',
+      'Push through your heels; the wide stance gives more work to the adductors and glutes.',
+    ],
+    'Letting your knees cave in on the way up.',
+  ),
+  rearLunge: f(
+    SL('reverse-dumbbell-lunge'),
+    [
+      'De pie, con una mancuerna en cada mano y los pies al ancho de las caderas.',
+      'Da un paso largo atrás y baja hasta que la rodilla de atrás casi toque el piso, con el torso erguido.',
+      'Vuelve empujando con la pierna de adelante; también entrena el equilibrio y el control de la rodilla.',
+    ],
+    'Dar un paso corto o apoyar la rodilla de atrás de golpe.',
+    [
+      'Stand with a dumbbell in each hand, feet hip-width apart.',
+      'Take a long step back and lower until the back knee nearly touches the floor, torso upright.',
+      'Drive back up through the front leg; it also trains balance and knee control.',
+    ],
+    'Taking a short step or dropping the back knee onto the floor.',
+  ),
+  kbGoblet: f(
+    SL('goblet-squat'),
+    [
+      'Sujeta la kettlebell por los cuernos frente al pecho, codos abajo; pies al ancho de los hombros y puntas un poco afuera.',
+      'Inhala, aprieta el abdomen y baja entre las piernas con el pecho arriba y los codos por dentro de las rodillas.',
+      'Sube empujando con todo el pie, sin que los talones se despeguen.',
+    ],
+    'Dejar que la kettlebell se separe del pecho y te tire hacia adelante.',
+    [
+      'Hold the kettlebell by the horns at your chest, elbows down; feet shoulder-width, toes slightly out.',
+      'Inhale, brace, and sit down between your legs with your chest up, elbows inside your knees.',
+      'Drive up through your whole foot without your heels lifting.',
+    ],
+    'Letting the kettlebell drift away from your chest and pull you forward.',
+  ),
+  dbSumoSquat: f(
+    SL('sumo-squat'),
+    [
+      'Abre los pies bien anchos con las puntas un poco afuera y sujeta una mancuerna por un extremo, colgando entre las piernas.',
+      'Con el pecho arriba y el abdomen firme, baja recto entre las piernas tan profundo como te deje la movilidad.',
+      'Sube empujando con todo el pie, con los talones en el piso y las rodillas en la línea de los pies.',
+    ],
+    'Dejar que las rodillas se cierren hacia adentro.',
+    [
+      'Take a wide stance, toes slightly out, holding one dumbbell by one end so it hangs between your legs.',
+      'Chest up and core braced, lower straight down between your legs as deep as your mobility allows.',
+      'Drive up through your whole foot, heels down and knees tracking your toes.',
+    ],
+    'Letting your knees cave in.',
+  ),
+  cossack: f(
+    SL('cossack-squat'),
+    [
+      'Abre mucho los pies y mantén el torso erguido; sostener una pesa al pecho ayuda al equilibrio.',
+      'Baja hacia un lado doblando esa rodilla, con la otra pierna estirada y la punta del pie hacia arriba.',
+      'Vuelve empujando con el talón de la pierna doblada y alterna los lados.',
+    ],
+    'Levantar el talón de la pierna que se dobla o redondear la espalda abajo.',
+    [
+      'Take a very wide stance with your torso upright; holding a weight at your chest helps balance.',
+      'Lower to one side by bending that knee, with the other leg straight and its toes pointing up.',
+      'Push back through the heel of the bent leg and alternate sides.',
+    ],
+    'Lifting the heel of the bending leg or rounding your back at the bottom.',
+  ),
+
+  // Cadera y cadena posterior
+  smithHipThrust: f(
+    SL('smith-machine-hip-thrust'),
+    [
+      'Siéntate bajo la barra con la espalda en un banco, a la altura de las escápulas, y la barra acolchada sobre la cadera.',
+      'Destraba, aprieta el abdomen y empuja con los talones hasta que hombros, cadera y rodillas queden en línea.',
+      'Con los pies a ancho de caderas, haz una pausa arriba y baja controlado.',
+    ],
+    'Arquear la espalda baja arriba en lugar de extender la cadera.',
+    [
+      'Sit under the bar with a bench behind you at shoulder-blade height, the bar over your hips (padded), feet hip-width.',
+      'Unlock, brace, and drive through your heels until your shoulders, hips and knees form a line.',
+      'Pause at the top and lower under control.',
+    ],
+    'Arching your lower back at the top instead of extending your hips.',
+  ),
+  puenteUnilateral: f(
+    SL('one-legged-glute-bridge'),
+    [
+      'Acuéstate boca arriba con un pie apoyado y la otra pierna estirada; la mancuerna va sobre la cadera.',
+      'Mete la pelvis (retroversión) y sube la cadera con el glúteo de la pierna doblada hasta quedar en línea.',
+      'Aprieta arriba y baja controlado; ya es exigente sin peso.',
+    ],
+    'Dejar que la cadera se incline hacia el lado de la pierna estirada.',
+    [
+      'Lie on your back with one foot planted and the other leg straight; the dumbbell rests on your hips.',
+      'Tuck your pelvis and drive your hips up with the bent-leg glute until your body forms a line.',
+      'Squeeze at the top and lower under control; it’s demanding even without weight.',
+    ],
+    'Letting your hips tilt toward the straight-leg side.',
+  ),
+  aduccionPolea: f(
+    SL('cable-machine-hip-adduction'),
+    [
+      'Pon una tobillera en la polea baja y párate de lado a la máquina con la pierna más cercana enganchada.',
+      'Con abdomen y glúteos firmes y la otra pierna algo flexionada, cruza la pierna enganchada por delante de la otra.',
+      'Vuelve despacio sin mover el torso; termina las repeticiones y cambia de pierna.',
+    ],
+    'Balancear el tronco para ayudarte: el movimiento sale de la cadera.',
+    [
+      'Fit an ankle strap on the low pulley and stand side-on to the machine with the near leg attached.',
+      'Core and glutes tight, other leg slightly bent, sweep the attached leg inward in front of the other.',
+      'Return slowly with your torso still; finish your reps and switch legs.',
+    ],
+    'Swinging your torso to help: the movement comes from the hip.',
+  ),
+  copenhague: f(
+    SL('copenhagen-plank'),
+    [
+      'De lado, antebrazo en el piso bajo el hombro y la pierna de arriba sobre un banco (apoyar la rodilla es más fácil).',
+      'Aprieta el abdomen y sube la cadera hasta que el cuerpo quede en línea; la pierna de abajo cuelga o roza el banco.',
+      'Dinámico: baja la cadera controlado, haz una pausa y vuelve a subirla con el aductor de la pierna de arriba.',
+    ],
+    'Dejar que la cadera se vaya hacia atrás o que el torso gire.',
+    [
+      'Lie on your side, forearm on the floor under your shoulder, top leg on a bench (knee on the bench is easier).',
+      'Brace and lift your hips until your body forms a line; the bottom leg hangs or lightly touches the bench.',
+      'Dynamic: lower your hips under control, pause, and lift them again with the top-leg adductor.',
+    ],
+    'Letting your hips drift back or your torso rotate.',
+  ),
+  stiffLeg: f(
+    SL('stiff-legged-deadlift'),
+    [
+      'Párate con la barra sobre la mitad del pie, los pies al ancho de los hombros y las rodillas apenas flexionadas.',
+      'Agarra, aprieta el abdomen y sube con la barra pegada al cuerpo y la espalda recta.',
+      'Baja controlado con las piernas casi rectas; si no llegas al piso con la espalda recta, sube la barra en bloques.',
+    ],
+    'Redondear la espalda para llegar más abajo.',
+    [
+      'Stand with the bar over mid-foot, feet shoulder-width, knees only slightly bent.',
+      'Grip, brace, and stand up with the bar close to your body and your back straight.',
+      'Lower under control with near-straight legs; if you can’t reach the floor with a straight back, raise the bar on blocks.',
+    ],
+    'Rounding your back to reach lower.',
+  ),
+  trapBarDl: f(
+    SL('trap-bar-deadlift-with-low-handles'),
+    [
+      'Entra en la barra con las manijas en línea con la mitad del pie.',
+      'Inhala, baja y agarra las manijas, aprieta el abdomen y sube con la espalda recta hasta quedar de pie.',
+      'Baja controlado y respira; las manijas bajas dan más recorrido y piden más movilidad que las altas.',
+    ],
+    'Redondear la espalda o subir la cadera antes que el pecho.',
+    [
+      'Step into the bar with the handles in line with the middle of your feet.',
+      'Inhale, reach down and grip, brace, and stand up with a straight back.',
+      'Lower under control and breathe; low handles mean more range and more mobility demand than high ones.',
+    ],
+    'Rounding your back or letting your hips rise before your chest.',
+  ),
+  nordic: f(
+    SL('nordic-hamstring-eccentric'),
+    [
+      'De rodillas, con la cadera estirada y los pies anclados bajo algo firme (una barra cargada o un compañero).',
+      'Inclínate adelante estirando las rodillas, sin doblar la cadera, y frena la caída unos 2 s o más.',
+      'Cuando el pecho llegue al piso, apóyate con las manos, empuja y vuelve a la posición inicial.',
+    ],
+    'Llevar la cadera hacia atrás durante la bajada.',
+    [
+      'Kneel with your hips extended and your feet anchored under something solid (a loaded bar or a partner).',
+      'Lean forward by straightening your knees, hips locked, and brake the fall for about 2 s or more.',
+      'When your chest reaches the floor, catch yourself with your hands, push off and reset.',
+    ],
+    'Letting your hips move back during the lean.',
+  ),
+  ghr: f(
+    SL('glute-ham-raise'),
+    [
+      'Apoya las rodillas en el cojín con los pies asegurados bajo la placa, y las manos a los lados o cruzadas en el pecho.',
+      'Baja despacio doblando las rodillas hasta quedar casi paralelo al piso, con el cuerpo recto de rodillas a cabeza.',
+      'Sube con los isquios y los glúteos, con el abdomen firme.',
+    ],
+    'Doblarte por la cadera en lugar de mantener el cuerpo recto.',
+    [
+      'Kneel on the pad with your feet locked under the footplate, hands at your sides or crossed on your chest.',
+      'Lower slowly by bending at the knees until you’re nearly parallel to the floor, body straight from knees to head.',
+      'Pull back up with your hamstrings and glutes, core braced.',
+    ],
+    'Folding at the hips instead of keeping your body straight.',
+  ),
+  hipExt45: f(
+    SL('back-extension'),
+    [
+      'Ajusta el cojín por debajo de la cadera, para doblarte desde ahí, y abre un poco los pies con las puntas afuera.',
+      'Con la espalda alta un poco redondeada y el mentón hacia el pecho, baja doblando la cadera.',
+      'Sube apretando los glúteos hasta que el cuerpo quede en línea, sin arquear la espalda baja.',
+    ],
+    'Pasar de la línea recta y arquear: ahí el trabajo pasa a la espalda baja.',
+    [
+      'Set the pad below your hips so you bend there, and turn your feet slightly out.',
+      'Upper back slightly rounded and chin tucked, lower by bending at the hips.',
+      'Rise by squeezing your glutes until your body forms a line, without arching your lower back.',
+    ],
+    'Going past straight and arching, which shifts the work to your lower back.',
+  ),
+  sumoDeadlift: f(
+    SL('sumo-deadlift'),
+    [
+      'Párate cerca de la barra con los pies bien abiertos, la barra sobre la mitad del pie y las espinillas verticales de frente.',
+      'Inhala, agarra la barra entre las piernas, aprieta el abdomen y aguanta el aire mientras subes con la espalda recta.',
+      'Baja controlado y respira antes de la siguiente; prueba distintas posturas hasta dar con la tuya.',
+    ],
+    'Redondear la espalda: la columna va neutra todo el levantamiento.',
+    [
+      'Stand close to the bar in a wide stance, bar over mid-foot, shins vertical seen from the front.',
+      'Inhale, grip the bar between your legs, brace, and hold your breath as you stand up with a straight back.',
+      'Lower under control and breathe before the next rep; try different stances to find yours.',
+    ],
+    'Rounding your back: keep your spine neutral through the whole lift.',
+  ),
+  goodMorning: f(
+    SL('good-morning'),
+    [
+      'Barra en la espalda alta y abdomen firme: sácala del rack y da dos pasos atrás, con los pies algo más abiertos que la cadera.',
+      'Inhala y dobla la cadera llevando la cola atrás, con las rodillas apenas flexionadas y la espalda recta.',
+      'Vuelve exhalando; mucha gente prefiere la postura ancha con la barra baja en la espalda.',
+    ],
+    'Redondear la espalda o dejar que la barra ruede hacia el cuello.',
+    [
+      'Set the bar on your upper back, brace, unrack it and take two steps back, feet a bit wider than your hips.',
+      'Inhale and hinge at the hips, pushing your butt back, knees slightly bent and back straight.',
+      'Return as you exhale; many people prefer a wide stance with the bar low on the back.',
+    ],
+    'Rounding your back or letting the bar roll toward your neck.',
+  ),
+
+  // Pantorrilla y tibial
+  calfPress: f(
+    SL('calf-raise-in-leg-press'),
+    [
+      'Siéntate con la parte delantera de los pies en el borde de la plataforma, los talones libres y las rodillas casi estiradas.',
+      'Deja que la plataforma vuelva hacia ti, controlada, hasta sentir el estiramiento de la pantorrilla.',
+      'Empuja con la punta de los pies tan lejos como puedas y aprieta un segundo.',
+    ],
+    'Doblar las rodillas para ayudarte o rebotar abajo.',
+    [
+      'Sit and put the balls of your feet on the platform edge, heels free and knees nearly straight.',
+      'Let the platform come back toward you under control until you feel the calf stretch.',
+      'Push through the balls of your feet as far as you can and squeeze for a second.',
+    ],
+    'Bending the knees to help or bouncing at the bottom.',
+  ),
+  calfHack: f(
+    SL('standing-calf-raise'),
+    [
+      'En la hack, pon los hombros bajo los cojines y la parte delantera de los pies en el borde de la plataforma.',
+      'Con las rodillas estiradas, sin bloquear, baja los talones controlado hasta el estiramiento.',
+      'Sube tan alto como puedas y aprieta un segundo arriba.',
+    ],
+    'Rebotar abajo o doblar las rodillas para empujar.',
+    [
+      'In the hack machine, set your shoulders under the pads and the balls of your feet on the platform edge.',
+      'Knees straight but not locked, lower your heels under control into the stretch.',
+      'Rise as high as you can and squeeze for a second at the top.',
+    ],
+    'Bouncing at the bottom or bending the knees to push.',
+  ),
+  bwCalf: f(
+    SL('heel-raise'),
+    [
+      'De pie en un escalón con la parte delantera de los pies (o en el piso), apoyado en algo para el equilibrio.',
+      'Baja los talones despacio hasta el estiramiento y sube tan alto como puedas.',
+      'Aprieta arriba; para hacerlo más difícil, hazlo a una pierna o con una mancuerna en la mano libre.',
+    ],
+    'Rebotar o hacer medio recorrido.',
+    [
+      'Stand on a step on the balls of your feet (or on the floor), holding something for balance.',
+      'Lower your heels slowly into the stretch and rise as high as you can.',
+      'Squeeze at the top; to make it harder, go single-leg or hold a dumbbell in your free hand.',
+    ],
+    'Bouncing or cutting the range in half.',
+  ),
+  tibialSentado: f(
+    SL('kettlebell-tibialis-raise'),
+    [
+      'Siéntate en la máquina con los talones apoyados y el empeine bajo el rodillo.',
+      'Sube las puntas de los pies hacia las espinillas tanto como puedas.',
+      'Baja despacio hasta estirar el frente de la pierna.',
+    ],
+    'Usar impulso o levantar los talones del apoyo.',
+    [
+      'Sit in the machine with your heels supported and the tops of your feet under the roller.',
+      'Pull your toes up toward your shins as far as you can.',
+      'Lower slowly until you feel the front of the shin stretch.',
+    ],
+    'Using momentum or lifting your heels off the support.',
+  ),
+
+  // Espalda baja y core
+  backExt: f(
+    SL('lower-back-exercises'),
+    [
+      'Ajusta la máquina para que el cojín quede contra la espalda, cerca o justo debajo de las escápulas, con los pies en el apoyo.',
+      'Siéntate erguido con la cabeza alineada; agarra las manijas o cruza los brazos sobre el pecho.',
+      'Empuja el cojín extendiendo la espalda mientras exhalas, hasta quedar en línea de cabeza a rodillas; vuelve controlado.',
+    ],
+    'Hacerlo a tirones o pasar de la línea recta.',
+    [
+      'Adjust the machine so the pad sits against your back near or just below your shoulder blades, feet on the footrest.',
+      'Sit tall with your head in line; hold the handles or cross your arms over your chest.',
+      'Push into the pad and extend your back as you exhale, to a straight line from head to knees; return under control.',
+    ],
+    'Jerking the weight or extending past straight.',
+  ),
+  plankPass: f(
+    SL('kettlebell-plank-pull-through'),
+    [
+      'Ponte en plancha alta con las manos bajo los hombros y una kettlebell justo afuera de una mano.',
+      'Con la mano contraria, pasa por debajo del cuerpo y arrastra la kettlebell al otro lado.',
+      'Vuelve a la plancha y repite hacia el otro lado, con la cadera quieta todo el tiempo.',
+    ],
+    'Dejar que la cadera gire o suba cuando una mano se despega del piso.',
+    [
+      'Get into a high plank, hands under your shoulders, a kettlebell just outside one hand.',
+      'With the opposite hand, reach under your body and drag the kettlebell across.',
+      'Return to the plank and repeat to the other side, hips still the whole time.',
+    ],
+    'Letting your hips rotate or pike when one hand comes off the floor.',
+  ),
+  kbRussianTwist: f(
+    SL('core-twist'),
+    [
+      'Siéntate con las rodillas dobladas y sujeta la kettlebell por los cuernos a la altura del pecho.',
+      'Inclínate un poco atrás con la espalda recta y el abdomen firme.',
+      'Gira el torso de un lado a otro llevando la kettlebell junto a cada cadera; despega los pies para hacerlo más difícil.',
+    ],
+    'Mover solo los brazos sin girar el torso, o redondear la espalda.',
+    [
+      'Sit with your knees bent, holding the kettlebell by the horns at chest height.',
+      'Lean back slightly with a straight back and a braced core.',
+      'Rotate your torso side to side, bringing the kettlebell beside each hip; lift your feet to make it harder.',
+    ],
+    'Moving only your arms without turning your torso, or rounding your back.',
+  ),
+  rotaryThrow: f(
+    SL('strength-training-for-runners'),
+    [
+      'Párate de lado a la pared, pies al ancho de los hombros, con el balón a la altura del pecho.',
+      'Gira la cadera alejándote de la pared para cargar, con el abdomen firme.',
+      'Empuja con las piernas y gira la cadera hacia la pared: el torso y los brazos siguen y sueltas el balón explosivo.',
+    ],
+    'Lanzar solo con los brazos, sin que la cadera inicie el giro.',
+    [
+      'Stand side-on to the wall, feet shoulder-width, ball at chest height.',
+      'Rotate your hips away from the wall to load, core braced.',
+      'Drive through your legs and turn your hips toward the wall: torso and arms follow and you release explosively.',
+    ],
+    'Throwing with the arms alone, without the hips starting the turn.',
+  ),
+  sideSlam: f(
+    SL('strength-training-for-runners'),
+    [
+      'De rodillas o de pie, de lado a la pared a 1-2 m, con el balón a la altura del pecho y el abdomen firme.',
+      'Gira el tronco alejándote de la pared para cargar y lanza el balón con fuerza contra ella, girando hacia la pared.',
+      'Atrapa el rebote y repite; termina las repeticiones y cambia de lado.',
+    ],
+    'Lanzar con los brazos sin girar el tronco.',
+    [
+      'Kneeling or standing, side-on to the wall 4–6 feet away, ball at chest height, core braced.',
+      'Turn your trunk away from the wall to load, then throw the ball hard into it as you rotate toward the wall.',
+      'Catch the rebound and repeat; finish your reps and switch sides.',
+    ],
+    'Throwing with your arms without turning your trunk.',
+  ),
+  landmine180: f(
+    SL('landmine-rotation'),
+    [
+      'Pies algo más abiertos que los hombros; sujeta el extremo de la barra con las dos manos y los brazos estirados al frente.',
+      'Gira la cadera y el torso hacia un lado, llevando la barra hacia afuera de esa cadera.',
+      'Pasa al otro lado en un arco controlado, con los brazos estirados y el abdomen firme.',
+    ],
+    'Doblar los codos o dejar que la barra caiga rápido hacia los lados.',
+    [
+      'Feet slightly wider than your shoulders; hold the end of the bar with both hands, arms straight out front.',
+      'Rotate your hips and torso to one side, bringing the bar toward the outside of that hip.',
+      'Sweep to the other side in a controlled arc, arms straight and core braced.',
+    ],
+    'Bending your elbows or letting the bar drop fast to the sides.',
+  ),
+  sitUpThrow: f(
+    SL('sit-up'),
+    [
+      'Acuéstate boca arriba con las rodillas a 90° y los pies firmes (o anclados), con el balón sobre el pecho.',
+      'Sube el torso contrayendo el abdomen y, al llegar arriba, lanza el balón a un compañero o a la pared.',
+      'Recíbelo y baja controlado hasta apoyar la espalda.',
+    ],
+    'Dejarte caer al bajar o tirar del cuello.',
+    [
+      'Lie on your back, knees at 90° and feet firm (or anchored), ball on your chest.',
+      'Curl up with your abs and throw the ball to a partner or the wall as you reach the top.',
+      'Catch it and lower under control until your back is down.',
+    ],
+    'Dropping back down or yanking your neck.',
+  ),
+  declineCrunch: f(
+    SL('crunch'),
+    [
+      'Acuéstate en el banco declinado con los pies asegurados y las manos frente al pecho o junto a la cabeza.',
+      'Enrolla el tronco con el abdomen tanto como puedas sin despegar la espalda baja del banco.',
+      'Baja controlado sin apoyar del todo los hombros, para mantener la tensión.',
+    ],
+    'Subir hasta sentarte con impulso: ahí trabajan más los flexores de la cadera.',
+    [
+      'Lie on the decline bench with your feet secured, hands in front of your chest or beside your head.',
+      'Curl your trunk with your abs as far as you can without lifting your lower back off the bench.',
+      'Lower under control without fully resting your shoulders, to keep the tension.',
+    ],
+    'Sitting all the way up with momentum, which hands the work to the hip flexors.',
+  ),
+  captainsChair: f(
+    SL('captains-chair-leg-raise'),
+    [
+      'Apoya los antebrazos en los soportes y la espalda en el respaldo, con las piernas estiradas colgando.',
+      'Aprieta el abdomen y sube las piernas estiradas hasta la altura de la cadera o un poco más, según tu movilidad.',
+      'Haz una pausa arriba y bájalas controlado.',
+    ],
+    'Balancearte: el impulso le quita el trabajo al abdomen.',
+    [
+      'Rest your forearms on the pads and your back against the backrest, legs hanging straight.',
+      'Brace your abs and raise your straight legs to hip height or a little higher, as your mobility allows.',
+      'Pause at the top and lower them under control.',
+    ],
+    'Swinging: momentum takes the work away from your abs.',
+  ),
 };
 
 /** Ejercicios donde la técnica, no el esfuerzo, es lo que limita: la ficha avisa que se empiece liviano. */
 export const DEMANDING = new Set<string>([
   'backSquat', 'hack', 'bulgara', 'deadlift', 'sumoDeadlift', 'trapBarDl', 'rdlBarra', 'rdlMancuernas', 'stiffLeg',
   'goodMorning', 'barbellOhp', 'bentOverRow', 'benchPress', 'inclineBenchBarbell', 'declineBench', 'closeGripBench',
-  'kbSwing', 'nordic', 'ghr',
+  'kbSwing', 'nordic', 'ghr', 'cossack', 'copenhague',
 ]);

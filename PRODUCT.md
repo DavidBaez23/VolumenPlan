@@ -29,7 +29,8 @@ Cuenta con un sistema propio de créditos por ejercicio (100/50/30 %), metas mí
 - Selector de cuántas sesiones tiene la semana (1 a 7).
 - Ejercicios con número de series dentro de cada sesión; se mueven o se duplican entre sesiones.
 - Catálogo buscable por nombre (en los dos idiomas), por grupo muscular o por equipo; los básicos de cualquier gym aparecen primero.
-- Ficha por ejercicio, pensada para quien es nuevo en el gym: mapa muscular (frente y espalda, tres niveles), equipo, aviso de técnica exigente solo donde aplica, y tres claves con un error común y su fuente para los ejercicios comunes. No añade nada a las tarjetas ni a la planificación: se abre desde el nombre, desde "Ver ficha" en el teléfono o desde el buscador.
+- Ficha por ejercicio, pensada para quien es nuevo en el gym: animación de StrengthLog con pausa (179 de 182; las variantes usan la del ejercicio base y lo avisan), mapa muscular (frente y espalda, tres niveles), equipo, aviso de técnica exigente solo donde aplica, y tres claves con un error común y su fuente para los 182 ejercicios. No añade nada a las tarjetas ni a la planificación: se abre desde el nombre, desde "Ver ficha" en el teléfono o desde el buscador.
+- Animaciones (27 dic 2026): de StrengthLog, que permite usarlas con enlace a la fuente mientras el proyecto no sea comercial. Se piden a StrengthLog solo al abrir una ficha; si VolumenPlan cobrara, tendrían que salir. Se descartaron free-exercise-db (sus imágenes no son de dominio público), Lyfta (son de Gymvisual), MuscleWiki y ExRx (no permiten copiarlas).
 - Aductores (27 dic 2026): grupo propio de la pierna. Antes la aducción contaba como Glúteo 50 por falta de grupo.
 - Core: abdomen y oblicuos por defecto (página pública); rotación y antirrotación como opción para deportes de giro, que es como lo usa el autor.
 - Importar de Lyfta: pegar el texto de entrenamiento, revisar el conteo de series efectivas por ejercicio (reglas del proyecto) y escribirlo en una sesión (reemplazar, añadir o nueva). La importación siempre pasa por una vista previa editable.
@@ -41,7 +42,7 @@ Cuenta con un sistema propio de créditos por ejercicio (100/50/30 %), metas mí
 - PC: las 4 sesiones caben desde 1280 px; con 5 o más hay desplazamiento horizontal.
 - Teléfono: una pestaña por sesión, "Mover a" y "Duplicar en" en lugar de arrastrar, y volumen en una hoja inferior.
 - Metas semanales editables por músculo (mínimo y techo opcional), guardadas con el plan.
-- Abierto: edición de créditos por ejercicio, imágenes en la ficha (sin fuente elegida aún), claves para los ejercicios no comunes y una vista de análisis (volumen por sesión, esfuerzo con RIR), por decidir dónde va o si hace falta.
+- Abierto: edición de créditos por ejercicio y una vista de análisis (volumen por sesión, esfuerzo con RIR), por decidir dónde va o si hace falta.
 
 ## Product Principles
 - El volumen se lee de un vistazo; el detalle (qué aporta qué) aparece al señalar.
