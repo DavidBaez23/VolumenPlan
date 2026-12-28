@@ -77,9 +77,10 @@ h1, h2, h3, p { margin: 0; }
 .col__name:hover, .col__day:hover { background: rgba(255, 255, 255, 0.7); }
 .col__name:focus, .col__day:focus { background: var(--surface); outline: 2px solid var(--focus); outline-offset: 0; }
 .col__sub { display: flex; align-items: baseline; gap: 3px; font-size: 12.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; }
-.col__day { border: 0; background: transparent; font-size: 12.5px; color: var(--ink-3); padding: 0 3px; margin-left: -3px; border-radius: 4px; min-width: 0; }
+/* Día de la sesión: un select que se ve como texto, con una flecha pequeña. */
+.col__day { appearance: none; -webkit-appearance: none; border: 0; font: inherit; font-size: 12.5px; color: var(--ink-3); padding: 0 15px 0 3px; margin-left: -3px; border-radius: 4px; min-width: 0; cursor: pointer; width: calc(var(--day-ch, 6) * 0.6em + 20px); background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23556070' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 3px center; }
 @supports (field-sizing: content) {
-  .col__day { field-sizing: content; width: auto !important; min-width: 2ch; }
+  .col__day { field-sizing: content; width: auto; min-width: 2ch; }
 }
 .col__from.is-on { color: var(--ink); font-weight: 700; }
 .col__empty { border: 1.5px dashed #aeb8c5; border-radius: 8px; padding: 20px 12px; font-size: 13px; color: var(--ink-3); text-align: center; line-height: 1.4; }
@@ -829,7 +830,8 @@ button, input, select { font: inherit; color: inherit; }
 /* Barra de la semana (computador) */
 .week { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 0 2px 4px; }
 .week h2 { font-size: 18px; font-weight: 700; }
-.week__progress { display: flex; align-items: center; gap: 10px; flex: 1 1 280px; min-width: 0; }
+/* Sin min-width: 0: la cuenta de series no se encoge bajo las acciones; si no caben, las acciones bajan de línea. */
+.week__progress { display: flex; align-items: center; gap: 10px; flex: 1 1 280px; }
 .wmeter { display: flex; gap: 2px; width: 200px; flex: none; height: 10px; border-radius: 3px; overflow: hidden; background: var(--track); }
 .wmeter__seg { min-width: 4px; height: 100%; transition: flex-grow 0.25s var(--ease); }
 .week__count { font: 600 13.5px var(--font); color: var(--ink-2); white-space: nowrap; }
@@ -1136,3 +1138,29 @@ button, input, select { font: inherit; color: inherit; }
 .sources__row.is-plan .sources__val { color: var(--ink-3); }
 .sources__val { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; width: auto; min-width: 34px; }
 .legend__swatch--onlyplan, .wlabel__sw.is-plan { background: repeating-linear-gradient(45deg, #9cc4f6 0 2.5px, #e9edf1 2.5px 5px); box-shadow: inset 0 0 0 1px #c9d0d8; }
+
+/* ---------- Días y orden de las sesiones ---------- */
+.phone__day { font-size: inherit; color: var(--ink-2); padding-right: 18px; background-position: right 4px center; height: 32px; margin-left: -4px; padding-left: 4px; }
+.shell-btn:disabled { opacity: 0.45; }
+.confirm.reorder { max-width: min(460px, calc(100vw - 32px)); }
+.reorder__grid { display: grid; grid-template-columns: 92px 1fr; gap: 0 10px; margin-top: 12px; }
+.reorder__days, .reorder__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.reorder__days li { height: 56px; display: flex; flex-direction: column; justify-content: center; padding: 0 10px; border-radius: 10px; background: var(--lane); }
+.reorder__days strong { font-size: 13.5px; }
+.reorder__days span { font-size: 12px; color: var(--ink-3); }
+.reorder__list { position: relative; }
+.reorder__item { height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 4px; border: 1px solid var(--card-line); border-radius: 10px; background: var(--surface); touch-action: none; }
+.reorder__item.is-moved { border-color: var(--focus); }
+.reorder__grip { flex: none; width: 36px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--ink-3); display: grid; place-items: center; padding: 0; cursor: grab; touch-action: none; }
+.reorder__grip:hover { background: var(--soft); }
+.reorder__item.is-dragging .reorder__grip { cursor: grabbing; }
+.reorder__item .chip { flex: none; }
+.reorder__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.reorder__text strong { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reorder__text span { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reorder__item.is-moved .reorder__text span { color: var(--focus); }
+.confirm p.reorder__done { display: flex; align-items: flex-start; gap: 6px; margin-top: 12px; font-size: 13px; color: var(--ink-3); }
+.reorder__done svg { flex: none; margin-top: 2px; }
+.reorder--phone .confirm__box { padding-bottom: 14px; }
+.reorder--phone .reorder__grid { grid-template-columns: 78px 1fr; gap: 0 8px; }
+.phone .phone__tools .ghost-btn:disabled { opacity: 0.5; }

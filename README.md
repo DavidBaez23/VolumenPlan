@@ -50,7 +50,9 @@ La pestaña Semana sirve para planificar y para seguir la semana mientras pasa. 
 
 Además:
 
-- De 1 a 7 sesiones, con nombre y día editables.
+- De 1 a 7 sesiones, con nombre editable y el día elegido de la lista de la semana (los días que ya usa otra sesión dicen cuál, "Miércoles (S2)").
+- Las sesiones siempre van en el orden de la semana: cambiar el día lleva la sesión a su lugar (se desliza) y S1, S2… se renumeran. Una sesión nueva toma el primer día libre después del último; una nueva registrada desde Lyfta sin día, el de hoy.
+- **Reordenar sesiones** (⇄ junto al número de sesiones; en el teléfono, en las herramientas de abajo): los días de entrenamiento se quedan y se arrastra qué sesión va en cada uno, por ejemplo para cambiar el orden de la rutina que armó la bienvenida. Se ve "antes el sábado" en lo que cambia, y nada se aplica hasta "Aplicar". Las sesiones hechas no se mueven.
 - Arrastrar ejercicios entre sesiones (o `Alt` + flechas con el teclado). Con `Ctrl` o `Alt` al soltar, el ejercicio se duplica en lugar de moverse; también hay un botón de duplicar en cada tarjeta.
 - Al pasar el cursor por un ejercicio, cada músculo muestra cuánto le aporta ("+2 de este").
 - Al pasar el cursor por la barra de un músculo, se resaltan los ejercicios que la llenan y cuánto pone cada sesión.

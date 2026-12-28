@@ -94,7 +94,8 @@ function ImportLyfta({ plan, dispatch, onClose, currentSessionId, onImported }: 
       sessionId: target === 'new' ? null : target,
       items: included.map((r) => ({ exerciseId: r.exerciseId!, sets: r.sets })),
       name: target === 'new' ? t.newSessionName(plan.sessions.length + 1) : undefined,
-      day: useDay && day ? day : target === 'new' ? t.newSessionDay : undefined,
+      // Una sesión nueva sin día en el texto de Lyfta se registra hoy: se importa justo después de entrenar.
+      day: useDay && day ? day : target === 'new' ? DAYS[lang][(new Date().getDay() + 6) % 7] : undefined,
     });
     onImported?.(targetIndex);
     onClose();

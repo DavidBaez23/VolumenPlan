@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties, type Dispatch, type ReactNode } from 'react';
+import { DAYS } from '../data/defaultPlan';
 import { EXERCISE_BY_ID } from '../data/exercises';
+import { useFlip } from '../lib/useFlip';
+import { DaySelect } from './DaySelect';
+import { useReorder } from './ReorderSessions';
 import type { MuscleId } from '../data/muscles';
 import { useCore } from '../lib/CoreContext';
 import { sessionColor } from '../lib/colors';
-import { MAX_SESSIONS, sessionCode, type PlanAction } from '../lib/plan';
+import { freeDay, MAX_SESSIONS, sessionCode, type PlanAction } from '../lib/plan';
 import type { Plan } from '../lib/types';
 import { barScale, creditText, fmt, sessionDone, sessionSets, weekStatus, weekUrgency, type MuscleVolume } from '../lib/volume';
 import { effectiveSets, missingOf } from '../lib/week';
@@ -12,7 +16,7 @@ import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
 import { useBottomSheet, type SheetState } from '../lib/useBottomSheet';
-import { Backup, Check, ChevronDown, ChevronUp, Clipboard, DoneMark, Grip, Info, Minus, PartialMark, Plus, Help, NewPlan, Trash } from './Icons';
+import { Backup, Check, ChevronDown, ChevronUp, Clipboard, DoneMark, Grip, Info, Minus, PartialMark, Plus, Help, NewPlan, Swap, Trash } from './Icons';
 import { DoneState, ItemTick, sessionMark } from './DoneState';
 import { LastWeek, PhoneWeek, PhoneWeekActions, StaleWeek, useNewWeek } from './WeekBar';
 import { useReport } from './ReportDialog';
@@ -138,6 +142,9 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
   const report = useReport(plan, week);
   const curDate = plan.weekStart ? sessionDate(plan.weekStart, cur.day) : null;
   const backup = useBackup(plan, dispatch, week);
+  const reorder = useReorder(plan, dispatch, 'phone');
+  const tabsRef = useRef<HTMLElement>(null);
+  useFlip(tabsRef, plan.sessions.map((s) => s.id));
   const curCode = sessionCode(curIndex);
   const curPlanned = cur.items.reduce((a, i) => a + (i.extra ? 0 : i.sets), 0);
   const curMark = sessionMark(cur);
@@ -156,18 +163,20 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
     setAdding(true);
   };
 
-  const [followNew, setFollowNew] = useState(false);
+  // Tras añadir una sesión, su pestaña queda abierta. Ya no es siempre la última: va en el lugar de su día.
+  const [followNew, setFollowNew] = useState<Set<string> | null>(null);
   useEffect(() => {
     if (!followNew) return;
-    setTab(plan.sessions[plan.sessions.length - 1].id);
-    setFollowNew(false);
+    const added = plan.sessions.find((s) => !followNew.has(s.id));
+    if (added) setTab(added.id);
+    setFollowNew(null);
   }, [followNew, plan.sessions]);
 
   const addSession = () => {
     if (plan.sessions.length >= MAX_SESSIONS) return;
-    dispatch({ type: 'addSession', name: t.newSessionName(plan.sessions.length + 1), day: t.newSessionDay });
+    dispatch({ type: 'addSession', name: t.newSessionName(plan.sessions.length + 1), day: DAYS[lang][freeDay(plan.sessions) ?? 7] });
     setSelUid(null);
-    setFollowNew(true);
+    setFollowNew(new Set(plan.sessions.map((s) => s.id)));
   };
 
   // Hoja inferior, versión corta: el aporte del ejercicio tocado o lo que más falta.
@@ -212,12 +221,13 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
 
       {/* La Semana queda montada mientras se ven las otras pestañas: al volver sigue en la misma sesión. */}
       <div className="phone__week" hidden={view !== 'semana'}>
-      <nav className="tabs" aria-label={t.sessions}>
+      <nav className="tabs" aria-label={t.sessions} ref={tabsRef}>
         {plan.sessions.map((s, i) => {
           const c = sessionColor(i);
           return (
             <button
               key={s.id}
+              data-flip={s.id}
               type="button"
               className="tab"
               aria-pressed={s.id === cur.id}
@@ -263,7 +273,13 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
             </button>
           )}
           <p className="phone__meta">
-            <span>{cur.day}</span>
+            <DaySelect
+              className="col__day phone__day"
+              session={cur}
+              index={curIndex}
+              sessions={plan.sessions}
+              onChange={(day) => dispatch({ type: 'renameSession', sessionId: cur.id, day })}
+            />
             {curDate && (curDate === todayIso() ? <span className="col__today">{t.today}</span> : <span>{shortDate(curDate, lang)}</span>)}
             <span className="phone__sets">{cur.done ? t.sessionDoneSub(sessionDone(cur), curPlanned) : t.nSets(sessionSets(cur))}</span>
             <span className="phone__tap">{t.tapHint}</span>
@@ -425,6 +441,9 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
           <button type="button" className="ghost-btn" onClick={backup.open}>
             <Backup size={14} /> {t.backup}
           </button>
+          <button type="button" className="ghost-btn" onClick={reorder.open} disabled={!reorder.can}>
+            <Swap size={14} /> {t.reorderSessions}
+          </button>
           <button type="button" className="ghost-btn" onClick={onWelcome}>
             <NewPlan size={14} /> {t.welcomeOpen}
           </button>
@@ -574,6 +593,7 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
       {newWeek.dialog}
       {backup.dialog}
       {report.dialog}
+      {reorder.dialog}
     </div>
   );
 }

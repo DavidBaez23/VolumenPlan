@@ -5,6 +5,7 @@ import { MUSCLE_BY_ID, type MuscleId } from '../data/muscles';
 import type { Plan, PlanItem, Session, Target } from './types';
 import { isIsoDate, mondayOf, parseIso } from './dates';
 import { MAX_DONE, toTemplate, type HistoryWeek, type WeekSummary, type WeekTemplate } from './week';
+import { sortByDay } from './plan';
 
 const KEY = 'volumenplan:plan:v1';
 
@@ -73,7 +74,7 @@ export function planFrom(parsed: unknown): Plan | null {
     targets: cleanTargets(parsed.targets),
     ...(parsed.recommended ? { recommended: cleanTargets(parsed.recommended) } : {}),
     ...(cleanProfile(parsed.profile) ? { profile: cleanProfile(parsed.profile)! } : {}),
-    sessions: parsed.sessions.slice(0, 7).map((s) => cleanSession({ ...s, name: String(s.name ?? ''), day: String(s.day ?? '') })),
+    sessions: sortByDay(parsed.sessions.slice(0, 7).map((s) => cleanSession({ ...s, name: String(s.name ?? ''), day: String(s.day ?? '') }))),
   };
 }
 

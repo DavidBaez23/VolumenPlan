@@ -1,10 +1,14 @@
-import { useEffect, useState, type Dispatch, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type Dispatch, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { DAYS } from '../data/defaultPlan';
+import { useFlip } from '../lib/useFlip';
+import { DaySelect } from './DaySelect';
+import { useReorder } from './ReorderSessions';
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { MUSCLE_BY_ID, type MuscleId } from '../data/muscles';
 import { sessionColor } from '../lib/colors';
 import { useCore } from '../lib/CoreContext';
 import { contribution, type Hover } from '../lib/hover';
-import { MAX_SESSIONS, sessionCode, type PlanAction } from '../lib/plan';
+import { freeDay, MAX_SESSIONS, sessionCode, type PlanAction } from '../lib/plan';
 import type { Plan, PlanItem, Session } from '../lib/types';
 import { creditText, fmt, sessionDone, sessionSets, type MuscleVolume } from '../lib/volume';
 import { missingOf } from '../lib/week';
@@ -12,7 +16,7 @@ import type { Week } from '../lib/useWeek';
 import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
-import { Backup, Check, ChevronDown, ChevronUp, Clipboard, Copy, DoneMark, Info, Minus, PartialMark, Plus, Help, NewPlan, Trash } from './Icons';
+import { Backup, Check, ChevronDown, ChevronUp, Clipboard, Copy, DoneMark, Info, Minus, PartialMark, Plus, Help, NewPlan, Swap, Trash } from './Icons';
 import { LastWeek, StaleWeek, useNewWeek, WeekBar } from './WeekBar';
 import { useReport } from './ReportDialog';
 import { sessionDate, shortDate, todayIso } from '../lib/dates';
@@ -45,7 +49,7 @@ interface Props {
 type Over = { sessionId: string; beforeUid: string | null } | null;
 
 export function DesktopView({ plan, volume, dispatch, onWelcome, onTour, onLang, view, page, week }: Props) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [hover, setHover] = useState<Hover>(null);
   const [dragUid, setDragUid] = useState<string | null>(null);
   const [over, setOver] = useState<Over>(null);
@@ -58,6 +62,10 @@ export function DesktopView({ plan, volume, dispatch, onWelcome, onTour, onLang,
   const newWeek = useNewWeek(plan, week);
   const report = useReport(plan, week);
   const backup = useBackup(plan, dispatch, week);
+  const reorder = useReorder(plan, dispatch, 'desktop');
+  // Las columnas siguen el orden de la semana: al cambiar un día, la sesión se desliza a su lugar.
+  const rowRef = useRef<HTMLDivElement>(null);
+  useFlip(rowRef, plan.sessions.map((s) => s.id));
   const total = plan.sessions.reduce((a, s) => a + sessionSets(s), 0);
 
   // Cada pestaña empieza arriba. (scrollTo devuelve una promesa en los navegadores nuevos: no se devuelve al efecto.)
@@ -111,11 +119,21 @@ export function DesktopView({ plan, volume, dispatch, onWelcome, onTour, onLang,
           <button
             type="button"
             className="shell-btn"
-            onClick={() => dispatch({ type: 'addSession', name: t.newSessionName(n + 1), day: t.newSessionDay })}
+            onClick={() => dispatch({ type: 'addSession', name: t.newSessionName(n + 1), day: DAYS[lang][freeDay(plan.sessions) ?? 7] })}
             disabled={n >= MAX_SESSIONS}
             aria-label={t.addSession}
           >
             <Plus />
+          </button>
+          <button
+            type="button"
+            className="shell-btn"
+            onClick={reorder.open}
+            disabled={!reorder.can}
+            aria-label={t.reorderSessions}
+            title={reorder.can ? t.reorderSessions : t.reorderNeedTwo}
+          >
+            <Swap size={15} />
           </button>
         </div>
         )}
@@ -144,7 +162,7 @@ export function DesktopView({ plan, volume, dispatch, onWelcome, onTour, onLang,
           <StaleWeek week={week} onNewWeek={newWeek.open} />
           <LastWeek week={week} />
           <p className="sessions__hint">{t.sessionsHint}</p>
-          <div className="sessions__row">
+          <div className="sessions__row" ref={rowRef}>
             {plan.sessions.map((s, i) => (
               <SessionColumn
                 key={s.id}
@@ -177,6 +195,7 @@ export function DesktopView({ plan, volume, dispatch, onWelcome, onTour, onLang,
       {removal.dialog}
       {importer.dialog}
       {newWeek.dialog}
+      {reorder.dialog}
       {backup.dialog}
       {report.dialog}
     </div>
@@ -236,6 +255,7 @@ function SessionColumn(props: ColumnProps) {
 
   return (
     <div
+      data-flip={s.id}
       className={`col${isOver ? ' is-over' : ''}${locked ? ' is-done' : ''}${closed ? ' is-closed' : ''}`}
       style={isOver ? { background: color.lane, outlineColor: color.fill } : undefined}
       title={closed ? t.doneLocked : undefined}
@@ -260,12 +280,12 @@ function SessionColumn(props: ColumnProps) {
             aria-label={t.sessionName(sessionCode(index))}
           />
           <div className="col__sub">
-            <input
+            <DaySelect
               className="col__day"
-              value={s.day}
-              onChange={(e) => dispatch({ type: 'renameSession', sessionId: s.id, day: e.target.value })}
-              aria-label={t.sessionDay(sessionCode(index))}
-              style={{ width: `${Math.max(3, s.day.length) * 0.56 + 0.4}em` }}
+              session={s}
+              index={index}
+              sessions={plan.sessions}
+              onChange={(day) => dispatch({ type: 'renameSession', sessionId: s.id, day })}
             />
             {date && (date === todayIso() ? <span className="col__today">{t.today}</span> : <span className="col__date">{shortDate(date, lang)}</span>)}
             {muscle ? (

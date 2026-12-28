@@ -1,4 +1,5 @@
 import type { MuscleId } from '../data/muscles';
+import { dayIndex } from './dates';
 import type { Plan, PlanItem, Session, Target } from './types';
 import { MAX_DONE, missingOf, registerRows } from './week';
 
@@ -32,9 +33,42 @@ export type PlanAction =
   | { type: 'passMissing'; uid: string; toSessionId: string }
   | { type: 'duplicate'; uid: string; toSessionId: string; beforeUid?: string | null }
   | { type: 'renameSession'; sessionId: string; name?: string; day?: string }
+  /**
+   * Cambia qué sesión va en cada día de entrenamiento: `order` son las sesiones pendientes en su nuevo orden.
+   * Los días se quedan donde estaban; las sesiones hechas no se mueven.
+   */
+  | { type: 'reorderSessions'; order: string[] }
   | { type: 'setTarget'; muscle: MuscleId; target: Target | null }
   | { type: 'resetTargets' }
   | { type: 'reset'; plan: Plan };
+
+/**
+ * Las sesiones en el orden de la semana: por su día, lunes primero. Las del mismo día y las de día sin definir
+ * (al final) conservan su orden. Así S1, S2… siguen la semana y una sesión nueva nunca queda después de una
+ * de un día posterior.
+ */
+export function sortByDay(sessions: Session[]): Session[] {
+  const key = (x: Session) => dayIndex(x.day) ?? 7;
+  const sorted = sessions
+    .map((x, i) => ({ x, i }))
+    .sort((a, b) => key(a.x) - key(b.x) || a.i - b.i)
+    .map((r) => r.x);
+  return sorted.every((x, i) => x === sessions[i]) ? sessions : sorted;
+}
+
+/** Día (lunes = 0) para una sesión nueva: el primero libre después del último usado; si no queda, el primero libre. */
+export function freeDay(sessions: Session[]): number | null {
+  const used = new Set(sessions.map((x) => dayIndex(x.day)).filter((k): k is number => k != null));
+  const last = Math.max(-1, ...used);
+  for (let k = last + 1; k < 7; k++) if (!used.has(k)) return k;
+  for (let k = 0; k < 7; k++) if (!used.has(k)) return k;
+  return null;
+}
+
+const sorted = (plan: Plan): Plan => {
+  const sessions = sortByDay(plan.sessions);
+  return sessions === plan.sessions ? plan : { ...plan, sessions };
+};
 
 let counter = 0;
 export const newUid = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${(counter++).toString(36)}`;
@@ -97,7 +131,7 @@ export function planReducer(plan: Plan, action: PlanAction): Plan {
     case 'addSession': {
       const n = plan.sessions.length + 1;
       if (n > MAX_SESSIONS) return plan;
-      return { ...plan, sessions: [...plan.sessions, { id: newUid('s'), name: action.name ?? `Sesión ${n}`, day: action.day ?? 'Por definir', items: [] }] };
+      return sorted({ ...plan, sessions: [...plan.sessions, { id: newUid('s'), name: action.name ?? `Sesión ${n}`, day: action.day ?? 'Por definir', items: [] }] });
     }
     case 'registerSession': {
       const items = action.items.filter((i) => i.sets > 0).map((i) => ({ exerciseId: i.exerciseId, sets: clampSets(i.sets) }));
@@ -105,7 +139,7 @@ export function planReducer(plan: Plan, action: PlanAction): Plan {
         if (plan.sessions.length >= MAX_SESSIONS || items.length === 0) return plan;
         const id = newUid('s');
         const n = plan.sessions.length + 1;
-        return {
+        return sorted({
           ...plan,
           sessions: [
             ...plan.sessions,
@@ -117,7 +151,7 @@ export function planReducer(plan: Plan, action: PlanAction): Plan {
               items: items.map((i) => ({ uid: newUid(id), ...i })),
             },
           ],
-        };
+        });
       }
       return mapSessions(plan, (s) => {
         if (s.id !== action.sessionId) return s;
@@ -194,12 +228,27 @@ export function planReducer(plan: Plan, action: PlanAction): Plan {
       if (plan.sessions.length <= 1 || last.items.length > 0) return plan;
       return { ...plan, sessions: plan.sessions.slice(0, -1) };
     }
-    case 'renameSession':
-      return mapSessions(plan, (s) =>
+    case 'renameSession': {
+      const next = mapSessions(plan, (s) =>
         s.id === action.sessionId
           ? { ...s, name: action.name ?? s.name, day: action.day ?? s.day }
           : s,
       );
+      // Otro día puede ser otro lugar en la semana.
+      return action.day != null ? sorted(next) : next;
+    }
+    case 'reorderSessions': {
+      const slots = plan.sessions.map((s, i) => (s.done ? -1 : i)).filter((i) => i >= 0);
+      const byId = new Map(plan.sessions.map((s) => [s.id, s]));
+      const moving = action.order.map((id) => byId.get(id)).filter((s): s is Session => !!s && !s.done);
+      // Solo vale un orden que nombre todas las pendientes, una vez cada una.
+      if (moving.length !== slots.length || new Set(moving).size !== slots.length) return plan;
+      const sessions = plan.sessions.slice();
+      slots.forEach((pos, k) => {
+        sessions[pos] = { ...moving[k], day: plan.sessions[pos].day };
+      });
+      return sorted({ ...plan, sessions });
+    }
     case 'duplicate': {
       const item = plan.sessions.flatMap((s) => s.items).find((i) => i.uid === action.uid);
       if (!item || isDoneSession(plan, action.toSessionId)) return plan;
@@ -224,7 +273,7 @@ export function planReducer(plan: Plan, action: PlanAction): Plan {
     case 'resetTargets':
       return { ...plan, targets: {} };
     case 'reset':
-      return action.plan;
+      return sorted(action.plan);
   }
 }
 
