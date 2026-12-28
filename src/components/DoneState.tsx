@@ -38,7 +38,7 @@ export function DoneState({ item, doneSets, missing }: { item: PlanItem; doneSet
  * Casilla de un ejercicio, en cualquier sesión: hecho (verde), en parte (ámbar) o vacía (no hecho en una sesión
  * hecha; todavía en plan en una sin marcar).
  */
-export function ItemTick({ item, session, name, onToggle, className = '' }: { item: PlanItem; session: Session; name: string; onToggle: () => void; className?: string }) {
+export function ItemTick({ item, session, name, onToggle, className = '', readOnly = false }: { item: PlanItem; session: Session; name: string; onToggle: () => void; className?: string; readOnly?: boolean }) {
   const { t } = useI18n();
   if (item.extra) {
     return (
@@ -50,6 +50,14 @@ export function ItemTick({ item, session, name, onToggle, className = '' }: { it
   const done = session.done ? item.done ?? item.sets : item.done ?? 0;
   const state = done === 0 ? 'off' : done < item.sets ? 'part' : 'on';
   const label = state === 'on' ? t.tickOff(name) : t.tickOn(name);
+  // En una semana anterior la casilla solo muestra cómo quedó.
+  if (readOnly) {
+    return (
+      <span className={`tick tick--${state} tick--static ${className}`} aria-hidden="true">
+        {state === 'part' ? <PartialMark size={22} /> : <DoneMark size={22} />}
+      </span>
+    );
+  }
   return (
     <button
       type="button"

@@ -20,6 +20,25 @@ export function useBackup(plan: Plan, dispatch: Dispatch<PlanAction>, week: Week
 }
 
 /**
+ * Descargar "Mi plan" (.md) con todo lo de este navegador: la semana, la semana tipo, las reglas y el historial.
+ * Lo usan la ventana de copia, "Tus semanas" y "Empezar semana nueva".
+ */
+export function useSavePlan(plan: Plan, week: Week) {
+  const { lang } = useI18n();
+  const core = useCore();
+  const name = useName();
+  const [last, setLast] = useState(loadLastBackup);
+  const current: SavedPlan = { plan, template: week.template, core: core.mode, credits: core.custom, lyftaNames: loadLearned(), history: week.history, name };
+  const save = () => {
+    const now = new Date();
+    downloadBlob(new Blob([planToMd(current, lang, now)], { type: 'text/markdown;charset=utf-8' }), backupFileName(now, lang, name));
+    saveLastBackup(now.toISOString());
+    setLast(now.toISOString());
+  };
+  return { current, save, last };
+}
+
+/**
  * Guardar y cargar "Mi plan" (un .md legible y editable) y, de paso, el informe PDF de la semana.
  * Al cargar se ve primero qué trae el archivo; nada se reemplaza sin confirmar.
  */
@@ -29,7 +48,7 @@ function BackupDialog({ plan, dispatch, week, onClose }: { plan: Plan; dispatch:
   const report = useReportDownload();
   const ref = useRef<HTMLDialogElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [last, setLast] = useState(loadLastBackup);
+  const { current, save: download, last } = useSavePlan(plan, week);
   const [savedNow, setSavedNow] = useState(false);
   const [pending, setPending] = useState<{ saved: SavedPlan; unknown: string[]; file: string } | null>(null);
   const [error, setError] = useState<BackupError | null>(null);
@@ -50,14 +69,8 @@ function BackupDialog({ plan, dispatch, week, onClose }: { plan: Plan; dispatch:
     return t.backupWhat(i.sessions, i.sessionsDone, i.sets, i.targets, i.credits, i.weeks);
   };
 
-  const name = useName();
-  const current: SavedPlan = { plan, template: week.template, core: core.mode, credits: core.custom, lyftaNames: loadLearned(), history: week.history, name };
-
   const save = () => {
-    const now = new Date();
-    downloadBlob(new Blob([planToMd(current, lang, now)], { type: 'text/markdown;charset=utf-8' }), backupFileName(now, lang, name));
-    saveLastBackup(now.toISOString());
-    setLast(now.toISOString());
+    download();
     setSavedNow(true);
   };
 

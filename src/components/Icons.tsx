@@ -25,6 +25,8 @@ export const Plus = (p: IconProps) => <Icon {...p}><path d="M12 5v14M5 12h14" />
 export const Minus = (p: IconProps) => <Icon {...p}><path d="M5 12h14" /></Icon>;
 export const ChevronUp = (p: IconProps) => <Icon {...p}><path d="M6 15l6-6 6 6" /></Icon>;
 export const ChevronDown = (p: IconProps) => <Icon {...p}><path d="M6 9l6 6 6-6" /></Icon>;
+export const ChevronLeft = (p: IconProps) => <Icon {...p}><path d="M15 6l-6 6 6 6" /></Icon>;
+export const ChevronRight = (p: IconProps) => <Icon {...p}><path d="M9 6l6 6-6 6" /></Icon>;
 export const Close = (p: IconProps) => <Icon {...p}><path d="M6 6l12 12M18 6L6 18" /></Icon>;
 export const Search = (p: IconProps) => <Icon {...p}><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></Icon>;
 export const Reset = (p: IconProps) => <Icon {...p}><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4h4" /></Icon>;

@@ -21,7 +21,8 @@ import type { Lang } from '../i18n/strings';
 import { useBottomSheet, type SheetState } from '../lib/useBottomSheet';
 import { Backup, Check, ChevronDown, ChevronUp, Clipboard, DoneMark, Grip, Info, Minus, PartialMark, Plus, Help, InstallApp, NewPlan, Swap, Trash } from './Icons';
 import { DoneState, ItemTick, sessionMark } from './DoneState';
-import { LastWeek, PhoneWeek, PhoneWeekActions, StaleWeek, useNewWeek } from './WeekBar';
+import { LastWeek, PastBanner, PhoneWeek, PhoneWeekActions, StaleWeek, useNewWeek } from './WeekBar';
+import type { WeekNav } from '../lib/history';
 import { useReport } from './ReportDialog';
 import { sessionDate, shortDate, todayIso } from '../lib/dates';
 import { useBackup } from './BackupDialog';
@@ -50,10 +51,13 @@ interface Props {
   /** Pestaña Mapa o Ejercicios; con null se ve la Semana. */
   page: ReactNode;
   week: Week;
+  /** Flechas y "Tus semanas"; con una semana anterior abierta, solo se consulta. */
+  nav: WeekNav;
 }
 
-export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, view, page, week }: Props) {
+export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, view, page, week, nav }: Props) {
   const { t, lang, ex: exLabel } = useI18n();
+  const readOnly = nav.viewing != null;
   const { mode, muscles, credits, custom } = useCore();
   const openFicha = useFicha();
   const [tab, setTab] = useState(plan.sessions[0].id);
@@ -226,6 +230,7 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
         </div>
       </header>
       <ViewNav view={view} variant="phone" />
+      <PastBanner nav={nav} variant="phone" />
 
       {/* La Semana queda montada mientras se ven las otras pestañas: al volver sigue en la misma sesión. */}
       <div className="phone__week" hidden={view !== 'semana'}>
@@ -249,22 +254,31 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
             </button>
           );
         })}
-        <button type="button" className="tab tab--add" onClick={addSession} disabled={plan.sessions.length >= MAX_SESSIONS} aria-label={t.addSession}>
-          <Plus size={16} />
-        </button>
+        {!readOnly && (
+          <button type="button" className="tab tab--add" onClick={addSession} disabled={plan.sessions.length >= MAX_SESSIONS} aria-label={t.addSession}>
+            <Plus size={16} />
+          </button>
+        )}
       </nav>
-      <PhoneWeek plan={plan} week={week} />
+      <PhoneWeek plan={plan} week={week} nav={nav} />
 
       <div className="phone__list" ref={listRef}>
-        <StaleWeek week={week} onNewWeek={newWeek.open} />
-        <LastWeek week={week} />
+        {!readOnly && <StaleWeek week={week} onNewWeek={newWeek.open} />}
+        {!readOnly && <LastWeek week={week} />}
         <div className="phone__title">
           <input
             className="col__name phone__name"
+            readOnly={readOnly}
             value={cur.name}
             onChange={(e) => dispatch({ type: 'renameSession', sessionId: cur.id, name: e.target.value })}
             aria-label={t.sessionName(sessionCode(curIndex))}
           />
+          {readOnly ? (
+            <span className={`donepill donepill--static${curMark === 'on' ? ' is-done' : curMark === 'part' ? ' is-part' : ''}`}>
+              {curMark === 'part' ? <PartialMark size={18} /> : <DoneMark size={18} />}
+              {curMark === 'on' ? t.doneShort : curMark === 'part' ? t.partShort : t.notDoneShort}
+            </span>
+          ) : (
           <button
             type="button"
             className={`donepill${curMark === 'on' ? ' is-done' : curMark === 'part' ? ' is-part' : ''}`}
@@ -275,7 +289,8 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
             {curMark === 'part' ? <PartialMark size={18} /> : <DoneMark size={18} />}
             {curMark === 'on' ? t.doneShort : curMark === 'part' ? t.partShort : t.markDoneShort}
           </button>
-          {removal.canRemove && (
+          )}
+          {removal.canRemove && !readOnly && (
             <button type="button" className="icon-btn icon-btn--soft phone__del" onClick={() => removal.ask(cur.id)} aria-label={t.deleteSession(curCode)}>
               <Trash size={16} />
             </button>
@@ -286,11 +301,12 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
               session={cur}
               index={curIndex}
               sessions={plan.sessions}
+              readOnly={readOnly}
               onChange={(day) => dispatch({ type: 'renameSession', sessionId: cur.id, day })}
             />
             {curDate && (curDate === todayIso() ? <span className="col__today">{t.today}</span> : <span>{shortDate(curDate, lang)}</span>)}
             <span className="phone__sets">{cur.done ? t.sessionDoneSub(sessionDone(cur), curPlanned) : t.nSets(sessionSets(cur))}</span>
-            <span className="phone__tap">{t.tapHint}</span>
+            {!readOnly && <span className="phone__tap">{t.tapHint}</span>}
           </p>
         </div>
 
@@ -309,8 +325,8 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
               className={`pcard${selected ? ' is-selected' : ''}${dragging ? ' is-dragging' : ''}${marked ? ' is-done' : ''}`}
               style={{ ...(selected ? { borderColor: color.fill, boxShadow: `0 0 0 1px ${color.fill}` } : undefined), ...sortable.itemStyle(item.uid) }}
             >
-              <div className={`pcard__main has-tick${cur.items.length > 1 ? ' has-grip' : ''}`}>
-                {cur.items.length > 1 && (
+              <div className={`pcard__main has-tick${cur.items.length > 1 && !readOnly ? ' has-grip' : ''}`}>
+                {cur.items.length > 1 && !readOnly && (
                   <button
                     type="button"
                     className="pcard__grip"
@@ -322,7 +338,7 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
                     <Grip size={18} />
                   </button>
                 )}
-                <ItemTick item={item} session={cur} name={exLabel(ex)} className="tick--phone" onToggle={() => dispatch({ type: 'toggleDone', uid: item.uid })} />
+                <ItemTick item={item} session={cur} name={exLabel(ex)} className="tick--phone" readOnly={readOnly} onToggle={() => dispatch({ type: 'toggleDone', uid: item.uid })} />
                 <button type="button" className="pcard__info" aria-expanded={selected} onClick={() => selectItem(selected ? null : item.uid)}>
                   <span className="pcard__name" lang={lang}>{exLabel(ex)}</span>
                   <span className="pcard__credits">
@@ -332,7 +348,11 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
                   {marked && <DoneState item={item} doneSets={doneSets} missing={missing} />}
                   <AlsoIn plan={plan} item={item} />
                 </button>
-                {marked ? (
+                {readOnly ? (
+                  <div className={marked ? 'hstep hstep--done hstep--static' : 'hstep hstep--static'}>
+                    <span className="hstep__n">{marked ? doneSets : item.sets}</span>
+                  </div>
+                ) : marked ? (
                   <div className="hstep hstep--done">
                     <button type="button" onClick={() => dispatch({ type: 'setDone', uid: item.uid, delta: -1 })} aria-label={t.doneSetDown}><Minus /></button>
                     <span className="hstep__n">{doneSets}</span>
@@ -346,7 +366,7 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
                   </div>
                 )}
               </div>
-              {missing > 0 && openSessions.length > 0 && (
+              {missing > 0 && openSessions.length > 0 && !readOnly && (
                 <div className="pcard__actions pcard__actions--pass">
                   <span>{t.passLabel(missing)}</span>
                   {openSessions.map(({ s, i }) => (
@@ -370,7 +390,7 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
                   </button>
                 </div>
               )}
-              {selected && (
+              {selected && !readOnly && (
                 <div className="pcard__actions">
                   {!marked && <span>{t.moveTo}</span>}
                   {!marked && openSessions.map(({ s, i }) =>
@@ -402,7 +422,7 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
                   </button>
                 </div>
               )}
-              {selected && (
+              {selected && !readOnly && (
                 <div className="pcard__actions pcard__actions--dup">
                   <span>{t.duplicateIn}</span>
                   {openSessions.map(({ s, i }) => (
@@ -427,7 +447,7 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
           <div className="col__empty">{t.emptySession}</div>
         )}
 
-        {adding ? (
+        {readOnly ? null : adding ? (
           <div className="phone__addwrap" ref={addRef}>
             <AddExercise
               onAdd={(exerciseId) => {
@@ -443,6 +463,11 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
           </button>
         )}
 
+        {readOnly ? (
+          <div className="phone__tools">
+            <PhoneWeekActions plan={plan} week={week} nav={nav} onNewWeek={newWeek.open} onReport={report.open} />
+          </div>
+        ) : (
         <div className="phone__tools">
           {installApp.can && (
             <button type="button" className="ghost-btn" onClick={installApp.open}>
@@ -452,7 +477,7 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
           <button type="button" className="ghost-btn" onClick={importer.open}>
             <Clipboard size={14} /> {t.importLyfta}
           </button>
-          <PhoneWeekActions week={week} onNewWeek={newWeek.open} onReport={report.open} />
+          <PhoneWeekActions plan={plan} week={week} nav={nav} onNewWeek={newWeek.open} onReport={report.open} />
           <button type="button" className="ghost-btn" onClick={backup.open}>
             <Backup size={14} /> {t.backup}
           </button>
@@ -466,6 +491,7 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
             <Help size={14} /> {t.tourOpen}
           </button>
         </div>
+        )}
         <CreditsFoot onOpen={creditsInfo.open} className="appfoot--phone" />
       </div>
 
@@ -539,14 +565,14 @@ export function PhoneView({ plan, volume, dispatch, onWelcome, onTour, onLang, v
             </div>
             <div className="sheet__tools">
               <SortToggle sort={sort} onChange={setSort} />
-              <TargetsButton
+              {!readOnly && <TargetsButton
                 editing={editing}
                 setEditing={(v) => {
                   setEditing(v);
                   setSelM(null);
                 }}
                 volume={volume}
-              />
+              />}
             </div>
             <div className="sheet__targets">
               {editing ? (

@@ -971,7 +971,7 @@ button, input, select { font: inherit; color: inherit; }
 .backup__card .ghost-btn:disabled, .rep__row button:disabled { opacity: 0.6; }
 
 /* Fechas de la semana */
-.week__title { display: flex; align-items: baseline; gap: 10px; }
+.week__title { display: flex; align-items: center; gap: 4px; margin-left: -4px; }
 .week__range { font-size: 13.5px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
 .week__count { display: inline-flex; flex-wrap: wrap; gap: 0 12px; }
 .col__date { color: var(--ink-3); }
@@ -1205,3 +1205,83 @@ button, input, select { font: inherit; color: inherit; }
 .wname__hint { font-size: 12.5px; color: var(--ink-3); }
 .welcome--phone .wname input { max-width: none; height: 48px; }
 .brand { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Historial: semanas anteriores ---------- */
+.wstep { flex: none; width: 30px; height: 30px; border: 1px solid #d5dbe3; border-radius: 8px; background: var(--surface); color: var(--ink-2); display: grid; place-items: center; padding: 0; }
+.wstep:hover:not(:disabled) { border-color: #aeb8c5; background: var(--soft); }
+.wstep:disabled { opacity: 0.35; }
+.week__h { font-size: 18px; font-weight: 700; }
+.week__name { display: inline-flex; align-items: baseline; gap: 10px; padding: 3px 8px; border: 0; border-radius: 8px; background: transparent; font: inherit; color: inherit; }
+.week__name:hover { background: rgba(14, 27, 46, 0.06); }
+.week__caret { align-self: center; color: var(--ink-3); margin-left: -4px; }
+.pweek__nav { flex: none; display: flex; align-items: center; gap: 2px; margin-left: -6px; }
+.wstep--phone { width: 32px; height: 32px; border: 0; background: transparent; }
+.pweek__range { border: 0; background: transparent; padding: 6px 4px; border-radius: 6px; font: 600 12.5px var(--font); color: var(--ink-2); white-space: nowrap; text-decoration: underline dotted #9aa5b4; text-underline-offset: 3px; }
+.pweek__range:active { background: var(--soft); }
+
+/* Aviso de semana anterior: sigue al encabezado, en el mismo azul oscuro, para que se lea como un modo. */
+.pastbar { display: flex; align-items: center; gap: 10px; background: #233a5f; color: #fff; }
+.pastbar p { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; line-height: 1.35; }
+.pastbar svg { flex: none; color: #b9c9e3; }
+.pastbar .primary-btn { flex: none; background: #fff; color: var(--shell); height: 34px; }
+.pastbar .primary-btn:hover { background: #e8eef7; }
+.pastbar--desktop { padding: 9px 24px; }
+.pastbar--phone { flex: none; padding: 8px 12px; }
+.pastbar--phone p { font-size: 12.5px; }
+
+/* Lo de una semana anterior se ve igual, pero no se toca. */
+.tick--static, .donebtn--static, .donepill--static { cursor: default; }
+.donebtn--static { display: grid; }
+.donepill--static { display: inline-flex; }
+.col__day.is-static, .phone__day.is-static { display: inline-flex; align-items: center; width: auto; background-image: none; padding-right: 3px; cursor: default; }
+.col__day.is-static:hover { background: transparent; }
+.col__name:read-only { cursor: default; }
+.col__name:read-only:hover { background: transparent; }
+.vstep--static, .hstep--static { justify-content: center; min-width: 28px; }
+.hstep--static { min-width: 44px; height: 44px; background: transparent; }
+
+/* Tus semanas */
+.confirm.weeks { max-width: min(520px, calc(100vw - 24px)); }
+.confirm.weeks h2:focus { outline: none; }
+.wchart { margin: 6px 0 0; padding: 12px 12px 8px; border: 1px solid var(--line); border-radius: 12px; }
+.wchart__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.wchart__key { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--ink-3); }
+.wchart__sw { width: 12px; height: 12px; border-radius: 3px; }
+.wchart__sw.is-now, .wchart__bar.is-now { background: repeating-linear-gradient(-45deg, #257de0 0 2.5px, #cfe2f8 2.5px 5px); box-shadow: inset 0 0 0 1px #257de0; }
+.wchart__plot { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; height: 132px; margin-top: 10px; border-bottom: 1px solid var(--band); }
+.wchart__col { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.wchart__hit { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; padding: 18px 0 0; border: 0; border-radius: 6px 6px 0 0; background: transparent; }
+button.wchart__hit:hover, button.wchart__hit:focus-visible { background: var(--soft); }
+.wchart__val { position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); font: 600 11.5px var(--font-num); line-height: 14px; color: var(--ink-2); }
+.wchart__bar { position: relative; flex: none; width: min(70%, 22px); border-radius: 4px 4px 0 0; background: #257de0; }
+.wchart__none { width: 4px; height: 4px; margin-bottom: 2px; border-radius: 50%; background: #b8c1cd; }
+.wchart__x { position: absolute; left: 50%; bottom: -19px; transform: translateX(-50%); font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+.confirm p.wchart__read { margin: 24px 0 0; font-size: 12.5px; color: var(--ink-3); }
+.weeks__list { list-style: none; margin: 12px 0 0; padding: 0; max-height: min(40vh, 330px); overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.weeks__row { display: flex; align-items: stretch; gap: 6px; }
+.weeks__open { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 72px; grid-template-areas: 'when bar' 'nums nums'; gap: 4px 10px; align-items: center; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); text-align: left; font: inherit; color: inherit; }
+button.weeks__open:hover { border-color: #aeb8c5; }
+.weeks__row.is-current .weeks__open { border-color: #257de0; box-shadow: 0 0 0 1px #257de0; }
+.weeks__open.is-static { background: var(--ground); }
+.weeks__when { grid-area: when; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; }
+.weeks__when strong { font-size: 14px; white-space: nowrap; }
+.weeks__when span { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; }
+.weeks__bar { grid-area: bar; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
+.weeks__bar span { display: block; height: 100%; border-radius: 3px; background: #257de0; }
+.weeks__nums { grid-area: nums; display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 12.5px; color: var(--ink-3); }
+.weeks__pdf { flex: none; height: auto; min-height: 40px; }
+.confirm p.weeks__empty { margin-top: 10px; font-size: 13px; color: var(--ink-3); }
+.weeks__backup { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: var(--soft); color: var(--ink-2); }
+.weeks__backup.is-old { background: #fff4e0; color: #6a3d00; }
+.weeks__backup > svg { flex: none; }
+.weeks__backupText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 12.5px; line-height: 1.35; }
+.weeks__backupText strong { font-size: 13.5px; color: inherit; }
+.weeks__backup .primary-btn, .weeks__backup .ghost-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; }
+@media (max-width: 640px) {
+  /* En el teléfono se desplaza la ventana entera, no una lista dentro de ella. */
+  .weeks__list { max-height: none; overflow: visible; }
+}
+@media (max-width: 480px) {
+  .weeks__backup { flex-wrap: wrap; }
+  .weeks__backup .primary-btn, .weeks__backup .ghost-btn { width: 100%; justify-content: center; }
+}

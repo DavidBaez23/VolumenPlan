@@ -10,12 +10,14 @@ import type { Session } from '../lib/types';
  * Los días que ya usa otra sesión dicen cuál ("Miércoles (S2)"). Cambiarlo reordena la semana: la sesión
  * pasa al lugar de su día.
  */
-export function DaySelect({ session, index, sessions, className, onChange }: {
+export function DaySelect({ session, index, sessions, className, onChange, readOnly = false }: {
   session: Session;
   index: number;
   sessions: Session[];
   className?: string;
   onChange: (day: string) => void;
+  /** En una semana anterior: solo el nombre del día. */
+  readOnly?: boolean;
 }) {
   const { t, lang } = useI18n();
   const k = dayIndex(session.day);
@@ -26,6 +28,7 @@ export function DaySelect({ session, index, sessions, className, onChange }: {
     if (d != null) taken.set(d, [...(taken.get(d) ?? []), sessionCode(i)]);
   });
   const shown = k != null ? names[k] : session.day || t.newSessionDay;
+  if (readOnly) return <span className={`${className ?? ''} is-static`}>{shown}</span>;
   return (
     <select
       className={className}

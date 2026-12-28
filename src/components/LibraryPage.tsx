@@ -39,7 +39,7 @@ const joinList = (items: string[], lang: Lang) =>
   items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} ${lang === 'es' ? 'y' : 'and'} ${items[items.length - 1]}`;
 
 /** Pestaña Ejercicios: el catálogo con su mapa muscular, filtros y la ficha de cada uno con su papel en tu semana. */
-export default function LibraryPage({ plan, volume, dispatch, onShowInMap, variant }: Props) {
+export default function LibraryPage({ plan, volume, dispatch, onShowInMap, variant, readOnly = false }: Props & { readOnly?: boolean }) {
   const { t, lang, ex: exLabel, muscle: muscleLabel, group } = useI18n();
   const { muscles, credits } = useCore();
   const wideQuery = useMediaQuery('(min-width: 1100px)');
@@ -149,6 +149,7 @@ export default function LibraryPage({ plan, volume, dispatch, onShowInMap, varia
       onShowMap={onShowInMap}
       added={added?.id === id ? added.text : ''}
       joinList={(items) => joinList(items, lang)}
+      readOnly={readOnly}
     />
   );
 
@@ -306,7 +307,7 @@ function Card({ ex, uses, selected, opensDialog, onChoose }: {
   );
 }
 
-function WeekSection({ exerciseId, uses, plan, volume, onAdd, onShowMap, added, joinList }: {
+function WeekSection({ exerciseId, uses, plan, volume, onAdd, onShowMap, added, joinList, readOnly }: {
   exerciseId: string;
   uses: WeekUse[];
   plan: Plan;
@@ -315,6 +316,7 @@ function WeekSection({ exerciseId, uses, plan, volume, onAdd, onShowMap, added, 
   onShowMap: (muscle: MuscleId) => void;
   added: string;
   joinList: (items: string[]) => string;
+  readOnly: boolean;
 }) {
   const { t, short, muscle } = useI18n();
   const { credits } = useCore();
@@ -349,8 +351,8 @@ function WeekSection({ exerciseId, uses, plan, volume, onAdd, onShowMap, added, 
       )}
       {only.length > 0 && <p className="libweek__only">{t.onlySource(joinList(only.map((m) => muscle(m))))}</p>}
       <div className="libweek__actions">
-        <span>{t.addTo}</span>
-        {plan.sessions.map((s, i) => (
+        {!readOnly && <span>{t.addTo}</span>}
+        {!readOnly && plan.sessions.map((s, i) => (
           <button
             key={s.id}
             type="button"

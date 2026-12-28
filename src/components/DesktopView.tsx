@@ -20,7 +20,8 @@ import { AddExercise } from './AddExercise';
 import { useI18n } from '../i18n/I18n';
 import type { Lang } from '../i18n/strings';
 import { Backup, Check, ChevronDown, ChevronUp, Clipboard, Copy, DoneMark, Info, Minus, PartialMark, Plus, Help, InstallApp, NewPlan, Swap, Trash } from './Icons';
-import { LastWeek, StaleWeek, useNewWeek, WeekBar } from './WeekBar';
+import { LastWeek, PastBanner, StaleWeek, useNewWeek, WeekBar } from './WeekBar';
+import type { WeekNav } from '../lib/history';
 import { useReport } from './ReportDialog';
 import { sessionDate, shortDate, todayIso } from '../lib/dates';
 import { useBackup } from './BackupDialog';
@@ -47,12 +48,16 @@ interface Props {
   /** Pestaña Mapa o Ejercicios; con null se ve la Semana. */
   page: ReactNode;
   week: Week;
+  /** Flechas y "Tus semanas"; con una semana anterior abierta, el tablero es solo de consulta. */
+  nav: WeekNav;
 }
 
 type Over = { sessionId: string; beforeUid: string | null } | null;
 
-export function DesktopView({ plan, volume, dispatch, onWelcome, onTour, onLang, view, page, week }: Props) {
+export function DesktopView({ plan, volume, dispatch, onWelcome, onTour, onLang, view, page, week, nav }: Props) {
   const { t, lang } = useI18n();
+  // Una semana anterior se ve tal como quedó: sin editar, sin arrastrar y sin las acciones de la semana.
+  const readOnly = nav.viewing != null;
   const [hover, setHover] = useState<Hover>(null);
   const [dragUid, setDragUid] = useState<string | null>(null);
   const [over, setOver] = useState<Over>(null);
@@ -110,7 +115,7 @@ export function DesktopView({ plan, volume, dispatch, onWelcome, onTour, onLang,
           VolumenPlan{owner && <span className="brand__who"> {t.brandOf(owner.split(" ")[0])}</span>}
         </h1>
         </div>
-        {view === 'semana' && (
+        {view === 'semana' && !readOnly && (
         <div className="shell__count">
           <span>{t.sessions}</span>
           <button
@@ -146,35 +151,44 @@ export function DesktopView({ plan, volume, dispatch, onWelcome, onTour, onLang,
         </div>
         )}
         <span className="shell__total">{t.setsInWeek(total)}</span>
-        {view === 'semana' && (
-          <button type="button" className="shell-link" onClick={importer.open}>
-            <Clipboard size={13} /> {t.importLyfta}
-          </button>
+        {!readOnly && (
+          <>
+            {view === 'semana' && (
+              <button type="button" className="shell-link" onClick={importer.open}>
+                <Clipboard size={13} /> {t.importLyfta}
+              </button>
+            )}
+            <button type="button" className="shell-link" onClick={backup.open}>
+              <Backup size={13} /> {t.backup}
+            </button>
+            {installApp.can && (
+              <button type="button" className="shell-link" onClick={installApp.open}>
+                <InstallApp size={13} /> {t.installApp}
+              </button>
+            )}
+            <button type="button" className="shell-link" onClick={onWelcome}>
+              <NewPlan size={13} /> {t.welcomeOpen}
+            </button>
+            <button type="button" className="shell-link" onClick={onTour}>
+              <Help size={13} /> {t.tourOpen}
+            </button>
+          </>
         )}
-        <button type="button" className="shell-link" onClick={backup.open}>
-          <Backup size={13} /> {t.backup}
-        </button>
-        {installApp.can && (
-          <button type="button" className="shell-link" onClick={installApp.open}>
-            <InstallApp size={13} /> {t.installApp}
-          </button>
-        )}
-        <button type="button" className="shell-link" onClick={onWelcome}>
-          <NewPlan size={13} /> {t.welcomeOpen}
-        </button>
-        <button type="button" className="shell-link" onClick={onTour}>
-          <Help size={13} /> {t.tourOpen}
-        </button>
         <LangToggle onChange={onLang} />
         <ViewNav view={view} variant="shell" />
       </header>
+      <PastBanner nav={nav} variant="desktop" />
 
       <main className="board" hidden={view !== 'semana'}>
         <section className="sessions" aria-label={t.sessions}>
-          <WeekBar plan={plan} week={week} onNewWeek={newWeek.open} onReport={report.open} />
-          <StaleWeek week={week} onNewWeek={newWeek.open} />
-          <LastWeek week={week} />
-          <p className="sessions__hint">{t.sessionsHint}</p>
+          <WeekBar plan={plan} week={week} nav={nav} onNewWeek={newWeek.open} onReport={report.open} />
+          {!readOnly && (
+            <>
+              <StaleWeek week={week} onNewWeek={newWeek.open} />
+              <LastWeek week={week} />
+              <p className="sessions__hint">{t.sessionsHint}</p>
+            </>
+          )}
           <div className="sessions__row" ref={rowRef}>
             {plan.sessions.map((s, i) => (
               <SessionColumn
@@ -183,7 +197,8 @@ export function DesktopView({ plan, volume, dispatch, onWelcome, onTour, onLang,
                 index={i}
                 plan={plan}
                 targets={targets}
-                onRemove={removal.canRemove ? () => removal.ask(s.id) : undefined}
+                onRemove={removal.canRemove && !readOnly ? () => removal.ask(s.id) : undefined}
+                readOnly={readOnly}
                 hover={hover}
                 setHover={setHover}
                 dragUid={dragUid}
@@ -202,7 +217,7 @@ export function DesktopView({ plan, volume, dispatch, onWelcome, onTour, onLang,
             ))}
           </div>
         </section>
-        <VolumePanel plan={plan} volume={volume} hover={hover} setHover={setHover} dragging={!!dragUid} dispatch={dispatch} />
+        <VolumePanel plan={plan} volume={volume} hover={hover} setHover={setHover} dragging={!!dragUid} dispatch={dispatch} readOnly={readOnly} />
       </main>
       {page}
       <CreditsFoot onOpen={creditsInfo.open} />
@@ -237,10 +252,11 @@ interface ColumnProps {
   onDragEnd: () => void;
   setOver: (o: Over) => void;
   onDrop: (e: DragEvent) => void;
+  readOnly: boolean;
 }
 
 function SessionColumn(props: ColumnProps) {
-  const { session: s, index, plan, targets, onRemove, hover, setHover, dragUid, over, adding, onAddToggle, dispatch, setOver, onDrop } = props;
+  const { session: s, index, plan, targets, onRemove, hover, setHover, dragUid, over, adding, onAddToggle, dispatch, setOver, onDrop, readOnly } = props;
   const { t, lang, muscle: muscleLabel } = useI18n();
   const { mode, custom } = useCore();
   const color = sessionColor(index);
@@ -296,6 +312,7 @@ function SessionColumn(props: ColumnProps) {
           <input
             className="col__name"
             value={s.name}
+            readOnly={readOnly}
             onChange={(e) => dispatch({ type: 'renameSession', sessionId: s.id, name: e.target.value })}
             aria-label={t.sessionName(sessionCode(index))}
           />
@@ -305,6 +322,7 @@ function SessionColumn(props: ColumnProps) {
               session={s}
               index={index}
               sessions={plan.sessions}
+              readOnly={readOnly}
               onChange={(day) => dispatch({ type: 'renameSession', sessionId: s.id, day })}
             />
             {date && (date === todayIso() ? <span className="col__today">{t.today}</span> : <span className="col__date">{shortDate(date, lang)}</span>)}
@@ -326,6 +344,11 @@ function SessionColumn(props: ColumnProps) {
             <Trash size={15} />
           </button>
         )}
+        {readOnly ? (
+          <span className={`donebtn donebtn--static${mark === 'on' ? ' is-done' : mark === 'part' ? ' is-part' : ''}`} aria-hidden="true">
+            {mark === 'part' ? <PartialMark size={24} /> : <DoneMark size={24} />}
+          </span>
+        ) : (
         <button
           type="button"
           className={`donebtn${mark === 'on' ? ' is-done' : mark === 'part' ? ' is-part' : ''}`}
@@ -337,6 +360,7 @@ function SessionColumn(props: ColumnProps) {
         >
           {mark === 'part' ? <PartialMark size={24} /> : <DoneMark size={24} />}
         </button>
+        )}
       </div>
 
       {s.items.map((item) => (
@@ -357,6 +381,7 @@ function SessionColumn(props: ColumnProps) {
             if (!isOver || over?.beforeUid !== item.uid) setOver({ sessionId: s.id, beforeUid: item.uid });
           }}
           canDrop={canDrop}
+          readOnly={readOnly}
           onSets={(d) => dispatch(isMarked(s, item) ? { type: 'setDone', uid: item.uid, delta: d } : { type: 'setSets', uid: item.uid, delta: d })}
           onPass={(toSessionId) => dispatch({ type: 'passMissing', uid: item.uid, toSessionId })}
           onToggle={() => dispatch({ type: 'toggleDone', uid: item.uid })}
@@ -370,9 +395,9 @@ function SessionColumn(props: ColumnProps) {
       ))}
       {isOver && over?.beforeUid === null && dragUid && <div className="drop-line" style={{ background: color.fill }} />}
 
-      {s.items.length === 0 && !adding && <div className="col__empty">{t.dropHere}</div>}
+      {s.items.length === 0 && !adding && <div className="col__empty">{readOnly ? t.emptySession : t.dropHere}</div>}
 
-      {adding ? (
+      {readOnly ? null : adding ? (
         <AddExercise
           onAdd={(exerciseId) => {
             dispatch({ type: 'add', sessionId: s.id, exerciseId, sets: 3 });
@@ -400,6 +425,7 @@ interface CardProps {
   dropBefore: boolean;
   /** Lo que se arrastra puede caer sobre esta tarjeta (reordenar lo hecho en su sesión sí; traer algo a una sesión hecha no). */
   canDrop: boolean;
+  readOnly: boolean;
   onHover: (on: boolean) => void;
   onDragStart: () => void;
   onDragEnd: () => void;
@@ -434,7 +460,7 @@ function ExerciseCard(p: CardProps) {
     .join(' ');
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (!e.altKey || done) return;
+    if (!e.altKey || done || p.readOnly) return;
     if (e.key === 'ArrowLeft') { e.preventDefault(); p.onMoveBy(-1); }
     if (e.key === 'ArrowRight') { e.preventDefault(); p.onMoveBy(1); }
   };
@@ -449,7 +475,7 @@ function ExerciseCard(p: CardProps) {
             ? { borderColor: p.color, boxShadow: isPart ? `0 0 0 2px ${p.color}` : undefined }
             : undefined
         }
-        draggable
+        draggable={!p.readOnly}
         tabIndex={0}
         aria-label={done ? t.cardLabelDone(exLabel(ex), doneSets, p.item.sets) : t.cardLabel(exLabel(ex), p.item.sets)}
         onKeyDown={onKeyDown}
@@ -469,7 +495,7 @@ function ExerciseCard(p: CardProps) {
         onMouseEnter={() => p.onHover(true)}
         onMouseLeave={() => p.onHover(false)}
       >
-        <ItemTick item={p.item} session={p.session} name={exLabel(ex)} onToggle={p.onToggle} />
+        <ItemTick item={p.item} session={p.session} name={exLabel(ex)} onToggle={p.onToggle} readOnly={p.readOnly} />
         <div className="card__body">
           <div className="card__name" lang={lang}>{exLabel(ex)}</div>
           {muscle && value != null && credit != null ? (
@@ -495,7 +521,7 @@ function ExerciseCard(p: CardProps) {
         >
           <Info size={12} />
         </button>
-        {open.length > 0 && (
+        {open.length > 0 && !p.readOnly && (
         <button
           type="button"
           className="card__dup"
@@ -507,13 +533,21 @@ function ExerciseCard(p: CardProps) {
           <Copy size={11} />
         </button>
         )}
-        <RemoveButton name={exLabel(ex)} onRemove={p.onRemove} />
-        <div className={done ? 'vstep vstep--done' : 'vstep'}>
-          <button type="button" onClick={() => p.onSets(1)} aria-label={done ? t.doneSetUp : t.addSet}><ChevronUp size={12} strokeWidth={2.4} /></button>
-          <span className="vstep__n">{done ? doneSets : p.item.sets}</span>
-          <button type="button" onClick={() => p.onSets(-1)} aria-label={done ? t.doneSetDown : t.removeSet}><ChevronDown size={12} strokeWidth={2.4} /></button>
-        </div>
-        {missing > 0 && open.length > 0 && (
+        {p.readOnly ? (
+          <div className={done ? 'vstep vstep--done vstep--static' : 'vstep vstep--static'}>
+            <span className="vstep__n">{done ? doneSets : p.item.sets}</span>
+          </div>
+        ) : (
+          <>
+            <RemoveButton name={exLabel(ex)} onRemove={p.onRemove} />
+            <div className={done ? 'vstep vstep--done' : 'vstep'}>
+              <button type="button" onClick={() => p.onSets(1)} aria-label={done ? t.doneSetUp : t.addSet}><ChevronUp size={12} strokeWidth={2.4} /></button>
+              <span className="vstep__n">{done ? doneSets : p.item.sets}</span>
+              <button type="button" onClick={() => p.onSets(-1)} aria-label={done ? t.doneSetDown : t.removeSet}><ChevronDown size={12} strokeWidth={2.4} /></button>
+            </div>
+          </>
+        )}
+        {missing > 0 && open.length > 0 && !p.readOnly && (
           <div className="card__passrow" onMouseDown={(e) => e.stopPropagation()}>
             <span>{t.passLabel(missing)}</span>
             {open.map((d) => (

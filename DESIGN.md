@@ -109,6 +109,12 @@ Diálogo de 760 × 720 px (pantalla completa en el teléfono, con el pie fijo y 
 
 Ícono: las tres barras del favicon (azul, naranja, verde) sobre azul noche `#0E1B2E`; en la versión enmascarable y la del iPhone, a sangre y con las barras más pequeñas para que el recorte no las toque. Avisos: una píldora azul noche con borde blanco al 22 %, abajo al centro en el computador y arriba en el teléfono (la hoja de volumen ocupa abajo). "Actualizar" es un botón blanco; "Luego" y la X, texto gris claro. La ventana de instalar en el iPhone muestra en un recuadro ámbar claro que hay que descargar el plan antes, y luego tres pasos con el ícono de Compartir, el de agregar y un 3. Instalada en el iPhone, la barra de estado queda sobre el azul de la cabecera.
 
+## Tus semanas
+
+Junto al título de la semana, dos flechas de 30 px con borde (en el teléfono, sin borde y de 32 px, alrededor del rango de fechas, que va subrayado con puntos para decir que se toca). El título es un botón con un chevron hacia abajo. Al abrir una semana anterior, una franja azul `#233A5F` sigue a la cabecera con un candado, "Estás viendo la semana…" y "Volver a esta semana" en blanco: se lee como un modo de toda la página, también en Mapa y Ejercicios. El tablero se ve igual pero sin controles: casillas y círculos de sesión fijos (`span`), nombres de solo lectura, el día como texto, sin flechas de series, sin quitar, duplicar ni añadir; el número de series queda solo. En la barra de la semana, solo el informe PDF de esa semana.
+
+"Tus semanas" (520 px): una gráfica de barras de las últimas 12 semanas en un azul `#257DE0` (validado contra el blanco), barras de 22 px como máximo con la punta redondeada de 4 px sobre la base y 2 px entre columnas; la semana en curso rayada a 45° con su borde, las semanas sin registro como un punto gris en la base. Solo dos valores escritos (el más alto y el de ahora); el resto se lee en la línea de abajo al pasar el puntero o enfocar una barra. Fechas cada tres semanas. Debajo, una fila por semana con la barra de avance (72 px), series y metas, y su botón PDF aparte; la que se ve en el tablero lleva el borde azul doble (2 px). Al final, la copia del plan: gris si es reciente, ámbar claro si tiene más de 4 semanas o nunca se hizo, con el botón azul noche en ese caso. En el teléfono se desplaza la ventana entera, no la lista.
+
 ## Lo que se evita
 
 Anillos de progreso, cifras gigantes con etiqueta pequeña, tarjetas dentro de tarjetas, barras de color en un solo borde, emojis como iconos, etiquetas encima de los títulos.

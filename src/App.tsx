@@ -1,7 +1,9 @@
-import { lazy, Suspense, useEffect, useMemo, useReducer, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useReducer, useState, type Dispatch } from 'react';
+import { useWeeks } from './components/WeeksDialog';
+import { viewableWeeks, weekSteps, type WeekNav } from './lib/history';
 import { UpdatePrompt } from './components/Pwa';
 import { Tour } from './components/Tour';
-import { keepDataIfInstalled } from './lib/install';
+import { keepData } from './lib/install';
 import { Welcome } from './components/Welcome';
 import { DesktopView } from './components/DesktopView';
 import { PhoneView } from './components/PhoneView';
@@ -11,12 +13,15 @@ import { useI18n } from './i18n/I18n';
 import { useCore } from './lib/CoreContext';
 import type { Lang } from './i18n/strings';
 import type { Plan } from './lib/types';
-import { planReducer } from './lib/plan';
+import { planReducer, type PlanAction } from './lib/plan';
 import { isFirstVisit, loadPlan, markTourSeen, markWelcomeSeen, savePlan, tourSeen } from './lib/storage';
 import { useMediaQuery } from './lib/useMediaQuery';
 import { useView } from './lib/view';
-import { useWeek } from './lib/useWeek';
+import { pastWeekOf, useWeek } from './lib/useWeek';
 import { computeVolume } from './lib/volume';
+
+// En una semana anterior nada se cambia: las acciones del tablero no hacen nada.
+const noDispatch: Dispatch<PlanAction> = () => {};
 
 // Las pestañas Mapa, Ejercicios y Reglas se cargan aparte la primera vez que se abren: la Semana no paga por ellas.
 const MapPage = lazy(() => import('./components/MapPage'));
@@ -40,14 +45,41 @@ export default function App() {
 
   useEffect(() => savePlan(plan), [plan]);
 
-  // Instalada como app, que el navegador no borre los datos si le falta espacio.
-  useEffect(keepDataIfInstalled, []);
+  // Que el navegador no borre los datos si le falta espacio: en la app instalada, y en cuanto hay semanas guardadas.
+  const hasHistory = week.history.length > 0;
+  useEffect(() => keepData(hasHistory), [hasHistory]);
+
+  // Semana anterior abierta para consultarla (su lunes); null es esta semana.
+  const [viewing, setViewing] = useState<string | null>(null);
+  const viewable = useMemo(() => viewableWeeks(week.history, week.weekStart), [week.history, week.weekStart]);
+  const past = viewing ? viewable.find((h) => h.weekStart === viewing) ?? null : null;
+  const go = (ws: string | null) => {
+    setViewing(ws);
+    window.scrollTo(0, 0);
+  };
+  const weeks = useWeeks(plan, week, { viewing: past?.weekStart ?? null, steps: weekSteps(viewable, null), go });
+  const nav: WeekNav = { viewing: past?.weekStart ?? null, steps: weekSteps(viewable, past?.weekStart ?? null), go, openWeeks: weeks.open };
+  // Lo que se ve: esta semana o la anterior abierta, con su volumen de entonces.
+  const shown: Plan = useMemo(
+    () =>
+      past
+        ? { version: 1, title: plan.title, weekStart: past.weekStart, sessions: past.sessions, targets: past.targets, ...(past.recommended ? { recommended: past.recommended } : {}) }
+        : plan,
+    [past, plan],
+  );
+  const shownVolume = useMemo(
+    () => (past ? computeVolume(shown.sessions, shown.targets, mode, custom, shown.recommended) : volume),
+    [past, shown, mode, custom, volume],
+  );
+  const shownWeek = past ? pastWeekOf(week, past) : week;
+  const shownDispatch = past ? noDispatch : dispatch;
 
   // Bienvenida: sola la primera vez; después, desde "Crear rutina". El recorrido sigue a la primera semana creada.
   const [welcome, setWelcome] = useState<'first' | 'again' | null>(() => (isFirstVisit() ? 'first' : null));
   const [touring, setTouring] = useState(false);
   const closeWelcome = (next?: Plan) => {
     if (next) {
+      setViewing(null);
       dispatch({ type: 'reset', plan: next });
       week.resetTo(next);
       setView('semana');
@@ -78,14 +110,15 @@ export default function App() {
     view === 'semana' ? null : (
       <Suspense fallback={<div className={isPhone ? 'phone__page' : 'page-loading'}><p className="page-loading__text">{t.loading}</p></div>}>
         {view === 'mapa' ? (
-          <MapPage plan={plan} volume={volume} muscle={mapMuscle} onMuscle={setMapMuscle} variant={variant} />
+          <MapPage plan={shown} volume={shownVolume} muscle={mapMuscle} onMuscle={setMapMuscle} variant={variant} />
         ) : view === 'reglas' ? (
           <RulesPage plan={plan} variant={variant} />
         ) : (
           <LibraryPage
-            plan={plan}
-            volume={volume}
-            dispatch={dispatch}
+            plan={shown}
+            volume={shownVolume}
+            dispatch={shownDispatch}
+            readOnly={past != null}
             variant={variant}
             onShowInMap={(m) => {
               setMapMuscle(m);
@@ -96,10 +129,13 @@ export default function App() {
       </Suspense>
     );
 
-  const props = { plan, volume, dispatch, onWelcome: () => setWelcome('again'), onTour: startTour, onLang, view, page, week };
+  const props = { plan: shown, volume: shownVolume, dispatch: shownDispatch, onWelcome: () => setWelcome('again'), onTour: startTour, onLang, view, page, week: shownWeek, nav };
+  // Al cambiar de semana el tablero se monta de nuevo: empieza en su primera sesión y sin selección.
+  const key = past?.weekStart ?? 'now';
   return (
     <>
-      {isPhone ? <PhoneView {...props} /> : <DesktopView {...props} />}
+      {isPhone ? <PhoneView key={key} {...props} /> : <DesktopView key={key} {...props} />}
+      {weeks.dialog}
       {welcome && (
         <Welcome
           plan={plan}

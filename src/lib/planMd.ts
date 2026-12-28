@@ -8,6 +8,7 @@ import { isIsoDate, longDate, mondayOf, parseIso, weekRangeLong } from './dates'
 import { matchExercise, normName } from './lyftaMatch';
 import { cleanName } from './name';
 import { sessionCode } from './plan';
+import { HISTORY_SESSIONS } from './history';
 import type { Plan, PlanItem, Session, Target } from './types';
 import { toTemplate, type HistoryWeek, type WeekSummary, type WeekTemplate } from './week';
 
@@ -359,7 +360,7 @@ export function mdToPlan(text: string): MdRead {
   const hist: HistoryWeek[] = history
     .filter((h): h is { weekStart: string; summary: WeekSummary; sessions: Session[] } => !!h.weekStart && isIsoDate(h.weekStart) && !!h.summary)
     // Las metas de cada semana anterior no van en el archivo: se toman las de ahora.
-    .map((h) => ({ weekStart: mondayOf(parseIso(h.weekStart)), sessions: h.sessions.slice(0, 7), targets, summary: h.summary }));
+    .map((h) => ({ weekStart: mondayOf(parseIso(h.weekStart)), sessions: h.sessions.slice(0, HISTORY_SESSIONS), targets, summary: h.summary }));
   return {
     ok: true,
     unknown: [...unknown],

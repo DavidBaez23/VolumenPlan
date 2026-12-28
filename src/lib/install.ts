@@ -66,12 +66,17 @@ export function useInstall(): { mode: InstallMode; install: () => Promise<boolea
   return { mode, install };
 }
 
+/** Firefox pregunta al usuario antes de guardar los datos de forma persistente; los demás lo deciden solos. */
+const asksForPermission = () => /firefox|fxios/i.test(navigator.userAgent);
+
 /**
- * En la app instalada, pide al navegador que no borre los datos guardados cuando le falte espacio.
- * Solo ahí: en otros navegadores (Firefox) la petición mostraría un permiso que nadie pidió.
+ * Pide al navegador que no borre los datos guardados cuando le falte espacio: en la app instalada y, si ya hay
+ * semanas en el historial, también en el navegador. Chrome, Edge y Safari lo deciden sin preguntar; en Firefox,
+ * donde saldría un permiso que nadie pidió, solo se pide desde la app instalada.
  */
-export function keepDataIfInstalled() {
-  if (!isStandalone()) return;
+export function keepData(hasHistory: boolean) {
+  const installed = isStandalone();
+  if (!installed && (!hasHistory || asksForPermission())) return;
   navigator.storage?.persisted?.().then((ok) => {
     if (!ok) void navigator.storage.persist?.();
   });

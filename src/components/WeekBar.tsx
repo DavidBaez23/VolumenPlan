@@ -6,8 +6,10 @@ import type { Plan } from '../lib/types';
 import type { Week } from '../lib/useWeek';
 import { sessionDone, sessionSets } from '../lib/volume';
 import { weekRangeLong, weekRangeShort } from '../lib/dates';
-import { Calendar, Check, Close, Download, Report } from './Icons';
+import { backupIsOld, weeksAgo, type WeekNav } from '../lib/history';
+import { Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, Close, Download, Lock, Report } from './Icons';
 import { useReportDownload } from './ReportDialog';
+import { useSavePlan } from './BackupDialog';
 
 /**
  * La semana en una barra: un tramo por sesión, del tamaño de sus series.
@@ -77,20 +79,72 @@ function SaveTemplate({ week, className }: { week: Week; className: string }) {
   );
 }
 
-/** "Esta semana", "Próxima semana" o "Semana pasada", según dónde caen sus fechas. */
-function weekTitle(week: Week, t: ReturnType<typeof useI18n>['t']) {
+/** "Esta semana", "Próxima semana" o "Semana pasada", según dónde caen sus fechas; una anterior, "Hace N semanas". */
+function weekTitle(week: Week, nav: WeekNav, t: ReturnType<typeof useI18n>['t']) {
+  if (nav.viewing) {
+    // Si se empezó la semana siguiente antes de tiempo, la de hoy ya está en el historial: sigue siendo "Esta semana".
+    const n = weeksAgo(nav.viewing);
+    return n === 0 ? t.thisWeek : t.weeksAgoTitle(n);
+  }
   return week.when === 'current' ? t.thisWeek : week.when === 'future' ? t.nextWeekTitle : t.pastWeekTitle;
 }
 
-/** Computador: la cabecera de las sesiones es la semana en curso. */
-export function WeekBar({ plan, week, onNewWeek, onReport }: { plan: Plan; week: Week; onNewWeek: () => void; onReport: () => void }) {
+/** Flecha a la semana anterior o a la siguiente. */
+function WeekStep({ nav, dir, className = 'wstep' }: { nav: WeekNav; dir: 'older' | 'newer'; className?: string }) {
+  const { t } = useI18n();
+  const older = dir === 'older';
+  const can = older ? nav.steps.older != null : nav.steps.canNewer;
+  const label = older ? t.weekOlder : nav.steps.newer ? t.weekNewer : t.backToThisWeek;
+  return (
+    <button
+      type="button"
+      className={className}
+      disabled={!can}
+      aria-label={label}
+      title={can ? label : undefined}
+      onClick={() => nav.go(older ? nav.steps.older : nav.steps.newer)}
+    >
+      {older ? <ChevronLeft size={16} strokeWidth={2.4} /> : <ChevronRight size={16} strokeWidth={2.4} />}
+    </button>
+  );
+}
+
+/** El informe PDF de la semana anterior que se está viendo, sin pasar por la ventana. */
+function PastReport({ plan, className }: { plan: Plan; className: string }) {
+  const { t, lang } = useI18n();
+  const report = useReportDownload();
+  const ws = plan.weekStart ?? '';
+  return (
+    <button
+      type="button"
+      className={className}
+      disabled={report.busy != null}
+      title={report.failed ? t.reportErr : t.weeksPdf(weekRangeLong(ws, lang))}
+      onClick={() => report.download({ weekStart: ws, sessions: plan.sessions, targets: plan.targets, recommended: plan.recommended })}
+    >
+      <Report size={14} /> {report.busy ? t.reportBusy : report.failed ? t.reportErr : t.report}
+    </button>
+  );
+}
+
+/** Computador: la cabecera de las sesiones es la semana en curso, con flechas a las anteriores. */
+export function WeekBar({ plan, week, nav, onNewWeek, onReport }: { plan: Plan; week: Week; nav: WeekNav; onNewWeek: () => void; onReport: () => void }) {
   const { t, lang } = useI18n();
   const { done, total, sessionsDone, sessions } = week.progress;
+  const title = weekTitle(week, nav, t);
+  const range = weekRangeShort(week.weekStart, lang);
   return (
     <div className="week">
       <div className="week__title">
-        <h2>{weekTitle(week, t)}</h2>
-        <span className="week__range">{weekRangeShort(week.weekStart, lang)}</span>
+        <WeekStep nav={nav} dir="older" />
+        <h2 className="week__h">
+          <button type="button" className="week__name" onClick={nav.openWeeks} aria-label={`${title}, ${range}. ${t.yourWeeksOpen}`} title={t.yourWeeksOpen}>
+            <span className="week__label">{title}</span>
+            <span className="week__range">{range}</span>
+            <ChevronDown size={14} strokeWidth={2.4} className="week__caret" />
+          </button>
+        </h2>
+        <WeekStep nav={nav} dir="newer" />
       </div>
       <div className="week__progress">
         <WeekMeter plan={plan} week={week} />
@@ -100,14 +154,35 @@ export function WeekBar({ plan, week, onNewWeek, onReport }: { plan: Plan; week:
         </span>
       </div>
       <div className="week__actions">
-        <SaveTemplate week={week} className="link-btn" />
-        <button type="button" className="ghost-btn ghost-btn--sm" onClick={onReport}>
-          <Report size={14} /> {t.report}
-        </button>
-        <button type="button" className="ghost-btn ghost-btn--sm" onClick={onNewWeek}>
-          <Calendar size={14} /> {t.newWeek}
-        </button>
+        {nav.viewing ? (
+          <PastReport plan={plan} className="ghost-btn ghost-btn--sm" />
+        ) : (
+          <>
+            <SaveTemplate week={week} className="link-btn" />
+            <button type="button" className="ghost-btn ghost-btn--sm" onClick={onReport}>
+              <Report size={14} /> {t.report}
+            </button>
+            <button type="button" className="ghost-btn ghost-btn--sm" onClick={onNewWeek}>
+              <Calendar size={14} /> {t.newWeek}
+            </button>
+          </>
+        )}
       </div>
+    </div>
+  );
+}
+
+/** Aviso de que se está viendo una semana anterior, en todas las pestañas, con el camino de vuelta. */
+export function PastBanner({ nav, variant }: { nav: WeekNav; variant: 'desktop' | 'phone' }) {
+  const { t, lang } = useI18n();
+  if (!nav.viewing) return null;
+  return (
+    <div className={`pastbar pastbar--${variant}`} role="status">
+      <Lock size={15} />
+      <p>{variant === 'phone' ? t.viewingPastShort(weekRangeShort(nav.viewing, lang)) : t.viewingPast(weekRangeLong(nav.viewing, lang))}</p>
+      <button type="button" className="primary-btn" onClick={() => nav.go(null)}>
+        {t.backToThisWeek}
+      </button>
     </div>
   );
 }
@@ -127,22 +202,30 @@ export function StaleWeek({ week, onNewWeek }: { week: Week; onNewWeek: () => vo
   );
 }
 
-/** Teléfono: la barra de la semana va bajo las pestañas de sesión. */
-export function PhoneWeek({ plan, week }: { plan: Plan; week: Week }) {
+/** Teléfono: la barra de la semana va bajo las pestañas de sesión, con flechas a las anteriores. */
+export function PhoneWeek({ plan, week, nav }: { plan: Plan; week: Week; nav: WeekNav }) {
   const { t, lang } = useI18n();
   const { done, total } = week.progress;
+  const range = weekRangeShort(week.weekStart, lang);
   return (
     <div className="pweek">
-      <span className="pweek__range">{weekRangeShort(week.weekStart, lang)}</span>
+      <span className="pweek__nav">
+        <WeekStep nav={nav} dir="older" className="wstep wstep--phone" />
+        <button type="button" className="pweek__range" onClick={nav.openWeeks} aria-label={`${weekTitle(week, nav, t)}, ${range}. ${t.yourWeeksOpen}`}>
+          {range}
+        </button>
+        <WeekStep nav={nav} dir="newer" className="wstep wstep--phone" />
+      </span>
       <WeekMeter plan={plan} week={week} />
       <span className="pweek__count">{t.weekDoneShort(done, total)}</span>
     </div>
   );
 }
 
-/** Acciones de la semana en el teléfono, junto a Importar de Lyfta. */
-export function PhoneWeekActions({ week, onNewWeek, onReport }: { week: Week; onNewWeek: () => void; onReport: () => void }) {
+/** Acciones de la semana en el teléfono, junto a Importar de Lyfta. En una semana anterior, solo su informe. */
+export function PhoneWeekActions({ plan, week, nav, onNewWeek, onReport }: { plan: Plan; week: Week; nav: WeekNav; onNewWeek: () => void; onReport: () => void }) {
   const { t } = useI18n();
+  if (nav.viewing) return <PastReport plan={plan} className="ghost-btn" />;
   return (
     <>
       <button type="button" className="ghost-btn" onClick={onReport}>
@@ -185,6 +268,9 @@ function NewWeekDialog({ plan, week, onClose }: { plan: Plan; week: Week; onClos
   const ref = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const [keep, setKeep] = useState(false);
+  const copy = useSavePlan(plan, week);
+  // Si la última copia del plan tiene más de 4 semanas (o nunca se hizo), se ofrece descargarla antes, ya marcada.
+  const [backup, setBackup] = useState(() => backupIsOld(copy.last));
   const c = week.current;
 
   useEffect(() => {
@@ -234,6 +320,9 @@ function NewWeekDialog({ plan, week, onClose }: { plan: Plan; week: Week; onClos
             <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> {t.newWeekKeep}
           </label>
         )}
+        <label className="newweek__keep">
+          <input type="checkbox" checked={backup} onChange={(e) => setBackup(e.target.checked)} /> {t.newWeekBackup}
+        </label>
         <div className="confirm__actions">
           <button ref={cancelRef} type="button" className="ghost-btn" onClick={onClose}>
             {t.cancel}
@@ -242,6 +331,7 @@ function NewWeekDialog({ plan, week, onClose }: { plan: Plan; week: Week; onClos
             type="button"
             className="primary-btn primary-btn--lg"
             onClick={() => {
+              if (backup) copy.save();
               week.startNewWeek(keep);
               onClose();
             }}

@@ -4,8 +4,9 @@ import { EXERCISE_BY_ID } from '../data/exercises';
 import { MUSCLE_BY_ID, type MuscleId } from '../data/muscles';
 import type { Plan, PlanItem, Session, Target } from './types';
 import { isIsoDate, mondayOf, parseIso } from './dates';
-import { MAX_DONE, toTemplate, type HistoryWeek, type WeekSummary, type WeekTemplate } from './week';
+import { compactHistory, MAX_DONE, toTemplate, type HistoryWeek, type WeekSummary, type WeekTemplate } from './week';
 import { sortByDay } from './plan';
+import { HISTORY_SESSIONS } from './history';
 
 const KEY = 'volumenplan:plan:v1';
 
@@ -163,7 +164,6 @@ export function saveSummary(s: WeekSummary | null): void {
 }
 
 const HISTORY_KEY = 'volumenplan:historial:v1';
-export const MAX_HISTORY = 52;
 
 /** Una semana anterior leída de fuera, ya limpia; null si no lo es. */
 export function historyWeekFrom(raw: unknown): HistoryWeek | null {
@@ -173,7 +173,7 @@ export function historyWeekFrom(raw: unknown): HistoryWeek | null {
   if (!summary) return null;
   const sessions = h.sessions
     .filter((s) => s && typeof s.id === 'string' && Array.isArray(s.items))
-    .slice(0, 7)
+    .slice(0, HISTORY_SESSIONS)
     .map((s) => cleanSession({ ...s, name: String(s.name ?? ''), day: String(s.day ?? '') }));
   return {
     weekStart: mondayOf(parseIso(h.weekStart)),
@@ -188,11 +188,7 @@ export function historyWeekFrom(raw: unknown): HistoryWeek | null {
 export function historyFrom(raw: unknown): HistoryWeek[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
-  return raw
-    .map(historyWeekFrom)
-    .filter((h): h is HistoryWeek => !!h && !seen.has(h.weekStart) && !!seen.add(h.weekStart))
-    .sort((a, b) => (a.weekStart < b.weekStart ? 1 : -1))
-    .slice(0, MAX_HISTORY);
+  return compactHistory(raw.map(historyWeekFrom).filter((h): h is HistoryWeek => !!h && !seen.has(h.weekStart) && !!seen.add(h.weekStart)));
 }
 
 export function loadHistory(): HistoryWeek[] {

@@ -119,11 +119,40 @@ export interface HistoryWeek {
   summary: WeekSummary;
 }
 
-/** Agrega una semana al historial (reemplaza la de la misma fecha), la más reciente primero. */
-export function addToHistory(history: HistoryWeek[], week: HistoryWeek, max = 52): HistoryWeek[] {
-  return [week, ...history.filter((h) => h.weekStart !== week.weekStart)]
+/** Semanas con todo el detalle (sesiones y ejercicios); las más viejas se quedan solo con su resumen. */
+export const DETAILED_WEEKS = 52;
+/** Semanas que se guardan en total (unos diez años): ninguna se borra antes. */
+export const MAX_WEEKS = 520;
+
+/**
+ * Ordena el historial (la más reciente primero) y lo compacta: pasadas las 52 semanas, cada una conserva su
+ * resumen (series y metas) pero ya no sus sesiones, que son lo que ocupa espacio. Así nunca se pierde una semana.
+ */
+export function compactHistory(history: HistoryWeek[]): HistoryWeek[] {
+  return [...history]
     .sort((a, b) => (a.weekStart < b.weekStart ? 1 : -1))
-    .slice(0, max);
+    .slice(0, MAX_WEEKS)
+    .map((h, i) => (i < DETAILED_WEEKS || h.sessions.length === 0 ? h : { weekStart: h.weekStart, sessions: [], targets: {}, summary: h.summary }));
+}
+
+/** Agrega una semana al historial (reemplaza la de la misma fecha), la más reciente primero. */
+export function addToHistory(history: HistoryWeek[], week: HistoryWeek): HistoryWeek[] {
+  return compactHistory([week, ...history.filter((h) => h.weekStart !== week.weekStart)]);
+}
+
+/**
+ * Junta dos historiales (el de este navegador y el de una copia cargada) sin perder semanas. Si los dos tienen
+ * la misma semana, se queda la versión con más series hechas; a igualdad, la que trae detalle.
+ */
+export function mergeHistory(mine: HistoryWeek[], other: HistoryWeek[]): HistoryWeek[] {
+  const byWeek = new Map<string, HistoryWeek>();
+  for (const h of [...mine, ...other]) {
+    const prev = byWeek.get(h.weekStart);
+    const better =
+      !prev || h.summary.done > prev.summary.done || (h.summary.done === prev.summary.done && h.sessions.length > prev.sessions.length);
+    if (better) byWeek.set(h.weekStart, h);
+  }
+  return compactHistory([...byWeek.values()]);
 }
 
 /** Resumen de una línea de la semana que termina. */

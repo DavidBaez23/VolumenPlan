@@ -110,7 +110,7 @@ export function TargetsEditBar({ volume, dispatch, onReset }: {
   );
 }
 
-export function VolumePanel({ plan, volume, hover, setHover, dragging, dispatch }: Props) {
+export function VolumePanel({ plan, volume, hover, setHover, dragging, dispatch, readOnly = false }: Props & { readOnly?: boolean }) {
   const { t } = useI18n();
   const [sort, setSort] = useState<SortMode>('grupo');
   const [editing, setEditing] = useState(false);
@@ -134,9 +134,9 @@ export function VolumePanel({ plan, volume, hover, setHover, dragging, dispatch 
       <h2 className="panel__title">{t.volumeByMuscle}</h2>
       <div className="panel__ctrl">
         <SortToggle sort={sort} onChange={setSort} />
-        <TargetsButton editing={editing} setEditing={setEditing} volume={volume} />
+        {!readOnly && <TargetsButton editing={editing} setEditing={setEditing} volume={volume} />}
       </div>
-      {editing && <TargetsEditBar volume={volume} dispatch={dispatch} onReset={() => setRev((r) => r + 1)} />}
+      {editing && !readOnly && <TargetsEditBar volume={volume} dispatch={dispatch} onReset={() => setRev((r) => r + 1)} />}
       <div className="legend">
         {plan.sessions.map((s, i) => (
           <span key={s.id} className="legend__item">
